@@ -636,3 +636,147 @@ test("minimal setup retires only matching fields from receipts for this agent di
   assert.equal(again.retiredMcp, null);
   assert.deepEqual((await applyCodingResources(again, options)).files, []);
 });
+
+test("manifest skills flow through apply, receipt, inspection and launch; drift rejects the plan", async () => {
+  const { cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } =
+    await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join, resolve } = await import("node:path");
+  const { planCodingResources, applyCodingResources, inspectCodingResources } =
+    await import("../dist/adapters/coding-resources.js");
+  const { launchCodingPi } = await import("../dist/adapters/coding-launch.js");
+  const root = await mkdtemp(
+    join(await realpath(tmpdir()), "manifest-skills-"),
+  );
+  try {
+    const repo = join(root, "repo"),
+      home = join(root, "home");
+    await mkdir(join(home, ".agent-stack"), { recursive: true });
+    await mkdir(join(home, ".pi", "agent"), { recursive: true });
+    await mkdir(join(home, ".config", "herdr"), { recursive: true });
+    await cp(resolve("stack"), join(repo, "stack"), { recursive: true });
+    const manifestPath = join(repo, "stack", "package.json");
+    const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+    manifest.pi.skills.push("./skills/fourth");
+    await mkdir(join(repo, "stack", "skills", "fourth"));
+    await writeFile(
+      join(repo, "stack", "skills", "fourth", "SKILL.md"),
+      "---\nname: fourth\ndescription: Fourth skill\n---\n\nFourth body.\n",
+    );
+    await writeFile(manifestPath, JSON.stringify(manifest));
+    const input = {
+      repo,
+      home,
+      profile: "coding",
+      target: "darwin-x64",
+      piVersion: "1.5.2",
+      herdrVersion: "0.9.5",
+      env: {},
+    };
+    const options = {
+      signal: new AbortController().signal,
+      recheck: async () => {},
+      env: {},
+    };
+    const plan = await planCodingResources(input);
+    assert.deepEqual(plan.blockers, []);
+    assert.equal(plan.files.length, 4 + manifest.pi.skills.length);
+    const changed = structuredClone(manifest);
+    changed.pi.skills.reverse();
+    await writeFile(manifestPath, JSON.stringify(changed));
+    await assert.rejects(applyCodingResources(plan, options), /plan changed/);
+    await writeFile(manifestPath, JSON.stringify(manifest));
+    await applyCodingResources(plan, options);
+    const inspected = await inspectCodingResources(input);
+    assert.equal(inspected.ready, true);
+    const skills = manifest.pi.skills.map((path) => join(repo, "stack", path));
+    assert.deepEqual(
+      JSON.parse(
+        await readFile(join(home, ".pi", "agent", "settings.json"), "utf8"),
+      ).skills,
+      skills,
+    );
+    assert.deepEqual(
+      JSON.parse(
+        await readFile(
+          join(home, ".agent-stack", "coding-resources.json"),
+          "utf8",
+        ),
+      ).skills,
+      skills,
+    );
+    const capture = join(root, "args.json"),
+      entry = join(root, "pi.mjs");
+    await writeFile(
+      entry,
+      `import {writeFileSync} from 'node:fs';writeFileSync(${JSON.stringify(capture)},JSON.stringify(process.argv.slice(2)));`,
+    );
+    assert.equal(
+      await launchCodingPi({
+        node: process.execPath,
+        pi: entry,
+        agent: join(repo, "stack", "agents", "coding.md"),
+        skills,
+        args: [],
+        signal: options.signal,
+      }),
+      0,
+    );
+    const args = JSON.parse(await readFile(capture, "utf8"));
+    assert.deepEqual(
+      args.filter((_, index) => args[index - 1] === "--skill"),
+      skills,
+    );
+    changed.pi.skills.pop();
+    await writeFile(manifestPath, JSON.stringify(changed));
+    const drift = await inspectCodingResources(input);
+    assert.notEqual(drift.verification, inspected.verification);
+    for (const invalid of [
+      ["./skills/fourth", "./skills/fourth"],
+      ["../outside"],
+      ["./skills/missing"],
+    ]) {
+      changed.pi.skills = invalid;
+      await writeFile(manifestPath, JSON.stringify(changed));
+      await assert.rejects(planCodingResources(input));
+    }
+    await writeFile(manifestPath, "not json");
+    await assert.rejects(planCodingResources(input));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+test("manifest resources cannot escape the checkout through symlinks", {
+  skip: process.platform === "win32",
+}, async () => {
+  const { cp, mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } =
+    await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join, resolve } = await import("node:path");
+  const { readCodingSkills } = await import(
+    "../dist/adapters/coding-resources.js"
+  );
+  const root = await mkdtemp(
+    join(await realpath(tmpdir()), "skills-boundary-"),
+  );
+  try {
+    const repo = join(root, "repo"),
+      outside = join(root, "outside");
+    await mkdir(repo);
+    await mkdir(outside);
+    await cp(resolve("stack"), join(repo, "stack"), { recursive: true });
+    await symlink(outside, join(repo, "stack", "skills", "outside"));
+    const path = join(repo, "stack", "package.json");
+    const manifest = JSON.parse(await readFile(path, "utf8"));
+    manifest.pi.skills.push("./skills/outside");
+    await writeFile(path, JSON.stringify(manifest));
+    await assert.rejects(readCodingSkills(repo), /escapes checkout/);
+    await rm(join(repo, "stack"), { recursive: true });
+    await cp(resolve("stack"), join(outside, "stack"), { recursive: true });
+    await symlink(join(outside, "stack"), join(repo, "stack"));
+    await assert.rejects(readCodingSkills(repo), /escapes checkout/);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

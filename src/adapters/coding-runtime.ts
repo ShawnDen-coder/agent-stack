@@ -11,12 +11,11 @@ import { createServer, type Socket } from "node:net";
 import { dirname, isAbsolute, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
-import { codingSkillNames } from "../core/coding-resources.js";
 
 const probeSchema = z.strictObject({
   tui: z.literal(true),
   agent: z.literal(true),
-  skills: z.array(z.string()).length(codingSkillNames.length),
+  skills: z.array(z.string()).min(1),
 });
 
 // This is an active, isolated installation check. It creates a real PTY and
@@ -38,7 +37,8 @@ export async function verifyCodingRuntime(input: {
       input.extension,
       ...input.skills,
     ].every(isAbsolute) ||
-    input.skills.length !== codingSkillNames.length
+    input.skills.length === 0 ||
+    new Set(input.skills).size !== input.skills.length
   )
     throw new Error(
       "Coding runtime verification requires native macOS and absolute resources",
@@ -153,7 +153,7 @@ export default function(pi) {
    const required=${JSON.stringify(input.skills.map((path) => join(path, "SKILL.md")))};
    const skills=required.filter(path => commands.some(c => c.source === "skill" && c.sourceInfo?.path === path));
    const agent=ctx.getSystemPrompt().includes(${JSON.stringify(agentText.trim())});
-   if(skills.length === 3 && agent) {writeFileSync(${JSON.stringify(probeTemporary)},JSON.stringify({tui:ctx.mode === "tui",agent,skills}),{mode:0o600,flag:"wx"});renameSync(${JSON.stringify(probeTemporary)},${JSON.stringify(probePath)});reported=true;}
+   if(skills.length === required.length && agent) {writeFileSync(${JSON.stringify(probeTemporary)},JSON.stringify({tui:ctx.mode === "tui",agent,skills}),{mode:0o600,flag:"wx"});renameSync(${JSON.stringify(probeTemporary)},${JSON.stringify(probePath)});reported=true;}
   },100);
  });
  pi.on("session_shutdown",()=>clearInterval(timer));
@@ -313,7 +313,7 @@ export default function(pi) {
   return {
     mode: "tui" as const,
     agent: true as const,
-    skills: [...codingSkillNames],
+    skills: input.skills.map((path) => path.split(/[\\/]/).at(-1) ?? ""),
     integration: "herdr-0.9.5-pi-v9" as const,
     session: true as const,
     idle: true as const,

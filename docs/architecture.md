@@ -29,7 +29,7 @@ agent-stack/
 
 目录对应实际内容和职责，新增能力时再增加模块。当前不拆 workspace 包；以后出现第二个独立发布或部署的应用，再确定需要共享的包边界。
 
-`stack/configs/` 保存工具原生配置，`stack/agents/` 与 `stack/skills/` 保存共享 Agent 和 skills。coding setup 应用受管字段与官方扩展并引用 checkout 中的资源；`validate` 的声明校验不等于运行时资源验收。独立的 [L0–L3 依赖规范 skill](../stack/skills/dependency-layers/SKILL.md) 可按需复制使用，不自动加入 coding 的三项 skills。
+`stack/configs/` 保存工具原生配置，`stack/agents/` 与 `stack/skills/` 保存共享 Agent 和 skills。coding setup 应用受管字段与官方扩展并引用 checkout 中的资源；`validate` 的声明校验不等于运行时资源验收。独立的 [L0–L3 依赖规范 skill](../stack/skills/dependency-layers/SKILL.md) 可按需复制使用，不自动加入 coding 的 manifest skills。
 
 ## 声明书写格式
 
@@ -143,4 +143,4 @@ YAML/JSON 解析后统一经过 Zod 校验；同一 ID 跨格式重复时失败�
 
 [Herdr 调研](herdr-research.md)和 [Pi 调研](pi-research.md)记录固定证据及未验证范围；它们不替代共享锁。多部件状态的默认绑定、回执、资源归属与 journal 迁移契约见 [setup 方案](setup-plan.md#多部件状态兼容契约)。
 
-当前 `setup-state` 严格读取 v1/v2 状态并投影默认上下文；v1 只在内存归一化，成功写入使用 v2 快照。coding 先延迟各部件的默认绑定，待受管配置、Agent、三个 skills 与真实 Pi TUI / Herdr v9 私有 socket 验证通过后才绑定；失败保留可恢复状态。npm 本机传递依赖树回执可供漂移核对，但共享锁不固定完整闭包。Windows x64 Herdr-only 的历史原生验收与当前候选的最终 CI 结果须分别报告。
+当前 `setup-state` 严格读取 v1/v2 状态并投影默认上下文；v1 只在内存归一化，成功写入使用 v2 快照。coding 先延迟各部件的默认绑定，待受管配置、Agent、manifest skills 与真实 Pi TUI / Herdr v9 私有 socket 验证通过后才绑定；失败保留可恢复状态。npm 本机传递依赖树回执可供漂移核对，但共享锁不固定完整闭包。Windows x64 Herdr-only 的历史原生验收与当前候选的最终 CI 结果须分别报告。

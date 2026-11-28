@@ -70,7 +70,8 @@ export async function launchCodingPi(input: {
       input.cwd ?? process.cwd(),
       ...input.skills,
     ].every(isAbsolute) ||
-    input.skills.length !== 3
+    input.skills.length === 0 ||
+    new Set(input.skills).size !== input.skills.length
   )
     throw new Error("Coding launch requires verified absolute resource paths");
   assertCodingPiArgs(input.args);

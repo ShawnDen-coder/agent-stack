@@ -1,12 +1,23 @@
 # Quickstart
 
-首次配置已有 Pi 见 [README](../README.md#配置已有-pi)。`pi install` 将 local package 路径写入 Pi 原生 settings，不复制 checkout 内容；Pi 后续启动时读取 checkout。重复安装、启停资源、移除 package 由 `pi list`、`pi config`、`pi remove` 管理。package 声明三个 skills 与 Agent hook，不安装或更新其他 packages；用户配置的 `pi-mcp-adapter`、个人 skills、模型及凭证仍由 Pi 管理。
+在业务目录中运行 `pi -e "/绝对路径/agent-stack/stack"`，Pi 在当前 shell 前台运行，退出回到同一 shell。它按次加载 checkout 的 package，不进行 `pi install`，不写业务项目 `.pi`；其他普通启动仍使用原有配置。如果之前已经持久安装本 package，普通启动仍会加载那份登记。
+
+默认继续使用 Pi 原生 settings、认证和会话目录；按次加载不等于临时登录或不保存会话。若需要独立的 agent 目录，可仅为本次进程设置：
+
+```sh
+PI_CODING_AGENT_DIR="$HOME/.local/state/agent-stack/pi" \
+  pi -e "/绝对路径/agent-stack/stack"
+```
+
+该目录的登录和设置与默认 agent 目录分开，Pi 仍可能发现 `~/.agents/skills` 和业务项目资源；不要把凭证或会话放入 checkout。需要持久登记时可运行 `pi install "/绝对路径/agent-stack/stack"`；`pi list`、`pi config`、`pi remove` 管理原生 package。manifest 的 `pi.skills` 是两条入口的共享资源清单。
+
+Agent hook，不安装或更新其他 packages；用户配置的 `pi-mcp-adapter`、个人 skills、模型及凭证仍由 Pi 管理。
 
 Agent hook 把共享约定追加到 Pi 已组装的 system prompt，保留 Pi 自身及用户已有指令。同一份约定已经在 prompt 中时不会再追加，兼容现有 `run coding` 的 Agent 参数。Pi 对相同资源路径的去重依赖 Pi 本身；同名但不同路径的 skills 由 Pi 的冲突规则处理。`dependency-layers` 不自动启用。
 
 Herdr 官方状态扩展由 Herdr 或受管 setup 安装；本 package 不安装第二份扩展。
 
-若曾运行受管 setup，原先写入 settings 的三个 checkout skill 路径仍由原回执管理；Pi 1.1.0 对同一路径去重。原有 Herdr 扩展和受管 `run coding` 继续可用，无需移除或重新安装。迁移到不同 checkout 时，旧路径和新路径是不同资源：先用原受管 setup 迁移或手动检查原生 settings，再移除不再使用的路径，避免同名 skills 冲突。更换 local package 路径时，使用 `pi remove` 移除旧路径后再安装新路径。
+若曾运行受管 setup，原先写入 settings 的 checkout skill 路径仍由原回执管理；Pi 1.1.0 对同一路径去重。原有 Herdr 扩展和受管 `run coding` 继续可用，无需移除或重新安装。迁移到不同 checkout 时，旧路径和新路径是不同资源：先用原受管 setup 迁移或手动检查原生 settings，再移除不再使用的路径，避免同名 skills 冲突。更换 local package 路径时，使用 `pi remove` 移除旧路径后再安装新路径。
 
 ## 可选：个人 skills 与 MCP
 

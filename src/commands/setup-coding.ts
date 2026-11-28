@@ -47,7 +47,6 @@ import {
   withSetupOperation,
 } from "../adapters/uv-state.js";
 import { verifyObservedUv } from "../adapters/uv-version.js";
-import { codingSkillNames } from "../core/coding-resources.js";
 import { assess } from "../core/doctor.js";
 import type { FreshLock } from "../core/fresh-lock.js";
 import type { Repository } from "../core/schema.js";
@@ -565,8 +564,8 @@ export async function setupCoding(input: {
     if (
       !applied.ready ||
       !same(
-        applied.plan.files.map((f) => f.sourceHash),
-        resources.files.map((f) => f.sourceHash),
+        applied.plan.files.map((f) => [f.source, f.sourceHash]),
+        resources.files.map((f) => [f.source, f.sourceHash]),
       )
     )
       throw Error("Coding resources were not applied as planned");
@@ -601,7 +600,7 @@ export async function setupCoding(input: {
         node: nodeRuntime.path,
         pi: join(paths.bin, "pi"),
         agent: join(repo, "stack", "agents", "coding.md"),
-        skills: codingSkillNames.map((n) => join(repo, "stack", "skills", n)),
+        skills: applied.plan.files.slice(4).map((file) => dirname(file.target)),
         extension,
         signal,
       });

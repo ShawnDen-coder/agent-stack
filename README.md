@@ -1,20 +1,24 @@
 # Agent Stack
 
-Agent Stack 用 Git checkout 管理个人 Agent 的配置与工作方法。可执行命令为 `agent-stack`，CLI 包使用 GitHub Packages 分发。项目许可为 `UNLICENSED`。
+Agent Stack 是以 Pi 为核心的个人 AI 协作流程仓库，用 Git checkout 管理 Agent、skills 和从真实任务中提炼的工作方法。可执行命令为 `agent-stack`，CLI 包使用 GitHub Packages 分发。项目许可为 `UNLICENSED`。
 
 ## 配置已有 Pi
 
-准备 Git 和已安装的 Pi，选择一个稳定保留的 checkout 路径，然后运行：
+准备 Git 和已安装的 Pi，先在稳定位置克隆：
 
 ```sh
 git clone https://github.com/ShawnDen-coder/agent-stack.git
-cd agent-stack
-pi install "$PWD/stack"
 ```
 
-此后在任意业务目录直接运行 `pi`。Pi 的 local package 从 checkout 加载 coding Agent 和 `shape`、`implement`、`verify` skills；更新 checkout 后重新启动 Pi 即可使用新内容。Pi 保留原有 settings、认证、会话、已安装插件和自动发现的个人 skills。使用 `pi list`、`pi config` 和 `pi remove` 管理该 package；不要移动或删除仍在使用的 checkout。
+在业务项目的当前 shell 中按次加载（将路径替换为刚克隆的 checkout 绝对路径）：
 
-Herdr 集成继续由 Herdr 原生安装或受管 setup 提供。迁移及重复加载说明见 [Quickstart](docs/quickstart.md)。
+```sh
+pi -e "/绝对路径/agent-stack/stack"
+```
+
+Pi 在当前终端和业务目录运行；这次加载不登记全局 package，也不修改业务项目的 `.pi`。退出后普通 `pi` 启动不受本次加载影响；已安装或配置的其他资源仍按 Pi 原有规则加载。默认复用 Pi 的 settings、登录和会话；如需独立的 Pi agent 目录，可为单次进程设置 `PI_CODING_AGENT_DIR`，详见 [Quickstart](docs/quickstart.md)。
+
+若希望每次启动都加载，可选用 `pi install "/绝对路径/agent-stack/stack"` 持久登记，并使用 `pi list`、`pi config` 和 `pi remove` 管理。Herdr 原生集成及受管 setup/run 继续可用。[真实纠正与可重跑评估](evals/consumer-handoff/README.md)展示如何把一次返工提炼为跨项目判断。
 
 ## CLI 与受管安装
 
@@ -27,7 +31,7 @@ agent-stack --version
 agent-stack validate --repo . --lock
 ```
 
-在上面克隆的仓库中运行 `validate`，也可以用 `--repo` 指向其他 checkout。
+在 checkout 中运行 `validate`，也可以用 `--repo` 指向该 checkout。
 
 完整 `setup --profile coding` 目前仅支持原生 macOS arm64/x64；已有外部 Pi 或 pnpm 会阻塞受管安装。`run coding` 要求受管环境和 Herdr pane。静态校验不等于工具运行验收。
 

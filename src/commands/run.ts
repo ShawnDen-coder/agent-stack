@@ -6,11 +6,11 @@ import {
   assertCodingPiArgs,
   launchCodingPi,
 } from "../adapters/coding-launch.js";
+import { readCodingSkills } from "../adapters/coding-resources.js";
 import { inspectHerdrContext } from "../adapters/herdr-context.js";
 import { shared } from "../adapters/options.js";
 import { failure, progress } from "../adapters/presentation.js";
 import { findExecutable } from "../adapters/toolchain.js";
-import { codingSkillNames } from "../core/coding-resources.js";
 
 export type CodingLaunchContext = {
   node: string;
@@ -50,13 +50,12 @@ const resolveCodingLaunch: ResolveCodingLaunch = async (input) => {
         };
   if (!host.ready) blockers.push(host.reason ?? "Herdr context is not ready");
   const proof = context.state.defaultBinding?.codingVerification?.inputHash;
+  const skills = await readCodingSkills(context.repo);
   return {
     node: context.node.path,
     pi: join(context.home, ".agent-stack", "bin", "pi"),
     agent: join(context.repo, "stack", "agents", "coding.md"),
-    skills: codingSkillNames.map((name) =>
-      join(context.repo, "stack", "skills", name),
-    ),
+    skills,
     blockers,
     readiness: context.readiness,
     host,
@@ -64,7 +63,9 @@ const resolveCodingLaunch: ResolveCodingLaunch = async (input) => {
       const fresh = await readCodingContext(input);
       if (
         !fresh.readiness.ready ||
-        fresh.state.defaultBinding?.codingVerification?.inputHash !== proof
+        fresh.state.defaultBinding?.codingVerification?.inputHash !== proof ||
+        JSON.stringify(await readCodingSkills(fresh.repo)) !==
+          JSON.stringify(skills)
       )
         throw Error("Coding inputs changed before launch; run setup");
       const current = await findExecutable("herdr");
