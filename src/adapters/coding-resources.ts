@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { constants } from "node:fs";
-import { lstat, open } from "node:fs/promises";
+import { lstat, open, realpath } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { parse as parseToml } from "smol-toml";
 import { parse as parseYaml } from "yaml";
@@ -8,7 +8,6 @@ import { z } from "zod";
 import {
   type CodingResourcePlan,
   codingResourcePlanSchema,
-  codingSkillNames,
   mergeHerdrConfig,
   mergePiSettings,
 } from "../core/coding-resources.js";
@@ -151,6 +150,49 @@ function nativePath(value: string, label: string) {
   if (!isAbsolute(value)) throw new Error(`${label} must be absolute`);
   return resolve(value);
 }
+// The Pi package is the single resource declaration. Limit it to direct skill
+// directories and reject symlink escapes before using any checkout paths.
+export async function readCodingSkills(repo: string): Promise<string[]> {
+  const root = nativePath(repo, "Repository");
+  const stackRoot = await realpath(join(root, "stack"));
+  const checkout = await realpath(root);
+  const stackRelative = relative(checkout, stackRoot);
+  if (
+    !stackRelative ||
+    stackRelative === ".." ||
+    stackRelative.startsWith(`..${sep}`) ||
+    isAbsolute(stackRelative)
+  )
+    throw new Error("Pi package escapes checkout");
+  const manifest = await read(join(root, "stack", "package.json"), true);
+  if (!manifest) throw new Error("Missing Pi package manifest");
+  const paths = z
+    .object({ pi: z.object({ skills: z.array(z.string()).min(1) }) })
+    .parse(JSON.parse(manifest.toString("utf8"))).pi.skills;
+  if (new Set(paths).size !== paths.length)
+    throw new Error("Duplicate Pi skills in manifest");
+  const result: string[] = [];
+  const physical = new Set<string>();
+  for (const path of paths) {
+    if (!/^\.\/skills\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(path))
+      throw new Error(`Invalid Pi skill path: ${path}`);
+    const directory = join(root, "stack", path);
+    const actual = await realpath(directory);
+    const inside = relative(stackRoot, actual);
+    if (
+      !inside ||
+      inside === ".." ||
+      inside.startsWith(`..${sep}`) ||
+      isAbsolute(inside)
+    )
+      throw new Error(`Pi skill escapes checkout: ${path}`);
+    if (physical.has(actual)) throw new Error("Duplicate Pi skill directories");
+    physical.add(actual);
+    result.push(directory);
+  }
+  return result;
+}
+
 export type CodingResourceInput = {
   repo: string;
   home: string;
@@ -183,12 +225,14 @@ export async function planCodingResources(input: CodingResourceInput) {
   );
   const statePath = join(home, ".agent-stack", "coding-resources.json");
   const stateBytes = await read(statePath);
+  const desiredSkills = await readCodingSkills(repo);
+  const skillNames = desiredSkills.map((path) => path.split(sep).at(-1) ?? "");
   const sources = [
     "stack/configs/pi/settings.json",
     "stack/configs/herdr/config.toml",
     "stack/configs/pi/extensions/herdr-agent-state.ts",
     "stack/agents/coding.md",
-    ...codingSkillNames.map((name) => `stack/skills/${name}/SKILL.md`),
+    ...skillNames.map((name) => `stack/skills/${name}/SKILL.md`),
   ];
   const data = await Promise.all(
     sources.map((name) => read(join(repo, name), true)),
@@ -248,9 +292,6 @@ export async function planCodingResources(input: CodingResourceInput) {
     blockers.push("Coding resources are not verified for this target");
   if (input.piVersion !== "1.5.2" || input.herdrVersion !== "0.9.5")
     blockers.push("Pi/Herdr resource version is not verified");
-  const desiredSkills = codingSkillNames.map((name) =>
-    join(repo, "stack", "skills", name),
-  );
   let piText = "",
     herdrText = "",
     skills: string[] = [],
@@ -296,7 +337,7 @@ export async function planCodingResources(input: CodingResourceInput) {
       "Pi extension does not match the verified Herdr 0.9.5 source",
     );
   if (!data[3]?.toString("utf8").trim()) blockers.push("Coding agent is empty");
-  for (const [index, name] of codingSkillNames.entries()) {
+  for (const [index, name] of skillNames.entries()) {
     try {
       const source = data[index + 4]?.toString("utf8") ?? "";
       const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n/.exec(source);
@@ -423,7 +464,7 @@ export async function applyCodingResources(
   },
 ) {
   const plan = codingResourcePlanSchema.parse(planInput);
-  if (plan.files.length !== 7) throw new Error("Invalid coding resource plan");
+  if (plan.files.length < 5) throw new Error("Invalid coding resource plan");
   const piSettings = plan.files[0]?.target,
     herdr = plan.files[1]?.target,
     extensionPath = plan.files[2]?.target;
@@ -492,9 +533,10 @@ export async function applyCodingResources(
       .some((value, i) => hash(value) !== plan.files[i]?.targetHash)
   )
     throw Error("Coding resource target changed after planning");
-  const skills = codingSkillNames.map((name) =>
-    join(plan.repo, "stack", "skills", name),
-  );
+  const skills = await readCodingSkills(plan.repo);
+  const plannedSkills = plan.files.slice(4).map((file) => dirname(file.target));
+  if (JSON.stringify(skills) !== JSON.stringify(plannedSkills))
+    throw new Error("Pi skill manifest changed after planning");
   const pi = mergePiSettings(
     retirePiPreferences(
       before[0]?.toString("utf8") ?? null,
@@ -578,6 +620,11 @@ export async function applyCodingResources(
     if (options.signal.aborted) throw new Error("Cancelled");
     verifyEnvironment();
     await options.recheck();
+    if (
+      JSON.stringify(await readCodingSkills(plan.repo)) !==
+      JSON.stringify(skills)
+    )
+      throw new Error("Pi skill manifest changed after planning");
     for (const file of plan.files) {
       const source = await read(join(plan.repo, file.source), true);
       if (!source || digest(source) !== file.sourceHash)

@@ -2879,6 +2879,15 @@ globalThis.fetch=()=>{throw Error('network forbidden')};`,
         },
       },
     );
+  const manifestPath = join(f.dir, "stack", "package.json");
+  const fixtureManifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  fixtureManifest.pi.skills.push("./skills/fourth");
+  await mkdir(join(f.dir, "stack", "skills", "fourth"));
+  await writeFile(
+    join(f.dir, "stack", "skills", "fourth", "SKILL.md"),
+    "---\nname: fourth\ndescription: Additional skill\n---\n\nBody.\n",
+  );
+  await writeFile(manifestPath, JSON.stringify(fixtureManifest));
   const originalLock = await readFile(f.path, "utf8");
   const differentNode = JSON.parse(originalLock);
   differentNode.node = "24.0.0";
@@ -2927,7 +2936,18 @@ globalThis.fetch=()=>{throw Error('network forbidden')};`,
       /Add .* to PATH|Create .* before setup/.test(message),
     ),
   );
-  assert.equal(plan.codingResources.files.length, 7);
+  const manifest = JSON.parse(
+    await readFile(join(f.dir, "stack", "package.json"), "utf8"),
+  );
+  assert.equal(
+    plan.codingResources.files.length,
+    4 + manifest.pi.skills.length,
+  );
+  assert.ok(
+    plan.codingResources.files.some(
+      (file) => file.source === "stack/skills/fourth/SKILL.md",
+    ),
+  );
   assert.deepEqual(plan.npmInstallations.map((item) => item.component).sort(), [
     "pi",
     "pnpm",

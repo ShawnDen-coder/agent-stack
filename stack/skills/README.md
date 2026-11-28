@@ -1,6 +1,6 @@
 # Skills
 
-这些标准 Agent Skills 保存在 Git checkout 中。原生 macOS coding setup 引用 `shape`、`implement`、`verify`，run coding 会验证实际加载；独立的 `dependency-layers` 按需使用，不自动加入该组合。
+这些标准 Agent Skills 保存在 Git checkout 中。原生 macOS coding setup 引用 manifest 中的 skills，run coding 会验证实际加载；独立的 `dependency-layers` 按需使用，不自动加入该组合。
 
 - [shape](shape/SKILL.md)：从调用者体验设计 API，并与适用的终端或可视交互共同收敛方案。
 - [dependency-layers](dependency-layers/SKILL.md)：项目和语言无关的 L0–L3 依赖规范，附按需使用的 Python、TypeScript 检查器材料；整个目录可独立复制。
@@ -12,7 +12,7 @@
 
 ## 编写约定
 
-- 使用标准 Agent Skills 目录与 `SKILL.md` frontmatter，保持跨工具可移植；工具专属扩展不作为通用契约。
+- 使用标准 Agent Skills 目录与 `SKILL.md` frontmatter，保持跨工具可移植；工具专属扩展不作为通用契约。共享清单在 `stack/package.json` 的 `pi.skills`：受管入口支持 `./skills/<name>` 目录及同名 frontmatter 的 `SKILL.md`；修改后先在业务目录用 `pi -e "/绝对路径/agent-stack/stack"` 试用，并按需运行受管 setup 和检查。
 - 项目启动、数据与验收细节归目标项目；工具专属命令归相应工具资源，通用 skill 只描述可复用的工作方法和边界。
 - 只写影响决策的信息；正文保留共同流程，按需引用支持文件。示例用于说明输入、输出和取舍，确定性且重复的操作适合脚本；根据真实任务评估并迭代，不按篇幅机械删减。
 

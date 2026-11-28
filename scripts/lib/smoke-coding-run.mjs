@@ -62,13 +62,16 @@ export async function smokeCodingRun({ root, home, repo, env, cliCommand }) {
     const agent = (
       await readFile(join(repo, "stack", "agents", "coding.md"), "utf8")
     ).trim();
-    const required = ["shape", "implement", "verify"].map((name) =>
-      join(repo, "stack", "skills", name, "SKILL.md"),
+    const manifest = JSON.parse(
+      await readFile(join(repo, "stack", "package.json"), "utf8"),
+    );
+    const required = manifest.pi.skills.map((path) =>
+      join(repo, "stack", path, "SKILL.md"),
     );
     const checkoutSkills = `${join(repo, "stack", "skills")}/`;
     await writeFile(
       probe,
-      `import {writeFileSync} from 'node:fs'; export default function(pi) { let timer; pi.on('session_start',(_e,ctx)=>{timer=setInterval(()=>{const commands=pi.getCommands();const required=${JSON.stringify(required)};const skills=required.filter(path=>commands.some(c=>c.source==='skill'&&c.sourceInfo?.path===path));const checkoutSkills=[...new Set(commands.filter(c=>c.source==='skill'&&typeof c.sourceInfo?.path==='string'&&c.sourceInfo.path.startsWith(${JSON.stringify(checkoutSkills)})).map(c=>c.sourceInfo.path))];const agent=ctx.getSystemPrompt().includes(${JSON.stringify(agent)});if(skills.length===3&&agent){writeFileSync(${JSON.stringify(output)},JSON.stringify({tui:ctx.mode==='tui',agent,skills,checkoutSkills,cwd:ctx.cwd}));clearInterval(timer)}},100)});pi.on('session_shutdown',()=>clearInterval(timer));}`,
+      `import {writeFileSync} from 'node:fs'; export default function(pi) { let timer; pi.on('session_start',(_e,ctx)=>{timer=setInterval(()=>{const commands=pi.getCommands();const required=${JSON.stringify(required)};const skills=required.filter(path=>commands.some(c=>c.source==='skill'&&c.sourceInfo?.path===path));const checkoutSkills=[...new Set(commands.filter(c=>c.source==='skill'&&typeof c.sourceInfo?.path==='string'&&c.sourceInfo.path.startsWith(${JSON.stringify(checkoutSkills)})).map(c=>c.sourceInfo.path))];const agent=ctx.getSystemPrompt().includes(${JSON.stringify(agent)});if(skills.length===required.length&&agent){writeFileSync(${JSON.stringify(output)},JSON.stringify({tui:ctx.mode==='tui',agent,skills,checkoutSkills,cwd:ctx.cwd}));clearInterval(timer)}},100)});pi.on('session_shutdown',()=>clearInterval(timer));}`,
     );
     const quote = (value) => `'${value.replaceAll("'", "'\\''")}'`;
     const command = [
@@ -174,7 +177,7 @@ export async function smokeCodingRun({ root, home, repo, env, cliCommand }) {
     return {
       tui: true,
       agent: true,
-      skills: 3,
+      skills: required.length,
       herdr: "live local session and idle",
       cwd: true,
       exit: Number(code),

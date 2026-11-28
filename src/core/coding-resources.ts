@@ -2,8 +2,6 @@ import { isDeepStrictEqual } from "node:util";
 import { parse } from "smol-toml";
 import { z } from "zod";
 
-export const codingSkillNames = ["shape", "implement", "verify"] as const;
-
 export const resourceFileSchema = z.strictObject({
   source: z.string(),
   target: z.string(),
