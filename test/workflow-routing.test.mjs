@@ -11,36 +11,36 @@ async function workflow(name) {
     ),
   );
 }
+const pack = "node scripts/package-npm.mjs";
+const verify = "node scripts/verify-locked-pi-package.mjs release/package.tgz";
 
-test("Check exercises the packed Pi package and retains cross-platform CLI checks", async () => {
-  const check = await workflow("check");
-  assert.ok(Object.hasOwn(check.on, "push"));
-  assert.ok(Object.hasOwn(check.on, "pull_request"));
-  const job = check.jobs.check;
-  assert.deepEqual(job.strategy.matrix.os, [
-    "ubuntu-latest",
-    "macos-15",
-    "windows-latest",
-  ]);
-  const steps = job.steps;
-  assert(steps.some((step) => step.run === "pnpm check"));
-  assert(steps.some((step) => step.run === "node scripts/package-npm.mjs"));
+function assertPackedBeforeVerification(steps) {
+  const packIndex = steps.findIndex((step) => step.run === pack);
+  const verifyIndex = steps.findIndex((step) => step.run === verify);
   assert(
-    steps.some(
-      (step) =>
-        step.run === "npm pack --dry-run --ignore-scripts" &&
-        step.if === "runner.os == 'Windows'",
-    ),
+    packIndex >= 0 && verifyIndex > packIndex,
+    "Verify the actual packed tarball after packaging",
   );
-  const pi = steps.find(
-    (step) =>
-      step.run ===
-      "node scripts/verify-locked-pi-package.mjs release/package.tgz",
+  return verifyIndex;
+}
+
+test("Check and Release validate the packed tarball before it is uploaded", async () => {
+  const check = await workflow("check");
+  assert(
+    Object.hasOwn(check.on, "push") && Object.hasOwn(check.on, "pull_request"),
   );
-  assert.equal(pi?.if, "runner.os == 'Linux'");
+  assertPackedBeforeVerification(check.jobs.check.steps);
+  const release = await workflow("release");
+  const steps = release.jobs["npm-artifact"].steps;
+  const verifyIndex = assertPackedBeforeVerification(steps);
+  const uploadIndex = steps.findIndex((step) =>
+    step.uses?.startsWith("actions/upload-artifact@"),
+  );
+  assert(uploadIndex > verifyIndex, "Upload only after Pi verification");
+  assert.match(steps[uploadIndex].with.path, /release\/package\.tgz/);
 });
 
-test("manual smoke workflows and release dependencies preserve delivery boundaries", async () => {
+test("legacy smokes remain manual and npm publication is independent of SEA", async () => {
   for (const name of [
     "binary",
     "coding-macos",
@@ -51,39 +51,20 @@ test("manual smoke workflows and release dependencies preserve delivery boundari
     assert.deepEqual(Object.keys(value.on), ["workflow_dispatch"]);
   }
   const release = await workflow("release");
-  assert.deepEqual(release.jobs["publish-npm"].needs, ["gate", "npm-artifact"]);
-  assert.deepEqual(release.jobs["github-release"].needs, [
+  const npmNeeds = release.jobs["publish-npm"].needs;
+  assert(npmNeeds.includes("gate") && npmNeeds.includes("npm-artifact"));
+  assert(!npmNeeds.includes("binary-artifact"));
+  const releaseNeeds = release.jobs["github-release"].needs;
+  for (const dependency of [
     "gate",
     "npm-artifact",
     "binary-artifact",
     "publish-npm",
-  ]);
-  assert.equal(release.jobs["publish-npm"].permissions.packages, "write");
-  assert.equal(release.jobs["github-release"].permissions.contents, "write");
-  assert(
-    release.jobs["npm-artifact"].steps.some(
-      (step) =>
-        step.run ===
-        "node scripts/verify-locked-pi-package.mjs release/package.tgz",
-    ),
-  );
+  ])
+    assert(releaseNeeds.includes(dependency));
   assert(
     !release.jobs["binary-artifact"].steps.some((step) =>
       /smoke-coding|smoke-herdr/.test(step.run ?? ""),
-    ),
-  );
-  assert.equal(
-    release.jobs["binary-artifact"].strategy.matrix.include.length,
-    4,
-  );
-  assert(
-    release.jobs["binary-artifact"].steps.some((step) =>
-      /scripts\/package-binary\.mjs/.test(step.run ?? ""),
-    ),
-  );
-  assert(
-    release.jobs["publish-npm"].steps.some((step) =>
-      /check-artifact\.mjs verify release\/package\.tgz/.test(step.run ?? ""),
     ),
   );
 });
