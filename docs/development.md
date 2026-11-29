@@ -75,7 +75,7 @@ pnpm verify:package
 
 ## 多系统验证
 
-`Check` workflow 配置 Linux、macOS、Windows 三组作业，每组使用 Node 24.x，用于验证构建、定义校验和真实 CLI 边界及受控 fixture；当前候选的最终结果以实际运行记录为准。`Herdr macOS installation` 另用 `macos-15-intel` 与 `macos-latest` 的原生 x64/arm64、Node 24，实际打包并独立安装 CLI，再下载固定版本官方 Herdr 资产，验证 managed 安装、无下载重跑和隔离 server/IPC。`Herdr Windows installation` 在 Windows x64、Node 24.x 上验证完整七文件 ZIP 安装、原生 ACL、幂等与隔离 server/IPC。只有对应提交的实际运行结果才算证据；这些任务不证明 WSL、GUI、交互式 TUI 或完整 coding 集成通过。
+`Check` 在 push 和 PR 上运行 Linux、macOS、Windows Node 24 矩阵，验证构建、定义、CLI 边界和受控 fixture；Linux 还对真实打出的 tarball 使用锁定 Pi 运行隔离 RPC 加载与普通重启对照。`Herdr macOS installation`、`Herdr Windows installation`、`Coding macOS installation` 和 `Standalone binary` 通过 Actions 手动触发；对应提交的实际运行记录才是证据。`Herdr macOS installation` 使用 `macos-15-intel` 与 `macos-latest` 的原生 x64/arm64、Node 24，实际打包并独立安装 CLI，再下载固定版本官方 Herdr 资产，验证 managed 安装、无下载重跑和隔离 server/IPC。`Herdr Windows installation` 在 Windows x64、Node 24.x 上验证完整七文件 ZIP 安装、原生 ACL、幂等与隔离 server/IPC。只有对应提交的实际运行结果才算证据；这些任务不证明 WSL、GUI、交互式 TUI 或完整 coding 集成通过。
 
 原生 smoke 的接口、固定 metadata 与 live 资产下载分工及验收边界见 [macOS 验收](herdr-macos-smoke.md)和 [Windows 验收](herdr-windows-smoke.md)。runner 标签与架构依据 [GitHub 官方说明](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)。
 
@@ -99,7 +99,7 @@ Windows 架构观察的常规回归调用实际 probe，覆盖并发重复查询
 
 ### 独立二进制与版本
 
-`pnpm build:binary` 使用 Node 26 的 SEA 构建当前平台的 `binary/agent-stack`（Windows 为 `.exe`）；普通 npm CLI 仍要求 Node 24+。`pnpm verify:binary` 将二进制和声明复制到临时目录，在没有外部 Node 的 PATH 中检查 help、version 和 validate。CI 定义了四个平台的原生构建；以具体 CI 运行结果为准。macOS 构建使用 ad-hoc 签名，不是 Apple 公证；Windows 构建未签名。共享配置与 skills 仍由独立 Git checkout 提供。安装外部工具仍可能需要外部 Node、npm 和 Git。
+`pnpm build:binary` 使用 Node 26 的 SEA 构建当前平台的 `binary/agent-stack`（Windows 为 `.exe`）；普通 npm CLI 仍要求 Node 24+。`pnpm verify:binary` 将二进制和声明复制到临时目录，在没有外部 Node 的 PATH 中检查 help、version 和 validate。手动 `Standalone binary` workflow 和 tag Release 定义四个平台的原生构建；以具体运行结果为准。macOS 构建使用 ad-hoc 签名，不是 Apple 公证；Windows 构建未签名。共享配置与 skills 仍由独立 Git checkout 提供。安装外部工具仍可能需要外部 Node、npm 和 Git。
 
 二进制构建把 Node 自带 LICENSE 和所有声明的运行依赖许可及 NOTICE 放进 `binary/licenses/`；依据 esbuild 输入图与运行依赖闭包收集，以覆盖依赖自身预打包的代码。`node scripts/package-binary.mjs <platform-arch>` 把二进制和这些材料归档，解包后在隔离目录重跑 smoke，并生成 SHA-256。Node 安装目录找不到 LICENSE 时构建失败；如本地 Node 发行方式将许可放在其他位置，可用 `NODE_LICENSE_FILE` 指向该 Node 发行包的原始 LICENSE。
 
@@ -111,7 +111,7 @@ Windows 架构观察的常规回归调用实际 probe，覆盖并发重复查询
 2. 将版本提交通过 PR 合入 `master`，检查版本 tag 指向已合入的 commit。使用 squash 或 rebase 合入时，要按合入后的 commit 复核本地 tag。
 3. 在获得本次发布授权后，单独推送对应的裸 SemVer tag，例如 `git push origin refs/tags/0.1.0`。`.github/workflows/release.yml` 核对 tag、package version、事件 SHA 和远端 `master` 祖先关系。发布 tag 支持预发布后缀，不接受 `v` 前缀或 build metadata。
 
-npm 构建 job 在 Node 24.x 上运行 `pnpm check`，打包一次并从该 tarball 独立安装验证，再用临时安装的锁定 Pi 对同一 `release/package.tgz` 执行离线 RPC 加载与普通启动对照；该检查不调用模型。四个平台使用 Node 26 原生编译 SEA，再切换到 Node 24.x 运行产物验收并归档许可材料。发布 job 下载上述产物并核对 SHA-256；npm 发布直接消费验收 tarball，GitHub Release 附带同一个包、四个二进制归档和 `SHA256SUMS`。macOS 为 ad-hoc 签名而非公证，Windows 未签名。目标平台的成功以实际 CI 运行结果为准。
+npm 构建 job 在 Node 24.x 上运行 `pnpm check`，打包一次并从该 tarball 独立安装验证，再用与 Check 相同的 `scripts/verify-locked-pi-package.mjs` 对同一 `release/package.tgz` 执行隔离 Pi RPC 加载与普通启动对照；该检查不调用模型。npm 发布依赖 tag gate 和验收后的 npm artifact，核对 SHA-256，不等待 SEA。四个平台并行使用 Node 26 编译 SEA，再切换到 Node 24.x 运行独立二进制验收并归档许可材料；tag 不安装 Herdr。GitHub Release 等待 npm 发布和全部 SEA 产物，核对各自 SHA-256，附带同一个包、四个二进制归档和 `SHA256SUMS`。macOS 为 ad-hoc 签名而非公证，Windows 未签名。目标平台的成功以实际 CI 运行结果为准。
 
 发布 job 通过 `packages: write` 和临时 `GITHUB_TOKEN` 将验收过的 tarball 上传到 `https://npm.pkg.github.com`。包名为 `@shawnden-coder/agent-stack`，`repository.url` 将它关联到本仓库。GitHub Packages 首次发布默认私有，读取权限和可见性在包设置中管理。仓库管理员可为 `release` environment、`master` 和版本 tag 设置保护规则。[GitHub Packages npm registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)
 
@@ -119,4 +119,4 @@ npm 构建 job 在 Node 24.x 上运行 `pnpm check`，打包一次并从该 tarb
 
 ### coding 安装 smoke 的共享锁 fixture
 
-macOS npm/SEA 安装 smoke 与用户 checkout 共用由生产 CLI 解析生成并离线校验的 [双架构 coding 锁 fixture](../test/fixtures/coding-lock/README.md)。CI 复制整个默认 stack，核对锁与当前声明，再实际下载并验证锁定发行资产，执行 setup、隔离 TUI、doctor、run 和幂等检查；它不再在每个矩阵任务重复联网解析版本目录。版本来源解析、fixture 生成与每次真实安装/运行属于不同证据；更新 fixture 按链接中的流程生成候选、审查并复核，不手填 digest 或资产 ID。CI 的 setup、npm 和 SEA 不接收 metadata 认证 token。
+手动运行的 macOS npm/SEA 安装 smoke 与用户 checkout 共用由生产 CLI 解析生成并离线校验的 [双架构 coding 锁 fixture](../test/fixtures/coding-lock/README.md)。CI 复制整个默认 stack，核对锁与当前声明，再实际下载并验证锁定发行资产，执行 setup、隔离 TUI、doctor、run 和幂等检查；它不再在每个矩阵任务重复联网解析版本目录。版本来源解析、fixture 生成与每次真实安装/运行属于不同证据；更新 fixture 按链接中的流程生成候选、审查并复核，不手填 digest 或资产 ID。CI 的 setup、npm 和 SEA 不接收 metadata 认证 token。

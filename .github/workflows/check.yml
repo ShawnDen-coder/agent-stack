@@ -38,6 +38,9 @@ jobs:
       - name: Verify npm package in isolation
         if: runner.os != 'Windows'
         run: node scripts/package-npm.mjs
+      - name: Verify packed Pi package with locked Pi
+        if: runner.os == 'Linux'
+        run: node scripts/verify-locked-pi-package.mjs release/package.tgz
       - name: Inspect npm package on Windows
         if: runner.os == 'Windows'
         run: npm pack --dry-run --ignore-scripts
