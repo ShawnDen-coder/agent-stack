@@ -34,7 +34,7 @@ agent-stack/
 
 目录对应实际内容和职责，新增能力时再增加模块。当前不拆 workspace 包；以后出现第二个独立发布或部署的应用，再确定需要共享的包边界。
 
-根目录保存 Pi package 资源；`stack/configs/` 保存旧工具原生配置，`stack/agents/` 与 `stack/skills/` 是兼容副本。coding setup 应用受管字段与官方扩展并引用 checkout 中的资源；`validate` 的声明校验不等于运行时资源验收。独立的 [L0–L3 依赖规范 skill](../stack/skills/dependency-layers/SKILL.md) 可按需复制使用，不自动加入 coding 的 manifest skills。
+根目录保存 Pi package 资源。`stack/configs/` 保存旧工具的原生配置，`stack/agents/` 与 `stack/skills/` 保存兼容副本。coding setup 应用受管字段与官方扩展，并引用 checkout 中的资源。`validate` 检查声明，运行时加载另行验收。随包提供的 L0–L3 依赖规范可按需加载，规范、验收案例和语言检查器的使用说明见 [dependency-layers skill](../skills/dependency-layers/SKILL.md)。
 
 ## 声明书写格式
 
