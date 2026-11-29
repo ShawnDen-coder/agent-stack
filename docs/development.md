@@ -71,7 +71,7 @@ npm pack --dry-run --ignore-scripts
 pnpm verify:package
 ```
 
-包只分发 CLI 代码，checkout 中的原生配置、profile、Agent 和 skills 继续走 Git。版本与发布步骤见下文。
+包分发 CLI 和根 Pi package 资源；旧 setup 的原生配置、profile 与锁仍来自 Git checkout。`pnpm verify:package` 检查 tarball 资源与隔离 CLI 安装；可对已打包文件另运行 `node scripts/verify-pi-package.mjs /绝对路径/package.tgz /绝对路径/pi`，以临时 HOME 和业务 cwd 在离线 RPC 中比较加载与普通启动，不调用模型。版本与发布步骤见下文。
 
 ## 多系统验证
 
@@ -111,7 +111,7 @@ Windows 架构观察的常规回归调用实际 probe，覆盖并发重复查询
 2. 将版本提交通过 PR 合入 `master`，检查版本 tag 指向已合入的 commit。使用 squash 或 rebase 合入时，要按合入后的 commit 复核本地 tag。
 3. 在获得本次发布授权后，单独推送对应的裸 SemVer tag，例如 `git push origin refs/tags/0.1.0`。`.github/workflows/release.yml` 核对 tag、package version、事件 SHA 和远端 `master` 祖先关系。发布 tag 支持预发布后缀，不接受 `v` 前缀或 build metadata。
 
-npm 构建 job 在 Node 24.x 上运行 `pnpm check`，打包一次并从该 tarball 独立安装验证。四个平台使用 Node 26 原生编译 SEA，再切换到 Node 24.x 运行产物验收并归档许可材料。发布 job 下载上述产物并核对 SHA-256；npm 发布直接消费验收 tarball，GitHub Release 附带同一个包、四个二进制归档和 `SHA256SUMS`。macOS 为 ad-hoc 签名而非公证，Windows 未签名。目标平台的成功以实际 CI 运行结果为准。
+npm 构建 job 在 Node 24.x 上运行 `pnpm check`，打包一次并从该 tarball 独立安装验证，再用临时安装的锁定 Pi 对同一 `release/package.tgz` 执行离线 RPC 加载与普通启动对照；该检查不调用模型。四个平台使用 Node 26 原生编译 SEA，再切换到 Node 24.x 运行产物验收并归档许可材料。发布 job 下载上述产物并核对 SHA-256；npm 发布直接消费验收 tarball，GitHub Release 附带同一个包、四个二进制归档和 `SHA256SUMS`。macOS 为 ad-hoc 签名而非公证，Windows 未签名。目标平台的成功以实际 CI 运行结果为准。
 
 发布 job 通过 `packages: write` 和临时 `GITHUB_TOKEN` 将验收过的 tarball 上传到 `https://npm.pkg.github.com`。包名为 `@shawnden-coder/agent-stack`，`repository.url` 将它关联到本仓库。GitHub Packages 首次发布默认私有，读取权限和可见性在包设置中管理。仓库管理员可为 `release` environment、`master` 和版本 tag 设置保护规则。[GitHub Packages npm registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry)
 

@@ -59,6 +59,13 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm check
       - run: node scripts/package-npm.mjs
+      - name: Verify the release tarball with locked Pi
+        shell: bash
+        run: |
+          pi_version="$(node -e 'const lock = require("./stack/stack.lock.json"); const pi = lock.components.find((item) => item.component === "pi"); if (pi?.source?.package !== "@earendil-works/pi-coding-agent" || !/^[0-9]+\.[0-9]+\.[0-9]+$/.test(pi.version)) throw Error("Invalid locked Pi"); process.stdout.write(pi.version)')"
+          pi_prefix="$RUNNER_TEMP/agent-stack-pi"
+          npm install --prefix "$pi_prefix" --ignore-scripts --no-audit --no-fund "@earendil-works/pi-coding-agent@$pi_version"
+          node scripts/verify-pi-package.mjs release/package.tgz "$pi_prefix/node_modules/.bin/pi"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: npm-package

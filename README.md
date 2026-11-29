@@ -1,24 +1,26 @@
 # Agent Stack
 
-Agent Stack 是以 Pi 为核心的个人 AI 协作流程仓库，用 Git checkout 管理 Agent、skills 和从真实任务中提炼的工作方法。可执行命令为 `agent-stack`，CLI 包使用 GitHub Packages 分发。项目许可为 `UNLICENSED`。
+Agent Stack 是以 Pi 为核心的个人 AI 协作流程 package，包含 Agent、skills 和复盘模板。项目许可为 `UNLICENSED`。
 
-## 配置已有 Pi
+## 在业务项目启动
 
-准备 Git 和已安装的 Pi，先在稳定位置克隆：
+已有 Pi 时，在业务项目的当前 shell 按次加载。支持 Pi 资源的版本发布到 GitHub Packages **之后**，配置该 scope 的 registry 和读取权限，即可运行：
+
+```sh
+pi -e npm:@shawnden-coder/agent-stack
+```
+
+省略版本使用 registry 的默认 tag；需要多台机器使用同一版本时，追加已发布的确切版本，例如 `pi -e npm:@shawnden-coder/agent-stack@<版本>`。当前已发布的 `0.1.1` 只包含 CLI，不能用它加载本次新增的 Pi 资源。切换版本即可升级或回退 package；Pi 自身独立升级。
+
+开发或未发布时可从 checkout 按次加载：
 
 ```sh
 git clone https://github.com/ShawnDen-coder/agent-stack.git
+# 切换到业务项目目录后，将路径改为 checkout 的绝对路径
+pi -e "/绝对路径/agent-stack"
 ```
 
-在业务项目的当前 shell 中按次加载（将路径替换为刚克隆的 checkout 绝对路径）：
-
-```sh
-pi -e "/绝对路径/agent-stack/stack"
-```
-
-Pi 在当前终端和业务目录运行；这次加载不登记全局 package，也不修改业务项目的 `.pi`。退出后普通 `pi` 启动不受本次加载影响；已安装或配置的其他资源仍按 Pi 原有规则加载。默认复用 Pi 的 settings、登录和会话；如需独立的 Pi agent 目录，可为单次进程设置 `PI_CODING_AGENT_DIR`，详见 [Quickstart](docs/quickstart.md)。
-
-若希望每次启动都加载，可选用 `pi install "/绝对路径/agent-stack/stack"` 持久登记，并使用 `pi list`、`pi config` 和 `pi remove` 管理。Herdr 原生集成及受管 setup/run 继续可用。[真实纠正与可重跑评估](evals/consumer-handoff/README.md)展示如何把一次返工提炼为跨项目判断。
+Pi 保留当前终端、业务 cwd 和原有登录、设置及会话；`-e` 不持久登记 package，也不需要 Herdr。用户可输入 `/retro` 发起复盘，或按任务使用默认 skills。已登记的 package 和其他资源仍按 Pi 原有规则加载。需要独立 agent 状态目录或旧 checkout 路径的说明见 [Quickstart](docs/quickstart.md)。[真实纠正与可重跑评估](evals/consumer-handoff/README.md)区分确定性检查和模型行为。
 
 ## CLI 与受管安装
 
