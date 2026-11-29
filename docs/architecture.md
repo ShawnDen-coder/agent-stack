@@ -2,12 +2,17 @@
 
 [Quickstart](quickstart.md) · [CLI 验收](cli-acceptance.md) · [架构](architecture.md) · [开发](development.md) · [路线图](roadmap.md)
 
-Agent Stack 使用 Git checkout 保存共享配置与工作方法，CLI 读取该 checkout，提供声明校验、首次共享锁、setup、doctor 和 `run coding`。已有 Pi 可通过 `stack/package.json` 原生安装 checkout 中的共享资源，无需 CLI。原生 macOS arm64/x64 支持完整 coding；macOS uv-only/Herdr-only 和 Windows x64 Herdr-only 也支持按锁安装或复用。其他系统的完整 coding、锁更新、离线解析和工具升级尚未实现。
+Agent Stack 的根 npm 包是 Pi 原生 package，提供跨项目协作 Agent、skills 和复盘模板，已有 Pi 可按次加载，无需 CLI 或 Herdr。兼容 CLI 读取 Git checkout，提供声明校验、首次共享锁、setup、doctor 和 `run coding`；旧 `stack/package.json` 入口继续可用。原生 macOS arm64/x64 支持完整 coding；macOS uv-only/Herdr-only 和 Windows x64 Herdr-only 也支持按锁安装或复用。其他系统的完整 coding、锁更新、离线解析和工具升级尚未实现。
 
 ## 目录职责
 
 ```text
 agent-stack/
+├── agents/                 # Pi package 的共享协作约定
+├── extensions/             # Pi package 的自有扩展
+├── skills/                 # Pi package 的工作方法
+├── prompts/                # 按需复盘模板
+├── evals/                  # 可重跑任务及独立评分材料
 ├── stack/                  # Git 管理的共享配置与声明
 │   ├── components/         # 工具来源、平台和能力声明
 │   ├── profiles/           # 组合声明
@@ -23,13 +28,13 @@ agent-stack/
 ├── test/                   # 从编译后的 CLI 验证外部行为
 ├── docs/                   # 架构、技术选型、实施计划
 ├── .github/workflows/      # 跨系统检查
-├── pnpm-lock.yaml          # CLI 自身的依赖锁
-└── package.json            # 单个 npm CLI 包
+├── pnpm-lock.yaml          # npm 包的依赖锁
+└── package.json            # Pi package 清单与兼容 CLI bin
 ```
 
 目录对应实际内容和职责，新增能力时再增加模块。当前不拆 workspace 包；以后出现第二个独立发布或部署的应用，再确定需要共享的包边界。
 
-`stack/configs/` 保存工具原生配置，`stack/agents/` 与 `stack/skills/` 保存共享 Agent 和 skills。coding setup 应用受管字段与官方扩展并引用 checkout 中的资源；`validate` 的声明校验不等于运行时资源验收。独立的 [L0–L3 依赖规范 skill](../stack/skills/dependency-layers/SKILL.md) 可按需复制使用，不自动加入 coding 的 manifest skills。
+根目录保存 Pi package 资源；`stack/configs/` 保存旧工具原生配置，`stack/agents/` 与 `stack/skills/` 是兼容副本。coding setup 应用受管字段与官方扩展并引用 checkout 中的资源；`validate` 的声明校验不等于运行时资源验收。独立的 [L0–L3 依赖规范 skill](../stack/skills/dependency-layers/SKILL.md) 可按需复制使用，不自动加入 coding 的 manifest skills。
 
 ## 声明书写格式
 
@@ -102,7 +107,7 @@ YAML/JSON 解析后统一经过 Zod 校验；同一 ID 跨格式重复时失败�
 
 [Setup 实施方案](setup-plan.md) 定义按锁对齐的分片与验收；[配置变体审查稿](config-variants.md) 说明未来如何将逻辑目标与平台内容变体分开；当前 schema 和 coding 配置应用尚不支持该通用变体设计。旧 Pi 导入配置只保留按回执迁移的读取路径，常规 setup 不管理外部扩展包、模型或 MCP。coding 只管理明确归属的字段与官方扩展，保留未知字段和用户本地内容。能直接引用的资源可以引用；需要写入的文件再复制或合并。跨系统不能只依赖软链接。凭证不通过仓库或 npm 包分发。
 
-当前 npm 包的 `files` 仅包含 `dist`，npm 自动附带的 README/package metadata 除外。CLI 不从安装包内查找一份陈旧的配置副本，`--repo` 明确指定源 checkout。
+当前 npm 包包含 CLI 的 `dist` 和根 Pi package 的 Agent、extensions、skills、prompts、evals；不包含旧 `stack/` 声明或设备状态。根 package 的资源与 `stack/` 兼容副本由测试核对一致，旧 setup 路径和回执保持不变。CLI 仍通过 `--repo` 明确指定声明源 checkout。
 
 ## 代码边界
 

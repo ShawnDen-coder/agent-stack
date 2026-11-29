@@ -1,7 +1,7 @@
 {
   "name": "@shawnden-coder/agent-stack",
   "version": "0.1.1",
-  "description": "My personal agent stack for one-command setup, reusable skills, and custom agents.",
+  "description": "Personal Pi collaboration workflows, with a compatible Agent Stack CLI.",
   "license": "UNLICENSED",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
@@ -15,7 +15,13 @@
     "agent-stack": "dist/cli.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "agents",
+    "extensions",
+    "skills",
+    "prompts",
+    "evals",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=24.0.0"
@@ -53,5 +59,18 @@
     "@types/semver": "7.7.1",
     "esbuild": "0.25.12",
     "typescript": "7.0.2"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions/coding-agent.ts"
+    ],
+    "skills": [
+      "./skills/shape",
+      "./skills/implement",
+      "./skills/verify"
+    ],
+    "prompts": [
+      "./prompts/retro.md"
+    ]
   }
 }

@@ -37,7 +37,11 @@
       }
     },
     {
-      "includes": ["stack/skills/*/SKILL.md"],
+      "includes": [
+        "stack/skills/*/SKILL.md",
+        "skills/*/SKILL.md",
+        "prompts/*.md"
+      ],
       "formatter": {
         "enabled": false
       }
