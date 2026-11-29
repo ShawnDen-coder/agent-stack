@@ -131,7 +131,7 @@ try {
       ),
       `Skill remained after restart: ${path}`,
     );
-  const prompt = join(pkg, "prompts/retro.md");
+  const prompt = join(pkg, "pi/prompts/retro.md");
   assert(
     loaded.some(
       (item) =>

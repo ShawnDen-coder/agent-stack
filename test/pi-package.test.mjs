@@ -29,7 +29,9 @@ test("root and legacy Pi packages use synchronized skills and agent", async () =
     await readFile(join(legacy, "package.json"), "utf8"),
   );
   assert.deepEqual(
-    rootManifest.pi.skills.filter((path) => path.startsWith("./skills/")),
+    rootManifest.pi.skills
+      .filter((path) => path.startsWith("./pi/skills/"))
+      .map((path) => path.replace("./pi/skills/", "./skills/")),
     oldManifest.pi.skills,
   );
   assert.ok(rootManifest.pi.skills.length > 0);
@@ -37,31 +39,33 @@ test("root and legacy Pi packages use synchronized skills and agent", async () =
     new Set(rootManifest.pi.skills).size,
     rootManifest.pi.skills.length,
   );
-  assert(!rootManifest.pi.skills.includes("./skills/dependency-layers"));
-  assert(rootManifest.pi.extensions.includes("./extensions/coding-agent.ts"));
+  assert(!rootManifest.pi.skills.includes("./pi/skills/dependency-layers"));
+  assert(
+    rootManifest.pi.extensions.includes("./pi/extensions/coding-agent.ts"),
+  );
   assert(
     oldManifest.pi.extensions.includes(
       "./configs/pi/extensions/coding-agent.ts",
     ),
   );
-  assert(rootManifest.pi.prompts.includes("./prompts/retro.md"));
+  assert(rootManifest.pi.prompts.includes("./pi/prompts/retro.md"));
   for (const path of rootManifest.pi.skills.filter((path) =>
-    path.startsWith("./skills/"),
+    path.startsWith("./pi/skills/"),
   ))
     assert.ok((await stat(join(repo, path, "SKILL.md"))).isFile());
   assert.deepEqual(
-    await tree(join(repo, "skills")),
+    await tree(join(repo, "pi", "skills")),
     await tree(join(legacy, "skills")),
   );
   assert.equal(
-    await readFile(join(repo, "agents/coding.md"), "utf8"),
+    await readFile(join(repo, "pi/agents/coding.md"), "utf8"),
     await readFile(join(legacy, "agents/coding.md"), "utf8"),
   );
-  assert.ok((await stat(join(repo, "prompts/retro.md"))).isFile());
+  assert.ok((await stat(join(repo, "pi/prompts/retro.md"))).isFile());
 });
 
 for (const [base, extensionPath] of [
-  [repo, "extensions/coding-agent.ts"],
+  [join(repo, "pi"), "extensions/coding-agent.ts"],
   [legacy, "configs/pi/extensions/coding-agent.ts"],
 ]) {
   test(`Agent hook preserves Pi prompt and avoids duplication: ${extensionPath}`, async () => {

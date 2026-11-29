@@ -8,11 +8,12 @@ Agent Stack 的根 npm 包是 Pi 原生 package，提供跨项目协作 Agent、
 
 ```text
 agent-stack/
-├── agents/                 # Pi package 的共享协作约定
-├── extensions/             # Pi package 的自有扩展
-├── skills/                 # Pi package 的工作方法
-├── prompts/                # 按需复盘模板
-├── evals/                  # 可重跑任务及独立评分材料
+├── pi/                     # Pi package 工作流资源的维护源
+│   ├── agents/             # 跨项目协作约定
+│   ├── extensions/         # Pi 扩展
+│   ├── skills/             # 工作方法
+│   ├── prompts/            # 按需复盘模板
+│   └── evals/              # 可重跑任务及独立评分材料
 ├── stack/                  # Git 管理的共享配置与声明
 │   ├── components/         # 工具来源、平台和能力声明
 │   ├── profiles/           # 组合声明
@@ -34,7 +35,7 @@ agent-stack/
 
 目录对应实际内容和职责，新增能力时再增加模块。当前不拆 workspace 包；以后出现第二个独立发布或部署的应用，再确定需要共享的包边界。
 
-根目录保存 Pi package 资源。`stack/configs/` 保存旧工具的原生配置，`stack/agents/` 与 `stack/skills/` 保存兼容副本。coding setup 应用受管字段与官方扩展，并引用 checkout 中的资源。`validate` 检查声明，运行时加载另行验收。随包提供的 L0–L3 依赖规范可按需加载，规范、验收案例和语言检查器的使用说明见 [dependency-layers skill](../skills/dependency-layers/SKILL.md)。
+`pi/` 保存 Pi package 工作流资源的维护源；根 `package.json` 是唯一发布包入口。`stack/configs/` 保存旧工具的原生配置，`stack/agents/` 与 `stack/skills/` 保存兼容副本。coding setup 应用受管字段与官方扩展，并引用 checkout 中的资源。`validate` 检查声明，运行时加载另行验收。随包提供的 L0–L3 依赖规范可按需加载，规范、验收案例和语言检查器的使用说明见 [dependency-layers skill](../pi/skills/dependency-layers/SKILL.md)。
 
 ## 声明书写格式
 
@@ -107,7 +108,7 @@ YAML/JSON 解析后统一经过 Zod 校验；同一 ID 跨格式重复时失败�
 
 [Setup 实施方案](setup-plan.md) 定义按锁对齐的分片与验收；[配置变体审查稿](config-variants.md) 说明未来如何将逻辑目标与平台内容变体分开；当前 schema 和 coding 配置应用尚不支持该通用变体设计。旧 Pi 导入配置只保留按回执迁移的读取路径，常规 setup 不管理外部扩展包、模型或 MCP。coding 只管理明确归属的字段与官方扩展，保留未知字段和用户本地内容。能直接引用的资源可以引用；需要写入的文件再复制或合并。跨系统不能只依赖软链接。凭证不通过仓库或 npm 包分发。
 
-当前 npm 包包含 CLI 的 `dist` 和根 Pi package 的 Agent、extensions、skills、prompts、evals；不包含旧 `stack/` 声明或设备状态。根 package 的资源与 `stack/` 兼容副本由测试核对一致，旧 setup 路径和回执保持不变。CLI 仍通过 `--repo` 明确指定声明源 checkout。
+当前 npm 包包含 CLI 的 `dist` 和`pi/` 中的 Agent、extensions、skills、prompts、evals；不包含旧 `stack/` 声明或设备状态。根 package 的资源与 `stack/` 兼容副本由测试核对一致，旧 setup 路径和回执保持不变。CLI 仍通过 `--repo` 明确指定声明源 checkout。
 
 ## 代码边界
 

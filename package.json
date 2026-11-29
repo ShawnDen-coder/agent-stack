@@ -16,11 +16,7 @@
   },
   "files": [
     "dist",
-    "agents",
-    "extensions",
-    "skills",
-    "prompts",
-    "evals",
+    "pi",
     "CHANGELOG.md"
   ],
   "engines": {
@@ -62,15 +58,15 @@
   },
   "pi": {
     "extensions": [
-      "./extensions/coding-agent.ts"
+      "./pi/extensions/coding-agent.ts"
     ],
     "skills": [
-      "./skills/shape",
-      "./skills/implement",
-      "./skills/verify"
+      "./pi/skills/shape",
+      "./pi/skills/implement",
+      "./pi/skills/verify"
     ],
     "prompts": [
-      "./prompts/retro.md"
+      "./pi/prompts/retro.md"
     ]
   }
 }

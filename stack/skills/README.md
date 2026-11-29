@@ -12,7 +12,7 @@
 
 ## 编写约定
 
-- 使用标准 Agent Skills 目录与 `SKILL.md` frontmatter，保持跨工具可移植；工具专属扩展不作为通用契约。共享清单分别在根 `package.json` 和兼容 `stack/package.json` 的 `pi.skills`，自有条目及资源副本必须一致，先修改 `stack/skills/`，按 Quickstart 同步根目录；受管入口支持 `./skills/<name>` 目录及同名 frontmatter 的 `SKILL.md`；修改后先在业务目录用 `pi -e "/绝对路径/agent-stack/stack"` 试用，并按需运行受管 setup 和检查。
+- 使用标准 Agent Skills 目录与 `SKILL.md` frontmatter，保持跨工具可移植；工具专属扩展不作为通用契约。共享清单分别在根 `package.json` 和兼容 `stack/package.json` 的 `pi.skills`，自有条目及资源副本必须一致，先修改 `pi/skills/`，按 Quickstart 同步兼容副本；受管入口支持 `./skills/<name>` 目录及同名 frontmatter 的 `SKILL.md`；修改后先在业务目录用 `pi -e "/绝对路径/agent-stack"` 试用，并按需运行受管 setup 和检查。
 - 项目启动、数据与验收细节归目标项目；工具专属命令归相应工具资源，通用 skill 只描述可复用的工作方法和边界。
 - 只写影响决策的信息；正文保留共同流程，按需引用支持文件。示例用于说明输入、输出和取舍，确定性且重复的操作适合脚本；根据真实任务评估并迭代，不按篇幅机械删减。
 

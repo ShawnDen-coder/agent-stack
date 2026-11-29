@@ -46,7 +46,7 @@ export function validatePiPackageEntries(manifest, archiveFiles) {
       )
         throw Error(`Invalid Pi resource path: ${entry}`);
       const path = entry.slice(2);
-      const local = path.startsWith(`${field}/`);
+      const local = path.startsWith(`pi/${field}/`);
       const bundledPath = bundled.some((dependency) =>
         path.startsWith(`node_modules/${dependency}/`),
       );
