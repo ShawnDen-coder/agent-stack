@@ -14,18 +14,21 @@ agent-stack/
 │   ├── skills/             # 工作方法
 │   ├── prompts/            # 按需复盘模板
 │   └── evals/              # 可重跑任务及独立评分材料
-├── stack/                  # Git 管理的共享配置与声明
+├── stack/                  # 受管 CLI 使用的 checkout 声明与配置
 │   ├── components/         # 工具来源、平台和能力声明
 │   ├── profiles/           # 组合声明
 │   ├── integrations/       # 部件之间的协作声明
 │   ├── configs/            # 各工具的原生共享配置
-│   ├── agents/             # Agent 的职责与工作约定
-│   └── skills/             # 标准 SKILL.md 及支持文件
+│   ├── agents/             # 旧路径兼容副本
+│   ├── skills/             # 旧路径兼容副本
+│   ├── package.json        # 旧 Pi checkout 入口
+│   └── stack.lock.json     # 工具版本及发行资产的共享锁
 ├── src/
 │   ├── cli.ts              # 命令入口和参数解析
 │   ├── commands/           # 组装一次用户操作，决定输出和退出码
 │   ├── core/               # Schema、声明校验；不读文件或启动进程
 │   └── adapters/           # 仓库文件等外部边界
+├── scripts/                # 打包、验收与发布脚本
 ├── test/                   # 从编译后的 CLI 验证外部行为
 ├── docs/                   # 架构、技术选型、实施计划
 ├── .github/workflows/      # 跨系统检查
