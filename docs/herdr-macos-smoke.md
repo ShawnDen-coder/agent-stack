@@ -31,4 +31,4 @@ node scripts/smoke-herdr-macos.mjs --cli /absolute/path/to/package/dist/cli.js -
 
 2026-11-15，候选 `93dd76208c002e7a75f45fff47cf344c9fb853be` 的独立解包 CLI 在原生 macOS x64 通过了本脚本：live HTTPS 下载、managed 首装、零下载重跑和上述运行流程均通过。资产 SHA-256 为 `5fb0a908ec7f6745e3e245738b06bfad56c46391c391ab3c0955fbead01f1369`。更早的隔离运行使用相同官方字节的受控响应，不能计作 live 下载证据。
 
-`Herdr macOS installation` workflow 使用 Intel 与 arm64 原生 runner，Node 24；各目标的最终结论以对应整合提交的 Actions 结果为准。macOS arm64 尚无本机实测；Windows 安装仍未实现，GUI 和交互式 TUI 均不在该脚本的验收范围。
+`Herdr macOS installation` workflow 通过 Actions 手动触发，使用 Intel 与 arm64 原生 runner，Node 24；各目标的最终结论以对应整合提交的 Actions 结果为准。macOS arm64 尚无本机实测；Windows 安装仍未实现，GUI 和交互式 TUI 均不在该脚本的验收范围。

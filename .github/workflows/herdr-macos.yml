@@ -1,9 +1,6 @@
 name: Herdr macOS installation
 
 on:
-  pull_request:
-  push:
-    branches: [master]
   workflow_dispatch:
 
 permissions:

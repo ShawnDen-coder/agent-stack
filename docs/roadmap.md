@@ -16,7 +16,7 @@
 
 优先迭代日常协作：按需复盘真实纠正，将跨项目判断归入 skill，并用 [独立任务](../evals/consumer-handoff/README.md) 比较模型行为；当前尚无模型效果证明。后续选择新 skill 时以 manifest 为共享清单，再验证两条入口。平台交付继续维护，但不替代协作流程的实际评估。
 
-1. 每次交付继续执行根会话审查、`pnpm check`、实际 npm tarball 与原生 SEA 验收；本轮准确 SHA 和作业结果记录在 [PR #7](https://github.com/ShawnDen-coder/agent-stack/pull/7)。矩阵定义本身不是运行证据。
+1. 每次交付继续审查并运行 `pnpm check`；PR 和 push 的 Check 在 Linux 对真实 npm tarball 用锁定 Pi 验收。原生 SEA 和工具安装 smoke 按需手动运行，tag 继续构建四平台 SEA；矩阵定义本身不是运行证据。
 2. 在确认支持契约和原生证据后扩展 Windows、Linux/WSL 的完整 coding，以及 Windows uv、其他平台的安装和交互；现有 Windows x64 Herdr-only 能力继续保留。不能用 Linux runner 替代 WSL 原生证据。
 3. 实现锁更新与离线解析、单部件升级、配置恢复和程序回退。共享锁记录顶层发行资产；本机 npm 传递依赖树回执不表示共享锁固定完整闭包。
 4. 完善真实用户终端、ConPTY、GUI 及模型调用的独立验收。隔离 TUI 和静态检查不能代替这些场景；认证、会话和凭证留在原生工具本机目录。
