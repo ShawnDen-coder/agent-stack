@@ -439,7 +439,7 @@ agent-stack setup --profile coding-rex --lock ~/agent-stack/coding-rex.lock.json
 
 ### 沉淀开发流程
 
-真实任务中直接使用 Pi/herdr/pnpm/uv 等原生入口；将有效方法写入 `stack/skills/<name>/SKILL.md`，将共享默认值写入 configs，将 Agent 职责写入 agents。用已经接入的验证器检查，再通过 Git 审查与同步。项目自身的规则、测试入口和依赖锁留在业务仓库。
+真实任务中直接使用 Pi/herdr/pnpm/uv 等原生入口；将有效方法写入 `pi/skills/<name>/SKILL.md`，按 Quickstart 维护旧 `stack/` 兼容副本，将共享默认值写入 configs，将 Agent 职责写入 agents。用已经接入的验证器检查，再通过 Git 审查与同步。项目自身的规则、测试入口和依赖锁留在业务仓库。
 
 CLI 负责分发和确定性检查；如何 shape/implement/verify 由 skills 表达。首版不增加与原生运行时重复的 `skill run` 或自然语言任务解释器。
 

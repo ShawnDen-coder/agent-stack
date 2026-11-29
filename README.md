@@ -20,7 +20,7 @@ git clone https://github.com/ShawnDen-coder/agent-stack.git
 pi -e "/绝对路径/agent-stack"
 ```
 
-Pi 保留当前终端、业务 cwd 和原有登录、设置及会话；`-e` 不持久登记 package，也不需要 Herdr。用户可输入 `/retro` 发起复盘，或按任务使用默认 skills。已登记的 package 和其他资源仍按 Pi 原有规则加载。需要独立 agent 状态目录或旧 checkout 路径的说明见 [Quickstart](docs/quickstart.md)。[真实纠正与可重跑评估](evals/consumer-handoff/README.md)区分确定性检查和模型行为。
+Pi 保留当前终端、业务 cwd 和原有登录、设置及会话；`-e` 不持久登记 package，也不需要 Herdr。用户可输入 `/retro` 发起复盘，或按任务使用默认 skills。已登记的 package 和其他资源仍按 Pi 原有规则加载。需要独立 agent 状态目录或旧 checkout 路径的说明见 [Quickstart](docs/quickstart.md)。[真实纠正与可重跑评估](pi/evals/consumer-handoff/README.md)区分确定性检查和模型行为。
 
 ## CLI 与受管安装
 

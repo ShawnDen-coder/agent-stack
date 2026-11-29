@@ -2,7 +2,7 @@
 
 支持 Pi 资源的新版本发布后，在业务目录运行 `pi -e npm:@shawnden-coder/agent-stack`。先配置 GitHub Packages 的 scope registry 和读取权限；已发布的 `0.1.1` 只有 CLI。固定已发布的版本可用 `pi -e npm:@shawnden-coder/agent-stack@<版本>`；版本切换是升级和回退工作流的方式，Pi 本身独立管理。Pi 可缓存远程包；按次加载不会将 package 登记为默认资源。
 
-开发时可用 `pi -e "/绝对路径/agent-stack"` 加载根 package。旧的 `pi -e "/绝对路径/agent-stack/stack"` 和 `pi install` 路径继续可用；持久安装由 `pi list`、`pi config`、`pi remove` 管理。两套路径分别指向兼容副本，避免同时加载它们以免同名资源冲突。根 package 额外提供 `/retro`；`shape`、`implement`、`verify` 为默认 skills，`dependency-layers` 随包提供但不默认加载，可用 `--skill /绝对路径/agent-stack/skills/dependency-layers` 按需指定。
+开发时可用 `pi -e "/绝对路径/agent-stack"` 加载根 package。旧的 `pi -e "/绝对路径/agent-stack/stack"` 和 `pi install` 路径继续可用；持久安装由 `pi list`、`pi config`、`pi remove` 管理。两套路径分别指向兼容副本，避免同时加载它们以免同名资源冲突。根 package 额外提供 `/retro`；`shape`、`implement`、`verify` 为默认 skills，`dependency-layers` 随包提供但不默认加载，可用 `--skill /绝对路径/agent-stack/pi/skills/dependency-layers` 按需指定。
 
 Pi 在当前 shell 前台运行，退出回到同一 shell。默认沿用 Pi 原生 settings、认证和会话；按次加载不等于临时登录或不保存会话。若需要独立的 agent 目录，可仅为本次进程设置：
 
@@ -13,11 +13,11 @@ PI_CODING_AGENT_DIR="$HOME/.local/state/agent-stack/pi" \
 
 该目录的登录和设置与默认 agent 目录分开；Pi 仍可能发现 `~/.agents/skills` 和业务项目资源。凭证和原始会话不要放入 checkout。Agent hook 保留 Pi 已有 system prompt，同一份约定已经存在时不会重复追加；包不自动应用 settings 或安装 Herdr。
 
-若曾运行受管 setup，原先写入 settings 的 checkout skill 路径仍由原回执管理；原有 Herdr 扩展和受管 `run coding` 继续可用。迁移到不同 checkout 时，旧路径和新路径是不同资源：先用原受管 setup 迁移或手动检查原生 settings，再移除不再使用的路径。
+若曾手动引用旧根目录的 `/绝对路径/agent-stack/skills/...`，请将该自写引用改为 `/绝对路径/agent-stack/pi/skills/...`；旧 `stack/skills/...` 路径继续可用。若曾运行受管 setup，原先写入 settings 的 checkout skill 路径仍由原回执管理；原有 Herdr 扩展和受管 `run coding` 继续可用。迁移到不同 checkout 时，旧路径和新路径是不同资源：先用原受管 setup 迁移或手动检查原生 settings，再移除不再使用的路径。
 
 ## 维护 package
 
-根 `package.json` 的 `pi` 字段是发布包入口；`stack/package.json` 和 `stack/` 下的同名资源保留给旧 checkout 与受管 CLI。`stack/agents/coding.md` 与 `stack/skills/` 是兼容共享资源的权威源码：先在此修改，再同步到根 `agents/`、`skills/` 并同步两个 `pi.skills` 中的自有条目；运行 `pnpm check` 检查一致性。同步可用 `cp stack/agents/coding.md agents/coding.md` 和 `rsync -a --delete stack/skills/ skills/`；后者会删除根 skills 中不存在于权威目录的文件。`prompts/retro.md` 是根 package 的按需模板。打包和验收见 [开发文档](development.md#打包与发布)。
+根 `package.json` 的 `pi` 字段是发布包入口，`pi/` 是工作流资源的维护源；`stack/package.json`、`stack/agents/` 和 `stack/skills/` 保留旧 checkout 与受管 CLI 的兼容副本。先修改 `pi/`，再将本次修改涉及的 Agent 和 skill 文件复制到对应的 `stack/` 路径，并同步两份 manifest 的自有 skill 条目。同步前检查目标中的本地修改；不要删除或覆盖未经检查的自定义内容。`pnpm check` 对本仓库的两份内容和清单做一致性检查，不在运行时自动改写 checkout。`pi/prompts/retro.md` 是根 package 的按需模板。打包和验收见 [开发文档](development.md#打包与发布)。
 
 未来选用第三方插件时，将确切版本写入 `dependencies` 和锁文件，列入 `bundleDependencies`，再把其实际入口写入 `pi.extensions`，用实际 tarball 和目标 Pi 版本验证加载及更新；插件的凭证与外部系统依赖仍由设备管理。仓库目前没有选定第三方插件；离线 fixture 只验证 npm 打包依赖及入口路径，不证明任何真实插件兼容。
 

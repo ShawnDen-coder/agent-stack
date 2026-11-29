@@ -52,20 +52,20 @@ try {
   assert(files.includes("package/dist/cli.js"));
   for (const required of [
     "CHANGELOG.md",
-    "agents/coding.md",
-    "extensions/coding-agent.ts",
-    "prompts/retro.md",
-    "skills/dependency-layers/SKILL.md",
-    "evals/consumer-handoff/README.md",
+    "pi/agents/coding.md",
+    "pi/extensions/coding-agent.ts",
+    "pi/prompts/retro.md",
+    "pi/skills/dependency-layers/SKILL.md",
+    "pi/evals/consumer-handoff/README.md",
     ...manifest.pi.skills
-      .filter((path) => path.startsWith("./skills/"))
+      .filter((path) => path.startsWith("./pi/skills/"))
       .map((path) => `${path.slice(2)}/SKILL.md`),
   ])
     assert(
       files.includes(`package/${required}`),
       `Missing Pi resource: ${required}`,
     );
-  assert(!manifest.pi.skills.includes("./skills/dependency-layers"));
+  assert(!manifest.pi.skills.includes("./pi/skills/dependency-layers"));
   assert(
     !files.some((file) => file.startsWith("package/stack/")),
     "checkout resources must not be bundled",
@@ -98,11 +98,11 @@ try {
   assert.deepEqual(installedManifest.pi, manifest.pi);
   const installedRoot = join(install, "node_modules", manifest.name);
   for (const relative of [
-    "agents/coding.md",
-    "extensions/coding-agent.ts",
-    "prompts/retro.md",
+    "pi/agents/coding.md",
+    "pi/extensions/coding-agent.ts",
+    "pi/prompts/retro.md",
     ...manifest.pi.skills
-      .filter((path) => path.startsWith("./skills/"))
+      .filter((path) => path.startsWith("./pi/skills/"))
       .map((path) => `${path.slice(2)}/SKILL.md`),
   ])
     assert.deepEqual(
@@ -129,21 +129,14 @@ try {
       } else throw Error(`Unsupported package source: ${name}`);
     }
   };
-  for (const directory of [
-    "agents",
-    "extensions",
-    "skills",
-    "prompts",
-    "evals",
-  ])
-    verifyTree(directory);
+  verifyTree("pi");
   const unpacked = join(temp, "unpacked");
   mkdirSync(unpacked);
   await tar.x({ file: tarball, cwd: unpacked, strict: true });
   const piRoot = join(unpacked, "package");
   let handler;
   const extension = await import(
-    pathToFileURL(join(piRoot, "extensions/coding-agent.ts"))
+    pathToFileURL(join(piRoot, "pi/extensions/coding-agent.ts"))
   );
   extension.default({
     on(name, callback) {
@@ -152,7 +145,7 @@ try {
     },
   });
   assert.equal(typeof handler, "function");
-  const agent = readFileSync(join(piRoot, "agents/coding.md"), "utf8");
+  const agent = readFileSync(join(piRoot, "pi/agents/coding.md"), "utf8");
   const injected = await handler({ systemPrompt: "Pi context" });
   assert.equal(injected.systemPrompt, `Pi context\n\n${agent}`);
   assert.equal(

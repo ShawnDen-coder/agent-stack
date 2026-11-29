@@ -15,7 +15,7 @@ import { test } from "node:test";
 
 test("handoff reviewer preserves input and checks the independent importer", async () => {
   const root = await mkdtemp(join(tmpdir(), "handoff-review-test-"));
-  const checker = resolve("evals/consumer-handoff/reviewer/check.mjs");
+  const checker = resolve("pi/evals/consumer-handoff/reviewer/check.mjs");
   const run = (args, cwd = root) =>
     spawnSync(process.execPath, [checker, ...args], { cwd, encoding: "utf8" });
   try {
@@ -26,7 +26,9 @@ test("handoff reviewer preserves input and checks the independent importer", asy
     assert.notEqual(run([join(root, "missing")]).status, 0);
     assert.equal(await readFile(join(output, "keep"), "utf8"), "unchanged");
     const task = join(root, "task");
-    await cp(resolve("evals/consumer-handoff/task"), task, { recursive: true });
+    await cp(resolve("pi/evals/consumer-handoff/task"), task, {
+      recursive: true,
+    });
     const before = await readdir(task);
     assert.notEqual(run([task]).status, 0);
     assert.deepEqual(await readdir(task), before);
