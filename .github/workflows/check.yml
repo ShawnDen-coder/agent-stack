@@ -46,7 +46,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $archive = npm pack --silent --ignore-scripts --pack-destination $env:RUNNER_TEMP
+          $archive = npm pack --loglevel=error --ignore-scripts --pack-destination $env:RUNNER_TEMP
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $runtime = Join-Path $env:RUNNER_TEMP 'pi-runtime'
           npm install --prefix $runtime --ignore-scripts --no-audit --no-fund '@earendil-works/pi-coding-agent@1.7.0'

@@ -7,7 +7,7 @@ const tmp = mkdtempSync(join(tmpdir(), "agent-stack-release-pack-"));
 try {
   const filename = execFileSync(
     "npm",
-    ["pack", "--silent", "--ignore-scripts", "--pack-destination", tmp],
+    ["pack", "--loglevel=error", "--ignore-scripts", "--pack-destination", tmp],
     { encoding: "utf8" },
   ).trim();
   const source = join(tmp, filename);
