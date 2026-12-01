@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+- - -
+
+### 原生 Pi 包迁移说明
 
 - 默认随包加载 pi-figma-kit、pi-computer-use、pi-subagents、billion-context、pi-web-access、@juicesharp/rpiv-ask-user-question 和 @ff-labs/pi-fff。pi-computer-use 的桌面操作仅支持 macOS。
 

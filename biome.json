@@ -28,7 +28,7 @@
   },
   "overrides": [
     {
-      "includes": ["pi/skills/*/SKILL.md", "pi/prompts/*.md"],
+      "includes": ["CHANGELOG.md", "pi/skills/*/SKILL.md", "pi/prompts/*.md"],
       "formatter": {
         "enabled": false
       }

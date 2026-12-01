@@ -14,6 +14,25 @@ async function workflow(name) {
 const pack = "node scripts/package-npm.mjs";
 const verify = "node scripts/verify-locked-pi-package.mjs release/package.tgz";
 
+test("master versions dispatch Release on the generated tag", async () => {
+  const version = await workflow("version");
+  assert.deepEqual(version.on, { push: { branches: ["master"] } });
+  const { dispatch } = version.jobs;
+  assert.equal(dispatch.needs, "version");
+  assert.equal(dispatch.if, "needs.version.outputs.tag != ''");
+  const [step] = dispatch.steps;
+  assert.match(step.env.RELEASE_TAG, /needs\.version\.outputs\.tag/);
+  assert.match(
+    step.run,
+    /gh workflow run release\.yml .*--ref "\$RELEASE_TAG"/,
+  );
+
+  const release = await workflow("release");
+  assert(Object.hasOwn(release.on, "workflow_dispatch"));
+  assert.deepEqual(release.on.push.tags, ["[0-9]*"]);
+  assert.match(release.jobs.gate.if, /github.ref_type == 'tag'/);
+});
+
 function assertPackedBeforeVerification(steps) {
   const packIndex = steps.findIndex((step) => step.run === pack);
   const verifyIndex = steps.findIndex((step) => step.run === verify);

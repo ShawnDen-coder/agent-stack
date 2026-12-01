@@ -22,7 +22,11 @@ node scripts/verify-locked-pi-package.mjs release/package.tgz
 
 第一步用仓库锁定版本的 pnpm 打包，在临时目录用 npm 安装并比对资源、执行扩展 hook，对同一 tarball 做发布 dry-run，写入 `release/package.tgz` 及 SHA-256。第二步临时安装验收用的固定版本 Pi，通过真实 RPC 检查包内 skills 与 `/stack`、`/retro` 的加载、普通重启后的资源和设置。已有本地 Pi 时，也可用 `node scripts/verify-pi-package.mjs release/package.tgz /绝对路径/pi` 验证该版本。
 
-发布工作流由匹配的版本 tag 触发，核对 tag、commit、主分支历史和包版本。通过验收的同一份 tarball 用于 GitHub Packages 和 GitHub Release，后者附带校验和。行为评估可另按 [consumer-handoff 样例](../pi/evals/consumer-handoff/README.md) 执行。
+合入 `master` 后，Version 工作流用 Cocogitto 检查自上个版本以来的 Conventional Commits。`fix` 升 patch，`feat` 升 minor。从 1.0 起，带 `!` 或 `BREAKING CHANGE:` 的提交升 major。沿用 Cocogitto 的 0.x 规则，首次 1.0.0 由维护者决定。普通 `docs`、`chore` 提交会累积到下次发版。[Cocogitto 自动版本规则](https://docs.cocogitto.io/guide/bump.html)
+
+有新版本时，Version 更新 `package.json` 和 `CHANGELOG.md`，将版本提交和裸 SemVer tag 原子推送到仓库，再以该 tag 显式启动 Release。Release 核对 tag、commit、主分支历史和包版本，将通过验收的同一份 tarball 依次交付到 GitHub Packages 和 GitHub Release，后者附带校验和。手动推送版本 tag 仍可用于预发布。[GitHub Actions 工作流触发规则](https://docs.github.com/en/actions/concepts/security/github_token)
+
+若 tag 已推送但 Release 未启动，可重跑 Version 的失败调度作业，或执行 `gh workflow run release.yml --ref <tag>`。若 Release 已启动，重跑该次 Release 的失败作业可以复用已经验收的产物。行为评估可另按 [consumer-handoff 样例](../pi/evals/consumer-handoff/README.md) 执行。
 
 在 macOS 或 Linux 安装 uv、pnpm、Cargo 和 Clippy 后，运行 `bash scripts/verify-quality-templates.sh release/package.tgz`，从同一产物检验三语言样板的成员发现、启动、lint 违规和恢复。
 
