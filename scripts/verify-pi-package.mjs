@@ -53,6 +53,7 @@ try {
         ...(load ? ["-e", pkg] : []),
       ],
       { cwd: project, env },
+      60000,
     ).catch((error) => {
       throw Error(
         `Pi RPC ${load ? "package load" : "ordinary restart"} failed: ${error.message}`,

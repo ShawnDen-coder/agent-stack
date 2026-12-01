@@ -40,21 +40,54 @@
   },
   "pi": {
     "extensions": [
-      "./pi/extensions/coding-agent.ts"
+      "./pi/extensions/coding-agent.ts",
+      "./node_modules/pi-figma-kit/extensions/figma.ts",
+      "./node_modules/pi-computer-use/src/index.ts",
+      "./node_modules/pi-subagents/bundle/index.js",
+      "./node_modules/billion-context/dist/agent/billion-context.js",
+      "./node_modules/pi-web-access/dist/index.js",
+      "./node_modules/@juicesharp/rpiv-ask-user-question/index.ts",
+      "./node_modules/@ff-labs/pi-fff/src/index.ts"
     ],
     "skills": [
       "./pi/skills/shape",
       "./pi/skills/implement",
       "./pi/skills/verify",
       "./pi/skills/quality-tooling",
-      "./pi/skills/release-engineering"
+      "./pi/skills/release-engineering",
+      "./node_modules/pi-subagents/skills/council-mode",
+      "./node_modules/pi-subagents/skills/pi-subagents"
     ],
     "prompts": [
       "./pi/prompts/retro.md",
-      "./pi/prompts/stack.md"
+      "./pi/prompts/stack.md",
+      "./node_modules/pi-subagents/prompts/council.md",
+      "./node_modules/pi-subagents/prompts/gather-context-and-clarify.md",
+      "./node_modules/pi-subagents/prompts/parallel-cleanup.md",
+      "./node_modules/pi-subagents/prompts/parallel-research.md",
+      "./node_modules/pi-subagents/prompts/parallel-review.md",
+      "./node_modules/pi-subagents/prompts/review-loop.md"
     ]
   },
   "keywords": [
     "pi-package"
+  ],
+  "dependencies": {
+    "@ff-labs/pi-fff": "0.11.0",
+    "@juicesharp/rpiv-ask-user-question": "2.16.0",
+    "billion-context": "0.1.218",
+    "pi-computer-use": "0.1.0",
+    "pi-figma-kit": "0.3.12",
+    "pi-subagents": "0.90.0",
+    "pi-web-access": "0.48.0"
+  },
+  "bundleDependencies": [
+    "@ff-labs/pi-fff",
+    "@juicesharp/rpiv-ask-user-question",
+    "billion-context",
+    "pi-computer-use",
+    "pi-figma-kit",
+    "pi-subagents",
+    "pi-web-access"
   ]
 }

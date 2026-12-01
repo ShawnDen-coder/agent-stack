@@ -5,16 +5,12 @@ import { join, resolve } from "node:path";
 
 const tmp = mkdtempSync(join(tmpdir(), "agent-stack-release-pack-"));
 try {
-  const result = JSON.parse(
-    execFileSync(
-      "npm",
-      ["pack", "--json", "--ignore-scripts", "--pack-destination", tmp],
-      { encoding: "utf8" },
-    ),
-  );
-  if (result.length !== 1 || !result[0].filename)
-    throw new Error("npm pack did not produce one tarball");
-  const source = join(tmp, result[0].filename);
+  const filename = execFileSync(
+    "npm",
+    ["pack", "--silent", "--ignore-scripts", "--pack-destination", tmp],
+    { encoding: "utf8" },
+  ).trim();
+  const source = join(tmp, filename);
   execFileSync(process.execPath, ["scripts/verify-package.mjs", source], {
     stdio: "inherit",
   });

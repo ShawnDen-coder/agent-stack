@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 默认随包加载 pi-figma-kit、pi-computer-use、pi-subagents、billion-context、pi-web-access、@juicesharp/rpiv-ask-user-question 和 @ff-labs/pi-fff。pi-computer-use 的桌面操作仅支持 macOS。
+
 - **破坏性变更**：退役 `agent-stack` CLI、受管组件安装、Herdr 集成和独立二进制分发。旧 checkout 的 `stack/` 加载路径改为仓库根目录。[迁移步骤](https://github.com/ShawnDen-coder/agent-stack/blob/master/docs/quickstart.md)
 - 新的 Pi package 提供 coding Agent、工程协作 skills、Python / TypeScript / Rust 工具选型与增量接入指引，以及 `/retro` 模板。
 - 随包提供三语言成员 justfile、分层夹具、发版演练和 SemVer / GitHub Release 指引。维护流程校验独立消费者及 GitHub Release 回读资产。

@@ -71,7 +71,12 @@ export default function (pi) {
         process.env.PI_TEST_INPUT,
         JSON.stringify({
           userText,
-          qualitySkillAvailable: prompt.includes("quality-tooling/SKILL.md"),
+          extensionSources: [...pi.getCommands(), ...pi.getAllTools()]
+            .map((entry) => entry.sourceInfo?.path)
+            .filter(Boolean),
+          qualitySkillAvailable: prompt
+            .replaceAll("\\", "/")
+            .includes("quality-tooling/SKILL.md"),
         }),
       );
       const stream = createAssistantMessageEventStream();
