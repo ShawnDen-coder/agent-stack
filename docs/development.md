@@ -18,9 +18,9 @@ node scripts/package-npm.mjs
 node scripts/verify-locked-pi-package.mjs release/package.tgz
 ```
 
-发布包通过 `bundleDependencies` 携带固定版本的插件，根 manifest 的 `pi` 字段列出其扩展、skills 与 prompts。更新上游版本时，用 tarball 核对资源路径和 Windows x64、ARM64 两套 FFF 原生库。pnpm 的 hoisted 布局让 npm 能打包运行依赖，Pi 的宿主 API 由加载扩展的 Pi 提供。
+发布包通过 `bundleDependencies` 携带固定版本的插件，根 manifest 的 `pi` 字段列出其扩展、skills 与 prompts。更新上游版本时，用 tarball 核对资源路径和 Windows x64、ARM64 两套 FFF 原生库。pnpm 的 hoisted 布局使插件位于清单声明的路径，Pi 的宿主 API 由加载扩展的 Pi 提供。
 
-第一步用 npm 打包，在临时目录安装并比对资源、执行扩展 hook，对同一 tarball 做发布 dry-run，写入 `release/package.tgz` 及 SHA-256。第二步临时安装验收用的固定版本 Pi，通过真实 RPC 检查包内 skills 与 `/stack`、`/retro` 的加载、普通重启后的资源和设置。已有本地 Pi 时，也可用 `node scripts/verify-pi-package.mjs release/package.tgz /绝对路径/pi` 验证该版本。
+第一步用仓库锁定版本的 pnpm 打包，在临时目录用 npm 安装并比对资源、执行扩展 hook，对同一 tarball 做发布 dry-run，写入 `release/package.tgz` 及 SHA-256。第二步临时安装验收用的固定版本 Pi，通过真实 RPC 检查包内 skills 与 `/stack`、`/retro` 的加载、普通重启后的资源和设置。已有本地 Pi 时，也可用 `node scripts/verify-pi-package.mjs release/package.tgz /绝对路径/pi` 验证该版本。
 
 发布工作流由匹配的版本 tag 触发，核对 tag、commit、主分支历史和包版本。通过验收的同一份 tarball 用于 GitHub Packages 和 GitHub Release，后者附带校验和。行为评估可另按 [consumer-handoff 样例](../pi/evals/consumer-handoff/README.md) 执行。
 
