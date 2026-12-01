@@ -1,0 +1,70 @@
+name: Version
+
+on:
+  push:
+    branches: [master]
+
+permissions: {}
+
+concurrency:
+  group: agent-stack-version
+  queue: max
+
+jobs:
+  version:
+    if: github.repository == 'ShawnDen-coder/agent-stack' && !github.event.deleted
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.bump.outputs.tag }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --global pnpm@12.15.0
+      - run: pnpm install --dev --frozen-lockfile --ignore-scripts
+      - run: cargo install cocogitto --version 6.4.0 --locked
+      - id: bump
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git fetch --no-tags origin refs/heads/master
+          if [[ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]]; then
+            echo "A newer master push will evaluate the pending commits."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          cog bump --auto
+          if [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]; then
+            echo "No version bump required."
+            exit 0
+          fi
+          tag=$(node -p "require('./package.json').version")
+          test "$(git rev-parse "refs/tags/${tag}^{commit}")" = "$(git rev-parse HEAD)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Push version commit and tag together
+        if: steps.bump.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.bump.outputs.tag }}
+        run: git -c 'credential.helper=!gh auth git-credential' push --atomic origin HEAD:refs/heads/master "refs/tags/$RELEASE_TAG"
+
+  dispatch:
+    needs: version
+    if: needs.version.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      # A tag pushed with GITHUB_TOKEN does not trigger a push workflow.
+      - name: Start Release on the new tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.version.outputs.tag }}
+        run: gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref "$RELEASE_TAG"

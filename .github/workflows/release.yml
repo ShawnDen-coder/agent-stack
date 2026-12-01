@@ -1,6 +1,7 @@
 name: Release
 
 on:
+  workflow_dispatch:
   push:
     tags:
       - "[0-9]*"
@@ -14,7 +15,7 @@ concurrency:
 
 jobs:
   gate:
-    if: github.repository == 'ShawnDen-coder/agent-stack'
+    if: github.repository == 'ShawnDen-coder/agent-stack' && github.ref_type == 'tag' && !github.event.deleted
     runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.gate.outputs.sha }}
