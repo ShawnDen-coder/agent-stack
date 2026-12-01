@@ -36,7 +36,7 @@ try {
   else {
     const filename = run(
       npm,
-      ["pack", "--silent", "--pack-destination", temp],
+      ["pack", "--loglevel=error", "--pack-destination", temp],
       root,
     ).trim();
     tarball = join(temp, filename);
