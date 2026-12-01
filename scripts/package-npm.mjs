@@ -5,12 +5,12 @@ import { join, resolve } from "node:path";
 
 const tmp = mkdtempSync(join(tmpdir(), "agent-stack-release-pack-"));
 try {
-  const filename = execFileSync(
-    "npm",
-    ["pack", "--loglevel=error", "--ignore-scripts", "--pack-destination", tmp],
-    { encoding: "utf8" },
-  ).trim();
-  const source = join(tmp, filename);
+  const source = join(tmp, "package.tgz");
+  execFileSync(
+    "pnpm",
+    ["pack", "--skip-manifest-obfuscation", "--out", source],
+    { stdio: ["ignore", "ignore", "inherit"] },
+  );
   execFileSync(process.execPath, ["scripts/verify-package.mjs", source], {
     stdio: "inherit",
   });

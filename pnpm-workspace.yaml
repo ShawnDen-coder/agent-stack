@@ -2,7 +2,7 @@ saveExact: true
 # Pi supplies its own extension API and typebox peers.
 autoInstallPeers: false
 nodeLinker: hoisted
-# npm pack must include native search libraries for consumers on each desktop OS.
+# The package must include native search libraries for consumers on each desktop OS.
 supportedArchitectures:
   os: [darwin, linux, win32]
   cpu: [arm64, x64]

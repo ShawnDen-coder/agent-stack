@@ -34,12 +34,12 @@ try {
   let tarball;
   if (supplied) tarball = resolve(supplied);
   else {
-    const filename = run(
-      npm,
-      ["pack", "--loglevel=error", "--pack-destination", temp],
-      root,
-    ).trim();
-    tarball = join(temp, filename);
+    tarball = join(temp, "package.tgz");
+    execFileSync(
+      "pnpm",
+      ["pack", "--skip-manifest-obfuscation", "--out", tarball],
+      { cwd: root, stdio: ["ignore", "ignore", "inherit"] },
+    );
   }
   const files = [];
   await tar.list({
