@@ -1,6 +1,6 @@
 {
   "name": "@shawnden-coder/agent-stack",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Personal Pi coding workflows for Python, TypeScript and Rust.",
   "license": "UNLICENSED",
   "publishConfig": {

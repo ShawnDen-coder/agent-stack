@@ -1,6 +1,30 @@
 # Changelog
 
 - - -
+## 0.2.0 - 2026-12-01
+#### Features
+- bundle seven default Pi plugins and confirm new requirements - (af45dbd) - ShawnDen-coder
+- <span style="background-color: #d73a49; color: white; padding: 2px 6px; border-radius: 3px; font-weight: bold; font-size: 0.85em;">BREAKING</span>replace the managed CLI with native Pi engineering workflows - (c807403) - ShawnDen-coder
+- distribute native Pi workflow package - (79d18f8) - ShawnDen-coder
+- make Pi collaboration resources checkout-driven - (6e67f74) - ShawnDen-coder
+#### Bug Fixes
+- skip built-in Pi source identifiers - (10b9b61) - ShawnDen-coder
+- diagnose Windows Pi lifecycle verification - (823e9fe) - ShawnDen-coder
+- pack Pi package with pnpm - (9257948) - ShawnDen-coder
+#### Documentation
+- clarify repository directory roles - (63e3e7b) - ShawnDen-coder
+- remove redundant dependency layers guide - (9484ab5) - ShawnDen-coder
+#### Tests
+- focus workflow delivery guarantees - (6bee8ee) - ShawnDen-coder
+#### Continuous Integration
+- automate semantic releases from master - (9d36ff2) - ShawnDen-coder
+- surface npm pack errors on all runners - (4060af7) - ShawnDen-coder
+- prioritize native Pi package verification - (f469fad) - ShawnDen-coder
+#### Refactoring
+- group Pi workflow resources - (24ea49b) - ShawnDen-coder
+
+- - -
+
 
 ### 原生 Pi 包迁移说明
 
