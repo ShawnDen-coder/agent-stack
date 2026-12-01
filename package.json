@@ -1,7 +1,7 @@
 {
   "name": "@shawnden-coder/agent-stack",
   "version": "0.1.1",
-  "description": "Personal Pi collaboration workflows, with a compatible Agent Stack CLI.",
+  "description": "Personal Pi coding workflows for Python, TypeScript and Rust.",
   "license": "UNLICENSED",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
@@ -11,50 +11,32 @@
     "url": "git+https://github.com/ShawnDen-coder/agent-stack.git"
   },
   "type": "module",
-  "bin": {
-    "agent-stack": "dist/cli.js"
-  },
   "files": [
-    "dist",
     "pi",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "docs/quickstart.md",
+    "docs/pi-workflow.md",
+    "docs/quality-hooks.md"
   ],
   "engines": {
     "node": ">=24.0.0"
   },
   "packageManager": "pnpm@12.15.0",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "cli": "node dist/cli.js",
-    "validate": "node dist/cli.js validate --repo .",
     "typecheck": "tsc --noEmit",
     "lint": "biome check .",
     "format": "biome format --write .",
-    "test": "npm run build && node --test",
-    "check": "npm run lint && npm run typecheck && npm test && npm run validate",
-    "prepack": "npm run build",
-    "verify:package": "node scripts/verify-package.mjs",
-    "build:binary": "node scripts/build-binary.mjs",
-    "verify:binary": "node scripts/verify-binary.mjs"
-  },
-  "dependencies": {
-    "@clack/prompts": "1.9.0",
-    "commander": "15.1.0",
-    "fast-string-width": "3.0.2",
-    "fast-wrap-ansi": "0.2.2",
-    "picocolors": "1.1.1",
-    "semver": "7.7.3",
-    "smol-toml": "1.9.1",
-    "tar": "7.5.23",
-    "yaml": "2.9.1",
-    "zod": "4.6.7"
+    "test": "node --test",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "verify:package": "node scripts/verify-package.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
     "@types/node": "24.19.2",
-    "@types/semver": "7.7.1",
-    "esbuild": "0.25.12",
-    "typescript": "7.0.2"
+    "semver": "7.7.3",
+    "tar": "7.5.23",
+    "typescript": "7.0.2",
+    "yaml": "2.9.1"
   },
   "pi": {
     "extensions": [
@@ -63,10 +45,16 @@
     "skills": [
       "./pi/skills/shape",
       "./pi/skills/implement",
-      "./pi/skills/verify"
+      "./pi/skills/verify",
+      "./pi/skills/quality-tooling",
+      "./pi/skills/release-engineering"
     ],
     "prompts": [
-      "./pi/prompts/retro.md"
+      "./pi/prompts/retro.md",
+      "./pi/prompts/stack.md"
     ]
-  }
+  },
+  "keywords": [
+    "pi-package"
+  ]
 }

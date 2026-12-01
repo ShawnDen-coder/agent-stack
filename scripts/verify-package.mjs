@@ -49,12 +49,11 @@ try {
     },
   });
   validatePiPackageEntries(manifest, files);
-  assert(files.includes("package/dist/cli.js"));
   for (const required of [
     "CHANGELOG.md",
     "pi/agents/coding.md",
     "pi/extensions/coding-agent.ts",
-    "pi/prompts/retro.md",
+    ...manifest.pi.prompts.map((path) => path.slice(2)),
     "pi/skills/dependency-layers/SKILL.md",
     "pi/evals/consumer-handoff/README.md",
     ...manifest.pi.skills
@@ -67,8 +66,8 @@ try {
     );
   assert(!manifest.pi.skills.includes("./pi/skills/dependency-layers"));
   assert(
-    !files.some((file) => file.startsWith("package/stack/")),
-    "checkout resources must not be bundled",
+    !files.some((file) => /^package\/(dist|src|stack)\//.test(file)),
+    "Retired CLI files found in tarball",
   );
   const install = join(temp, "install");
   mkdirSync(install);
@@ -94,13 +93,15 @@ try {
     ),
   );
   assert.equal(installedManifest.name, manifest.name);
+  assert.equal(installedManifest.version, manifest.version);
+  assert.equal(Object.hasOwn(installedManifest, "bin"), false);
   assert.deepEqual(installedManifest.publishConfig, manifest.publishConfig);
   assert.deepEqual(installedManifest.pi, manifest.pi);
   const installedRoot = join(install, "node_modules", manifest.name);
   for (const relative of [
     "pi/agents/coding.md",
     "pi/extensions/coding-agent.ts",
-    "pi/prompts/retro.md",
+    ...manifest.pi.prompts.map((path) => path.slice(2)),
     ...manifest.pi.skills
       .filter((path) => path.startsWith("./pi/skills/"))
       .map((path) => `${path.slice(2)}/SKILL.md`),
@@ -157,24 +158,7 @@ try {
     installedManifest.repository?.url,
     "git+https://github.com/ShawnDen-coder/agent-stack.git",
   );
-  const cli = join(install, "node_modules", manifest.name, "dist", "cli.js");
-  assert.equal(
-    run(process.execPath, [cli, "--version"], install).trim(),
-    manifest.version,
-  );
-  const bin = join(install, "node_modules", ".bin", "agent-stack");
-  assert.equal(run(bin, ["--version"], install).trim(), manifest.version);
-  assert.match(run(bin, ["--help"], install), /agent-stack/);
-  const validation = JSON.parse(
-    run(bin, ["validate", "--repo", root, "--json"], install),
-  );
-  assert.equal(validation.valid, true);
-  assert(
-    readdirSync(join(install, "node_modules", manifest.name)).includes("dist"),
-  );
-  console.log(
-    `Verified ${tarball}: Pi resources, isolated CLI install, version ${manifest.version}, and help`,
-  );
+  console.log(`Verified Pi package ${manifest.version}: ${tarball}`);
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

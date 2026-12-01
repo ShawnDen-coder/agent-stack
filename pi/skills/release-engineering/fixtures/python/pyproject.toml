@@ -1,0 +1,9 @@
+[project]
+name = "stack-example"
+version = "0.2.0rc1"
+requires-python = ">=3.11"
+description = "Python release rehearsal fixture"
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"

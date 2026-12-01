@@ -10,3 +10,5 @@ Run the checks required by the project and select additional tests that exercise
 Report commands and outcomes accurately. Distinguish simulated fixtures, static validation, and live or native-platform evidence; identify skipped checks and unresolved failures.
 
 When an artifact crosses into another program, verify the actual artifact and arguments at that consumer boundary, including how the consumer interprets paths. An upstream build or validation alone cannot prove the handoff. Prefer an isolated, offline or dry-run check where available; state precisely what it did and did not exercise.
+
+For a versioned library, CLI, or package handoff, use release-engineering to verify the exact candidate with an independent consumer. In a mixed workspace, check the changed member and any downstream member that consumes the affected interface.

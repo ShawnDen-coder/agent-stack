@@ -1,0 +1,17 @@
+name: Exercise packaged workflows
+description: Exercise just recipes and native consumers from the candidate tarball on Linux.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        fixture_env="$(mktemp -d)"
+        cargo install just --version 1.58.0 --locked
+        python3 -m venv "$fixture_env/python"
+        "$fixture_env/python/bin/pip" install import-linter==2.16 uv==0.8.22
+        npm install --prefix "$fixture_env/ts" --ignore-scripts --no-audit --no-fund dependency-cruiser@18.7.2 typescript@6.0.3
+        export PATH="$fixture_env/python/bin:$fixture_env/ts/node_modules/.bin:$PATH"
+        just templates
+        just layers
+        just release-fixtures
+        just eval-quality

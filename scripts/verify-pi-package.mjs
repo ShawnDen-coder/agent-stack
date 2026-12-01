@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { access, mkdir, mkdtemp, readFile, rename, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve, sep } from "node:path";
-import { createInterface } from "node:readline";
+import { basename, dirname, join, resolve, sep } from "node:path";
 import * as tar from "tar";
+import { readPiCommands } from "./lib/pi-rpc.mjs";
 
 if (process.argv.length !== 4)
   throw Error(
@@ -43,8 +42,8 @@ try {
     TERM: "dumb",
     PI_OFFLINE: "1",
   };
-  async function commands(load) {
-    const child = spawn(
+  function commands(load) {
+    return readPiCommands(
       pi,
       [
         "--offline",
@@ -53,53 +52,13 @@ try {
         "--no-session",
         ...(load ? ["-e", pkg] : []),
       ],
-      { cwd: project, env, stdio: ["pipe", "pipe", "pipe"] },
-    );
-    let stderr = "";
-    child.stderr.on("data", (data) => {
-      stderr += data;
-      if (stderr.length > 100000) child.kill();
+      { cwd: project, env },
+    ).catch((error) => {
+      throw Error(
+        `Pi RPC ${load ? "package load" : "ordinary restart"} failed: ${error.message}`,
+        { cause: error },
+      );
     });
-    const lines = createInterface({ input: child.stdout });
-    const reply = new Promise((done, fail) => {
-      const timer = setTimeout(() => {
-        child.kill();
-        fail(Error("Pi RPC timed out"));
-      }, 15000);
-      child.on("error", (error) => {
-        clearTimeout(timer);
-        fail(error);
-      });
-      child.on("close", (code) => {
-        clearTimeout(timer);
-        fail(Error(`Pi exited before response: ${code} ${stderr}`));
-      });
-      lines.on("line", (line) => {
-        let message;
-        try {
-          message = JSON.parse(line);
-        } catch {
-          return;
-        }
-        if (message.id === "resources") {
-          clearTimeout(timer);
-          done(message);
-        }
-      });
-    });
-    child.stdin.write('{"id":"resources","type":"get_commands"}\n');
-    const result = await reply;
-    child.stdin.end();
-    await new Promise((done) => {
-      if (child.exitCode !== null) done();
-      else child.on("close", done);
-    });
-    assert.equal(result.success, true);
-    assert(
-      !/failed to load|error loading|extension error/i.test(stderr),
-      stderr,
-    );
-    return result.data.commands;
   }
   const before = await settings();
   const loaded = await commands(true);
@@ -113,14 +72,15 @@ try {
   );
   const expected = manifest.pi.skills.map((item) => join(pkg, item));
   for (const path of expected)
-    assert(
-      loaded.some(
+    assert.equal(
+      loaded.filter(
         (item) =>
           item.source === "skill" &&
           (item.sourceInfo?.path === path ||
             item.sourceInfo?.path?.startsWith(`${path}${sep}`)),
-      ),
-      `Missing skill: ${path}`,
+      ).length,
+      1,
+      `Expected one loaded skill: ${path}`,
     );
   for (const path of expected)
     assert(
@@ -131,19 +91,24 @@ try {
       ),
       `Skill remained after restart: ${path}`,
     );
-  const prompt = join(pkg, "pi/prompts/retro.md");
-  assert(
-    loaded.some(
-      (item) =>
-        item.source === "prompt" &&
-        item.name === "retro" &&
-        item.sourceInfo?.path === prompt,
-    ),
-  );
-  assert(!ordinary.some((item) => item.sourceInfo?.path === prompt));
+  for (const relative of manifest.pi.prompts) {
+    const prompt = join(pkg, relative);
+    const name = basename(prompt, ".md");
+    assert.equal(
+      loaded.filter(
+        (item) =>
+          item.source === "prompt" &&
+          item.name === name &&
+          item.sourceInfo?.path === prompt,
+      ).length,
+      1,
+      `Expected one loaded prompt: /${name}`,
+    );
+    assert(!ordinary.some((item) => item.sourceInfo?.path === prompt));
+  }
   await assert.rejects(access(join(project, ".pi")), { code: "ENOENT" });
   console.log(
-    `Pi RPC: ${expected.length} package skills and /retro loaded once; ordinary restart clean; settings and project unchanged`,
+    `Pi RPC: ${expected.length} package skills and ${manifest.pi.prompts.length} package prompts loaded once; ordinary restart clean; settings and project unchanged`,
   );
 } finally {
   await rm(root, { recursive: true, force: true });

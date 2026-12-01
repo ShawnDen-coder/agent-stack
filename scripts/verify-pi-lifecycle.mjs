@@ -1,0 +1,146 @@
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import {
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import * as tar from "tar";
+
+const [archive, executable] = process.argv.slice(2);
+if (!archive || !executable)
+  throw Error("Expected tarball and Pi 1.7.0 executable");
+const dir = await mkdtemp(join(tmpdir(), "pi-lifecycle-"));
+try {
+  await tar.x({ file: resolve(archive), cwd: dir, strict: true });
+  const project = join(dir, "project");
+  await mkdir(project);
+  await writeFile(join(project, "AGENTS.md"), "fixture-project-instruction\n");
+  const trace = join(dir, "trace");
+  const input = join(dir, "provider-input.json");
+  const observer = resolve(
+    import.meta.dirname,
+    "fixtures/pi-lifecycle-observer.ts",
+  );
+  const run = (...args) =>
+    execFileSync(resolve(executable), args, {
+      cwd: project,
+      timeout: 30000,
+      encoding: "utf8",
+      env: {
+        PATH: process.env.PATH,
+        HOME: dir,
+        USERPROFILE: dir,
+        PI_CODING_AGENT_DIR: join(dir, "agent"),
+        PI_OFFLINE: "1",
+        PI_TEST_TRACE: trace,
+        PI_TEST_INPUT: input,
+        PI_TEST_AGENT: join(dir, "package/pi/agents/coding.md"),
+      },
+    });
+  const pkg = join(dir, "package");
+  const prompt = (request, session) =>
+    run(
+      "--offline",
+      ...(session ? ["--session", session] : ["--no-session"]),
+      "--mode",
+      "json",
+      "-e",
+      pkg,
+      "-e",
+      observer,
+      "--model",
+      "workflow-test/local",
+      "-p",
+      request,
+    );
+  prompt("Discuss the prototype only.");
+  const events = (await readFile(trace, "utf8")).trim().split("\n");
+  assert.deepEqual(events, [
+    "session_start",
+    "resources_discover",
+    "input",
+    "before_agent_start",
+    "agent_start",
+    "turn_start",
+    "package-and-project-in-provider-prompt",
+    "turn_end",
+    "agent_end",
+    "agent_before_settle",
+    "agent_settled",
+  ]);
+  assert.deepEqual(await readdir(project), ["AGENTS.md"]);
+  console.log(`Pi lifecycle, isolated local provider: ${events.join(" → ")}`);
+  const readme = await readFile(join(pkg, "README.md"), "utf8");
+  const firstRequest = readme.match(/^```text\n([^\n]+)\n```/m)?.[1];
+  assert(
+    firstRequest && !firstRequest.startsWith("/"),
+    "Expected a plain-language first task in README",
+  );
+  const providerInput = async () => JSON.parse(await readFile(input, "utf8"));
+  prompt(firstRequest);
+  const plain = await providerInput();
+  assert.equal(plain.userText, firstRequest);
+  assert(
+    plain.qualitySkillAvailable,
+    "Expected quality-tooling in the model's skill catalog",
+  );
+
+  const template = (await readFile(join(pkg, "pi/prompts/stack.md"), "utf8"))
+    .replace(/^---\n[\s\S]*?\n---\n/, "")
+    .trim();
+  for (const task of [firstRequest, ""]) {
+    prompt(task ? `/stack ${task}` : "/stack");
+    assert.equal(
+      (await providerInput()).userText.trim(),
+      template.replace("$@", () => task).trim(),
+    );
+  }
+  const session = join(dir, "worker-session.jsonl");
+  const scope = "只看 Python worker，先别改配置。";
+  const followUp = "那就跑一次。";
+  prompt(scope, session);
+  prompt(followUp, session);
+  assert.equal((await providerInput()).userText, [scope, followUp].join("\n"));
+  prompt("/stack", session);
+  assert.equal(
+    (await providerInput()).userText.trimEnd(),
+    [scope, followUp, template.replace("$@", "").trim()].join("\n"),
+  );
+  prompt(`/skill:quality-tooling ${firstRequest}`);
+  const explicit = await providerInput();
+  assert(explicit.userText.includes('name="quality-tooling"'));
+  assert(
+    explicit.userText.includes("# 工具选型与质量检查") &&
+      explicit.userText.includes(firstRequest),
+  );
+  assert.deepEqual(await readdir(project), ["AGENTS.md"]);
+
+  await writeFile(trace, "");
+  prompt("Abort the lifecycle fixture.");
+  const aborted = (await readFile(trace, "utf8")).trim().split("\n");
+  assert.deepEqual(aborted.slice(-3), [
+    "turn_end",
+    "agent_end",
+    "agent_settled",
+  ]);
+  assert(
+    !aborted.includes("agent_before_settle") && !aborted.includes("tool_call"),
+  );
+  console.log("Verified interrupted Pi turn skips agent_before_settle");
+
+  run("install", "--local", pkg);
+  assert(run("list", "--approve").includes(pkg));
+  run("remove", "--local", "--approve", pkg);
+  assert(!run("list", "--approve").includes(pkg));
+  console.log(
+    "Verified README plain input, follow-up context across /stack, explicit skill and project-scoped install/list/remove",
+  );
+} finally {
+  await rm(dir, { recursive: true, force: true });
+}

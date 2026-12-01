@@ -1,6 +1,6 @@
 # Pi 调研：特性、目录与启动流程
 
-[架构](architecture.md) · [Setup 方案](setup-plan.md) · [Herdr 调研](herdr-research.md)
+本文保留 2026-11-15 对 Pi 1.5.2 的历史调研，包括当时的受管 CLI 设计建议。当前包结构见 [架构](architecture.md)，从旧版本迁移见 [使用说明](quickstart.md)。
 
 调研日期：2026-11-15。对象是本仓库 `pi` component 指向的 **`@earendil-works/pi-coding-agent`**。本次读取 npm 官方元数据，并检出上游 `v1.5.2`，固定 commit 为 `b4afdddf44e059c67ccf5097e5317d913521b470`。以下是该版本的文档与源码证据；未安装 npm 发行物、启动 Pi、读取个人认证/会话或调用模型。
 
@@ -158,8 +158,6 @@ trust 不覆盖用户扩展、显式 `-e`、上下文文件，且不能撤销启
 Windows Bash 查找顺序为 `shellPath` → `%ProgramFiles%\Git\bin\bash.exe` → `%ProgramFiles(x86)%\Git\bin\bash.exe` → PATH `bash.exe`。仅有 `git --version` 不能证明 Bash 存在。可选 PowerShell 工具先找 PATH `pwsh.exe`，再标准 PowerShell 7 安装位置，再 PATH/系统 Windows PowerShell；即使替换模型侧 bash 工具，`!` / `!!` 仍使用 Bash。[Windows 文档][windows-doc]、[Shell 源码][src-shell]
 
 在 macOS 上，即使交互终端使用 zsh，Pi 的 `bash` 工具仍按上表的顺序选择 shell。Windows 官方建议使用带较新 console host 的终端，并列出 fullscreen/regular 与按键的兼容问题；这些证据不等于已经验证 Herdr 的 Windows 终端实现。[Shell 源码][src-shell]、[Windows 文档][windows-doc]
-
-未来 Pi 安装片继续按 [Setup 方案](setup-plan.md)执行：下载并校验锁定 tarball，核对实际 manifest/Node engines，在独立 npm staging 中禁用 scripts、启用 engine 检查，检查安装树和入口后再发布；保留原生 `pi` 入口与既有安装渠道。顶层 SRI 和本机生成的 package-lock 分别证明不同范围，不把它们写成已经完成的跨设备依赖闭包锁。
 
 本次 registry 返回的顶层 tarball 为 `pi-coding-agent-1.5.2.tgz`，SRI 为 `sha512-mUWI04rqF1Vd/m1q+Ps1XeWsTXEVvRUnsmRa83I3Dzua0Tx5bYS93imeqtIfrXf7PkkaR6ERz+AuQhIJlom5yA==`。这只是官方元数据中的**预期值**；本轮未下载/校验 tarball 字节，也未将其写入共享锁。[Registry][registry]
 

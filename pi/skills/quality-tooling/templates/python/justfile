@@ -1,0 +1,21 @@
+# Run uv sync --package example-worker once to prepare the workspace.
+venv := env_var_or_default("UV_PROJECT_ENVIRONMENT", ".venv")
+python := if os_family() == "windows" { venv / "Scripts/python.exe" } else { venv / "bin/python" }
+
+default:
+    @just --list
+
+# Resolve the module using the prepared workspace interpreter, including on Windows.
+lint:
+    "{{python}}" -I -m ruff check --no-fix packages/worker
+
+fmt-check:
+    "{{python}}" -I -m ruff format --check packages/worker
+
+test:
+    "{{python}}" -I -m pytest packages/worker/tests -q
+
+smoke:
+    "{{python}}" packages/worker/main.py
+
+check: lint fmt-check test smoke

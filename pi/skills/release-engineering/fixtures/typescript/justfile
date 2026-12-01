@@ -1,0 +1,7 @@
+default:
+    @just --list
+
+# Prepare dependencies with this package's package manager before packing.
+pack:
+    pnpm run build
+    npm pack --ignore-scripts

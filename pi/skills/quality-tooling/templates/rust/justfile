@@ -1,0 +1,16 @@
+default:
+    @just --list
+
+lint:
+    cargo clippy -p example-worker --all-targets -- -D warnings
+
+fmt-check:
+    cargo fmt -p example-worker -- --check
+
+test:
+    cargo test -p example-worker
+
+smoke:
+    cargo run --quiet -p example-worker
+
+check: fmt-check lint test smoke

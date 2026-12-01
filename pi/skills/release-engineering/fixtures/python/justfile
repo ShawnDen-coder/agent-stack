@@ -1,0 +1,6 @@
+default:
+    @just --list
+
+# uv builds both the sdist and, from that sdist, the wheel.
+pack:
+    uv build --out-dir dist
