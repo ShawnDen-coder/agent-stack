@@ -10,7 +10,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { isAbsolute, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import * as tar from "tar";
 
@@ -134,7 +134,7 @@ try {
   const plain = await providerInput();
   assert.equal(plain.userText, firstRequest);
   const extensionSources = await Promise.all(
-    plain.extensionSources.map((path) => realpath(path)),
+    plain.extensionSources.filter(isAbsolute).map((path) => realpath(path)),
   );
   for (const entry of resources.extensions.filter((path) =>
     path.startsWith("./node_modules/"),
