@@ -28,20 +28,7 @@
   },
   "overrides": [
     {
-      "includes": ["stack/configs/pi/extensions/herdr-agent-state.ts"],
-      "formatter": {
-        "enabled": false
-      },
-      "linter": {
-        "enabled": false
-      }
-    },
-    {
-      "includes": [
-        "stack/skills/*/SKILL.md",
-        "pi/skills/*/SKILL.md",
-        "pi/prompts/*.md"
-      ],
+      "includes": ["pi/skills/*/SKILL.md", "pi/prompts/*.md"],
       "formatter": {
         "enabled": false
       }

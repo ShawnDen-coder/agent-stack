@@ -1,25 +1,66 @@
-# Quickstart
+# 使用 Agent Stack
 
-支持 Pi 资源的新版本发布后，在业务目录运行 `pi -e npm:@shawnden-coder/agent-stack`。先配置 GitHub Packages 的 scope registry 和读取权限；已发布的 `0.1.1` 只有 CLI。固定已发布的版本可用 `pi -e npm:@shawnden-coder/agent-stack@<版本>`；版本切换是升级和回退工作流的方式，Pi 本身独立管理。Pi 可缓存远程包；按次加载不会将 package 登记为默认资源。
+## 第一次在业务项目中加载
 
-开发时可用 `pi -e "/绝对路径/agent-stack"` 加载根 package。旧的 `pi -e "/绝对路径/agent-stack/stack"` 和 `pi install` 路径继续可用；持久安装由 `pi list`、`pi config`、`pi remove` 管理。两套路径分别指向兼容副本，避免同时加载它们以免同名资源冲突。根 package 额外提供 `/retro`；`shape`、`implement`、`verify` 为默认 skills，`dependency-layers` 随包提供但不默认加载，可用 `--skill /绝对路径/agent-stack/pi/skills/dependency-layers` 按需指定。
+先在终端运行 `node --version` 和 `pi --version`。本包使用 Node.js 24+。如果还没有 Pi，可用 npm 安装已在本包验收的版本：
 
-Pi 在当前 shell 前台运行，退出回到同一 shell。默认沿用 Pi 原生 settings、认证和会话；按次加载不等于临时登录或不保存会话。若需要独立的 agent 目录，可仅为本次进程设置：
+```sh
+npm install --global @earendil-works/pi-coding-agent@1.7.0
+pi --version
+```
+
+准备一个含根 `package.json`、`pi/extensions/` 和 `pi/skills/` 的 Agent Stack 工作副本。若当前终端在套件目录，先切换到要开发的业务项目目录，再加载套件的绝对路径：
+
+```sh
+pi -e "/绝对路径/agent-stack"
+```
+
+这会保留业务项目的工作目录与 Pi 的原有配置。如果 Pi 提示没有可用模型，可在交互界面输入 `/login` 完成登录。直接描述任务，Agent 会按需读取包内 skill。想显式调用时，可以输入 `/stack 只看 worker 的配置，告诉我怎么跑 lint`。单独输入 `/stack` 会让 Agent 继续已约定且未完成的任务。新会话、只有待选建议或任务已结束时，它会先问你接下来想做什么。
+
+## 从只读检查走到持续采用
+
+1. 先问「只读 worker 的配置，告诉我现在怎么跑 lint」。预期是工作目录、工具版本的来源和命令，或缺少哪一项。
+2. 如果只想看一次结果，再说「在准备好的环境跑一次，先别改配置」。如果想保留一个命令，则说「只给 worker 接入 Ruff，用 just lint，先别改根 CI」。接入后在临时副本中检查一个合法文件，再用未使用的 import 验证 F401。
+3. 遇到架构问题可以只选一条规则，例如「订单用例不可引用 CLI」。Agent 会按需读取随包的分层规范，先验证你点名的依赖边。
+4. 做完功能后可输入 `/retro` 草拟可复用的经验。发版也可以直接说「给 Python SDK 建议下个版本，本地构建 wheel 并验一次安装」。
+
+## 按次使用或持久登记
+
+只试一次时使用上面的 `pi -e`。若要让当前业务项目以后的普通 Pi 会话都加载它，在**业务项目根目录**运行：
+
+```sh
+pi install --local "/绝对路径/agent-stack"
+```
+
+这一步将包来源写入业务项目的 `.pi/settings.json`。重新启动交互式 Pi，检查项目资源并在信任提示中选择是否加载。在受信任项目里用 `pi list` 查看 Project packages。Pi 1.7.0 在未受信任的项目中可能显示空列表；确认愿意为本次命令信任当前目录时，可用 `pi list --approve` 复核。撤销时在同一受信任的目录运行 `pi remove --local "/绝对路径/agent-stack"`；若只授予单次信任，撤销命令也需要 `--approve`。不带 `--local` 的持久登记会修改用户级配置。
+
+## 从旧 CLI 或 checkout 路径迁移
+
+1. 原来用 `agent-stack run … coding` 启动的，在相同业务目录直接运行上面的 `pi -e` 命令。用 `pi --version` 确认当前 shell 可以找到 Pi。
+2. 原来用 `-e /路径/agent-stack/stack` 的，删去路径末尾的 `/stack`。若曾持久登记旧 package，用 `pi list` 找到对应来源，执行 `pi remove <旧来源>`。需要持久加载时，再用 `pi install "/绝对路径/agent-stack"` 登记根目录。操作项目级登记时沿用原来的 `--local` 范围。
+3. 若曾用旧 setup 写入独立资源路径，检查 Pi settings 中指向旧 checkout 的 skills 和 extensions，移除已失效或重复的条目。保留个人资源和登录、会话数据。新包只提供工作流资源；升级包不会卸载设备上的旧工具。
+
+## 使用发布版本
+
+首个包含 `pi/` 的版本发布后，将 `@shawnden-coder` scope 指向 GitHub Packages，使用具备包读取权限的账户登录，然后在业务目录加载确切版本：
+
+```sh
+npm login --scope=@shawnden-coder --auth-type=legacy --registry=https://npm.pkg.github.com
+pi -e "npm:@shawnden-coder/agent-stack@已发布版本号"
+```
+
+将版本占位符替换为实际版本号。已发布的 `0.1.1` 仅提供历史 CLI。[GitHub Packages 认证说明](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-to-github-packages)
+
+## Pi 的本机状态
+
+按次加载沿用 Pi 自己的登录、设置和会话。若想为这个工作流单独保存 agent 状态，可仅为本次进程设置：
 
 ```sh
 PI_CODING_AGENT_DIR="$HOME/.local/state/agent-stack/pi" \
   pi -e "/绝对路径/agent-stack"
 ```
 
-该目录的登录和设置与默认 agent 目录分开；Pi 仍可能发现 `~/.agents/skills` 和业务项目资源。凭证和原始会话不要放入 checkout。Agent hook 保留 Pi 已有 system prompt，同一份约定已经存在时不会重复追加；包不自动应用 settings 或安装 Herdr。
-
-若曾手动引用旧根目录的 `/绝对路径/agent-stack/skills/...`，请将该自写引用改为 `/绝对路径/agent-stack/pi/skills/...`；旧 `stack/skills/...` 路径继续可用。若曾运行受管 setup，原先写入 settings 的 checkout skill 路径仍由原回执管理；原有 Herdr 扩展和受管 `run coding` 继续可用。迁移到不同 checkout 时，旧路径和新路径是不同资源：先用原受管 setup 迁移或手动检查原生 settings，再移除不再使用的路径。
-
-## 维护 package
-
-根 `package.json` 的 `pi` 字段是发布包入口，`pi/` 是工作流资源的维护源；`stack/package.json`、`stack/agents/` 和 `stack/skills/` 保留旧 checkout 与受管 CLI 的兼容副本。先修改 `pi/`，再将本次修改涉及的 Agent 和 skill 文件复制到对应的 `stack/` 路径，并同步两份 manifest 的自有 skill 条目。同步前检查目标中的本地修改；不要删除或覆盖未经检查的自定义内容。`pnpm check` 对本仓库的两份内容和清单做一致性检查，不在运行时自动改写 checkout。`pi/prompts/retro.md` 是根 package 的按需模板。打包和验收见 [开发文档](development.md#打包与发布)。
-
-未来选用第三方插件时，将确切版本写入 `dependencies` 和锁文件，列入 `bundleDependencies`，再把其实际入口写入 `pi.extensions`，用实际 tarball 和目标 Pi 版本验证加载及更新；插件的凭证与外部系统依赖仍由设备管理。仓库目前没有选定第三方插件；离线 fixture 只验证 npm 打包依赖及入口路径，不证明任何真实插件兼容。
+Pi 仍可发现用户和项目的原生资源，例如 `~/.agents/skills`。
 
 ## 可选：个人 skills 与 MCP
 
@@ -41,23 +82,4 @@ pi list
 
 模型尚未登录时，运行 `pi`，在 Pi 内输入 `/login` 并按提示认证。已有登录和插件无需重复配置。
 
-## 受管 coding
-
-在原生 macOS Apple Silicon 或 Intel 上，checkout 自带 Pi 1.5.2、Herdr 0.9.5、pnpm 12.15.0 和 uv 0.13.8 的双架构共享锁。首次 setup 需要 Git、Node.js 24+、npm 11.12.1 和网络。构建后：
-
-```sh
-npm exec --yes --package=pnpm@12.15.0 -- pnpm install --frozen-lockfile --ignore-scripts
-npm run build
-node dist/cli.js validate --repo . --lock
-mkdir -p "$HOME/.agent-stack/bin"
-export PATH="$HOME/.agent-stack/bin:$PATH"
-node dist/cli.js setup --repo . --profile coding --dry-run
-node dist/cli.js setup --repo . --profile coding
-node dist/cli.js doctor --repo . --profile coding
-```
-
-检查计划后在 setup 中确认。已有外部 Pi 或 pnpm 不会被接管，会阻塞完整 setup；如需受管安装，可在独立 shell PATH 中使用受管 bin、Node/npm、Git 和系统命令。原有安装无需卸载。在业务项目的 Herdr pane 中运行 `node /path/to/agent-stack/dist/cli.js run --repo /path/to/agent-stack coding --cwd "$PWD"`。
-
-更新 checkout 并重新构建后，可重新预览和运行 setup。此前由项目导入的扩展声明、角色偏好、模型默认值与 Reui 项，仅在同一目标中仍与旧回执匹配时撤回；用户新增或改动的值和扩展安装目录保留。配置修改沿用备份与中断恢复流程。
-
-[架构与分工](architecture.md) · [锁的来源与更新](../test/fixtures/coding-lock/README.md) · [开发与分发](development.md)
+[生命周期与工具选择](pi-workflow.md) · [三语言工程样板](../pi/skills/quality-tooling/templates/README.md) · [各语言的发版流程](../pi/skills/release-engineering/references/languages.md)

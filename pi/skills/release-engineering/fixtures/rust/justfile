@@ -1,0 +1,5 @@
+default:
+    @just --list
+
+pack:
+    cargo package --offline

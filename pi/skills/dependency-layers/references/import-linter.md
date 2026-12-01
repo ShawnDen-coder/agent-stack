@@ -1,59 +1,12 @@
 # Import Linter 映射
 
-完整契约以 [共享规范](contract.md) 为准。以下配置对应可导入的 `example` package，直接子 package 为 `l1`、`l2`、`l3`；L1/L2 各有 `api.py` 和 `internal.py`。
+完整契约以 [共享规范](contract.md) 为准。以下配置对应可导入的 `example` package，直接子 package 为 `l1` 到 `l4`；L1/L2/L3 各有 `api.py` 和 `internal.py`。
 
 ## 相邻层与公共入口
 
-```ini
-[importlinter]
-root_package = example
-include_external_packages = True
-exclude_type_checking_imports = False
+完整可执行样例见 [importlinter.ini](../fixtures/python/importlinter.ini)。
 
-[importlinter:contract:direction]
-name = Downward dependencies
-type = layers
-containers = example
-layers =
-    l3
-    l2
-    l1
-exhaustive = True
-
-[importlinter:contract:l1-callers]
-name = L1 direct callers
-type = protected
-protected_modules = example.l1
-allowed_importers = example.l2
-
-[importlinter:contract:l2-callers]
-name = L2 direct callers
-type = protected
-protected_modules = example.l2
-allowed_importers = example.l3
-
-[importlinter:contract:l1-private]
-name = L1 internals
-type = protected
-protected_modules = example.l1.internal
-allowed_importers = example.l1
-
-[importlinter:contract:l2-private]
-name = L2 internals
-type = protected
-protected_modules = example.l2.internal
-allowed_importers = example.l2
-
-[importlinter:contract:cycles]
-name = No sibling cycles
-type = acyclic_siblings
-ancestors =
-    example.l1
-    example.l2
-    example.l3
-```
-
-`exhaustive` 确保该 container 的直接子模块都在层级中，层内后代继承归属。`layers` 不存在的模块会报错；不要把必需层写成可选的 `(l1)`。若真实项目有多个根、不同模块粒度或额外入口，分别配置范围与归属，不能用一个 container 声称覆盖所有代码。
+`exhaustive` 确保该 container 的直接子模块都在层级中，层内后代继承归属。`layers` 不存在的模块会报错；不要把必需层写成可选的 `(l1)`。项目只有 L1–L3 时，去掉 l4、对应 cycles 条目和 l3-callers，保留旧的三层矩阵。若真实项目有多个根、不同模块粒度或额外入口，分别配置范围与归属，不能用一个 container 声称覆盖所有代码。
 
 此例的 `api.py` 是公共入口；`internal.py` 代表需保护的全部内部模块。真实项目必须列全内部范围，或采用明确的内部子 package；不要保护一个示例文件后声称其余私有文件已受保护。顶层和各层 `__init__.py` 保持无业务编排，并对其中的重导出运行边界案例。
 
@@ -95,6 +48,6 @@ Import Linter 2.16 的此配置可能漏报源码中无法解析的内部导入�
 uv run lint-imports --config .importlinter --no-cache
 ```
 
-已有配置时在原位置合并，不同时创建会互相覆盖的 `.importlinter` 和 `pyproject.toml` 配置。配置完成后把同一命令接入目标项目的正常检查与 CI。不要忽略退出码，或把只检查一个 contract 的结果描述为全套通过。
+已有配置时在原位置合并，不同时创建会互相覆盖的 `.importlinter` 和 `pyproject.toml` 配置。配置完成后按用户选择将同一命令接入本地任务或 CI。不要忽略退出码，或把只检查一个 contract 的结果描述为全套通过。
 
 官方依据：[Layers](https://import-linter.readthedocs.io/en/stable/contract_types/layers/)、[Protected](https://import-linter.readthedocs.io/en/stable/contract_types/protected/)、[Acyclic siblings](https://import-linter.readthedocs.io/en/stable/contract_types/acyclic_siblings/)。

@@ -1,6 +1,6 @@
 # dependency-cruiser 映射
 
-完整契约以 [共享规范](contract.md) 为准。以下样例用于 `src/l1`、`src/l2`、`src/l3` 各为一个模块的项目，L1/L2 的公共入口为 `api.ts`。真实项目先替换路径与模块边界，再配置引用。
+完整契约以 [共享规范](contract.md) 为准。以下样例用于 `src/l1`、`src/l2`、`src/l3`、`src/l4` 各为一个模块的项目，L1/L2/L3 的公共入口为 `api.ts`。真实项目先替换路径与模块边界，再配置引用。
 
 ## 检查器兼容性
 
@@ -10,49 +10,7 @@
 
 ## 直接依赖允许矩阵
 
-```javascript
-// .dependency-cruiser.cjs
-module.exports = {
-  allowedSeverity: "error",
-  allowed: [
-    { from: { path: "^src/l1/" }, to: { path: "^src/l1/" } },
-    { from: { path: "^src/l2/" }, to: { path: "^src/l2/" } },
-    { from: { path: "^src/l3/" }, to: { path: "^src/l3/" } },
-    { from: { path: "^src/l2/" }, to: { path: "^src/l1/api\\.ts$" } },
-    { from: { path: "^src/l3/" }, to: { path: "^src/l2/api\\.ts$" } },
-    {
-      from: { path: "^src/l1/" },
-      to: { dependencyTypes: ["core", "npm", "npm-optional", "npm-peer"] },
-    },
-  ],
-  forbidden: [
-    {
-      name: "no-file-cycles",
-      severity: "error",
-      from: {},
-      to: { circular: true },
-    },
-    {
-      name: "no-unresolved-imports",
-      severity: "error",
-      from: {},
-      to: { couldNotResolve: true },
-    },
-    {
-      name: "no-folder-cycles",
-      severity: "error",
-      scope: "folder",
-      from: { path: "^src/" },
-      to: { circular: true },
-    },
-  ],
-  options: {
-    tsConfig: { fileName: "tsconfig.json" },
-    tsPreCompilationDeps: true,
-    doNotFollow: { path: "node_modules" },
-  },
-};
-```
+完整可执行样例见 [dependency-cruiser.cjs](../fixtures/typescript/dependency-cruiser.cjs)。
 
 本例在层内部允许引用实现，因为每层只有一个模块。若一层有多个独立模块，拆分 `from` / `to` 范围，分别列出各公共入口；不要沿用整层内部互通的规则。样例同时检查文件循环与目录聚合循环；当真实模块边界与物理目录不同，还须按模块归属检查聚合图。
 
@@ -81,17 +39,17 @@ pnpm exec depcruise --config .dependency-cruiser.cjs --output-type err src
 pnpm exec depcruise --config .dependency-cruiser.cjs --output-type json src
 ```
 
-将同一配置用于正常检查与 CI，保留非零退出码。`err` reporter 在规则错误时返回非零；JSON reporter 可能在已有违规时仍返回 0，必须检查 `summary.error` / `summary.advisedExitCode`。覆盖脚本会拒绝含错误的报告。JSON 用于核对解析后的节点、边、例外及覆盖，不把报告生成成功当成规则通过。
+接入本地任务或 CI 时使用同一配置，保留非零退出码。`err` reporter 在规则错误时返回非零；JSON reporter 可能在已有违规时仍返回 0，必须检查 `summary.error` / `summary.advisedExitCode`。覆盖脚本会拒绝含错误的报告。JSON 用于核对解析后的节点、边、例外及覆盖，不把报告生成成功当成规则通过。
 
 `allowed` 只判断依赖边，无法单独发现没有任何边的未归层文件。接入时还须将**实际生产源码清单**与 JSON 中的节点核对，并检查每个源码文件恰好属于一个声明模块、每个必需模块非空。
 
-本 skill 的 `scripts/check-layer-coverage.mjs` 完成这项核对。先确认 dependency-cruiser 退出成功，并将 JSON 报告保存到目标项目临时产物目录，再从项目根调用脚本。例如三个模块各自占一整层时：
+本 skill 的 `scripts/check-layer-coverage.mjs` 完成这项核对。先确认 dependency-cruiser 退出成功，并将 JSON 报告保存到目标项目临时产物目录，再从项目根调用脚本。例如四个模块各自占一整层时：
 
 ```sh
-node /path/to/skill/scripts/check-layer-coverage.mjs report.json src src/l1 src/l2 src/l3
+node /path/to/skill/scripts/check-layer-coverage.mjs report.json src src/l1 src/l2 src/l3 src/l4
 ```
 
-真实项目传入全部**互不重叠的模块根目录**，不只传层目录；每个源码文件应属于且只属于一个模块。脚本检查 JS/TS 的 `.js/.jsx/.mjs/.cjs/.ts/.tsx/.mts/.cts` 文件，包括 `.d.ts`，拒绝环境警告、空源码、空模块、重复归属、未归层文件、图中遗漏的源码以及未明确处理的源码软链接。Vue/Svelte 等额外源码格式或单文件模块归属须适配后另验，不能直接声称已覆盖。
+已有三层项目省略 L4 的规则及目录参数。真实项目传入全部**互不重叠的模块根目录**，不只传层目录；每个源码文件应属于且只属于一个模块。脚本检查 JS/TS 的 `.js/.jsx/.mjs/.cjs/.ts/.tsx/.mts/.cts` 文件，包括 `.d.ts`，拒绝环境警告、空源码、空模块、重复归属、未归层文件、图中遗漏的源码以及未明确处理的源码软链接。Vue/Svelte 等额外源码格式或单文件模块归属须适配后另验，不能直接声称已覆盖。
 
 将脚本随项目采用的配置一起维护，或由复制的 skill 目录引用；不要提交本机绝对路径。CI 中先运行依赖规则，再运行覆盖检查，任一步失败均阻塞。用 C09 验证孤立新文件确实导致失败。
 

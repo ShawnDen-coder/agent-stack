@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **破坏性变更**：退役 `agent-stack` CLI、受管组件安装、Herdr 集成和独立二进制分发。旧 checkout 的 `stack/` 加载路径改为仓库根目录。[迁移步骤](https://github.com/ShawnDen-coder/agent-stack/blob/master/docs/quickstart.md)
+- 新的 Pi package 提供 coding Agent、工程协作 skills、Python / TypeScript / Rust 工具选型与增量接入指引，以及 `/retro` 模板。
+- 随包提供三语言成员 justfile、分层夹具、发版演练和 SemVer / GitHub Release 指引。维护流程校验独立消费者及 GitHub Release 回读资产。
+
 ## 0.1.1 — 2026-11-28
 
 - 修复 GitHub Packages 上传路径。发布脚本将已验收的 tarball 转为绝对路径，避免 npm 将其解释为 Git 仓库地址。

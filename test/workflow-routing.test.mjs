@@ -31,40 +31,32 @@ test("Check and Release validate the packed tarball before it is uploaded", asyn
   );
   assertPackedBeforeVerification(check.jobs.check.steps);
   const release = await workflow("release");
+  assert.deepEqual(release.concurrency, {
+    group: "agent-stack-release",
+    queue: "max",
+  });
   const steps = release.jobs["npm-artifact"].steps;
   const verifyIndex = assertPackedBeforeVerification(steps);
+  const exercises = steps.findIndex(
+    (s) => s.uses === "./.github/actions/verify-engineering",
+  );
+  assert(exercises > verifyIndex);
   const uploadIndex = steps.findIndex((step) =>
     step.uses?.startsWith("actions/upload-artifact@"),
   );
-  assert(uploadIndex > verifyIndex, "Upload only after Pi verification");
+  assert(uploadIndex > exercises, "Upload only after Pi verification");
   assert.match(steps[uploadIndex].with.path, /release\/package\.tgz/);
 });
 
-test("legacy smokes remain manual and npm publication is independent of SEA", async () => {
-  for (const name of [
-    "binary",
-    "coding-macos",
-    "herdr-macos",
-    "herdr-windows",
-  ]) {
-    const value = await workflow(name);
-    assert.deepEqual(Object.keys(value.on), ["workflow_dispatch"]);
+test("publication and GitHub Release consume the verified npm artifact", async () => {
+  const { jobs } = await workflow("release");
+  assert.deepEqual(jobs["publish-npm"].needs, ["gate", "npm-artifact"]);
+  assert(jobs["github-release"].needs.includes("publish-npm"));
+  for (const name of ["publish-npm", "github-release"]) {
+    const download = jobs[name].steps.find((step) =>
+      step.uses?.startsWith("actions/download-artifact@"),
+    );
+    assert.equal(download.with.name, "npm-package");
+    assert.equal(download.with.path, "release");
   }
-  const release = await workflow("release");
-  const npmNeeds = release.jobs["publish-npm"].needs;
-  assert(npmNeeds.includes("gate") && npmNeeds.includes("npm-artifact"));
-  assert(!npmNeeds.includes("binary-artifact"));
-  const releaseNeeds = release.jobs["github-release"].needs;
-  for (const dependency of [
-    "gate",
-    "npm-artifact",
-    "binary-artifact",
-    "publish-npm",
-  ])
-    assert(releaseNeeds.includes(dependency));
-  assert(
-    !release.jobs["binary-artifact"].steps.some((step) =>
-      /smoke-coding|smoke-herdr/.test(step.run ?? ""),
-    ),
-  );
 });

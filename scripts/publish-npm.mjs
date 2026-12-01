@@ -1,7 +1,11 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { registry, registryDecision } from "./lib/npm-release.mjs";
+import {
+  confirmRegistryChannel,
+  registry,
+  registryDecision,
+} from "./lib/npm-release.mjs";
 
 const [path, mode] = process.argv.slice(2);
 if (
@@ -13,15 +17,31 @@ if (
 const tarball = resolve(path);
 const { name, version } = JSON.parse(readFileSync("package.json", "utf8"));
 const dryRun = mode === "--dry-run";
+const query = () =>
+  registryDecision({
+    name,
+    version,
+    tarball,
+    token: process.env.NODE_AUTH_TOKEN,
+  });
 const decision = dryRun
-  ? "publish"
-  : await registryDecision({
-      name,
-      version,
-      tarball,
-      token: process.env.NODE_AUTH_TOKEN,
-    });
-if (decision === "skip") {
+  ? { action: "publish", tag: version.includes("-") ? "next" : "latest" }
+  : await query();
+if (decision.action === "tag") {
+  // Only an already verified, byte-identical package can reach this branch.
+  execFileSync(
+    "npm",
+    [
+      "dist-tag",
+      "add",
+      `${name}@${version}`,
+      decision.tag,
+      "--registry",
+      registry,
+    ],
+    { stdio: "inherit" },
+  );
+} else if (decision.action === "skip") {
   console.log(`${name}@${version} already exists with identical integrity`);
 } else {
   execFileSync(
@@ -32,10 +52,14 @@ if (decision === "skip") {
       ...(dryRun ? ["--dry-run", "--offline"] : []),
       "--ignore-scripts",
       "--tag",
-      version.includes("-") ? "next" : "latest",
+      decision.tag,
       "--registry",
       registry,
     ],
     { stdio: "inherit" },
   );
 }
+if (!dryRun && decision.action !== "skip")
+  await confirmRegistryChannel(query, decision.tag);
+if (!dryRun && process.env.GITHUB_OUTPUT)
+  appendFileSync(process.env.GITHUB_OUTPUT, `dist_tag=${decision.tag}\n`);

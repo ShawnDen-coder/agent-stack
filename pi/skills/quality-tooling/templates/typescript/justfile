@@ -1,0 +1,18 @@
+member := "example-worker"
+
+default:
+    @just --list
+
+lint:
+    pnpm --config.verify-deps-before-run=error --filter "{{member}}" --fail-if-no-match run lint
+
+typecheck:
+    pnpm --config.verify-deps-before-run=error --filter "{{member}}" --fail-if-no-match run typecheck
+
+test:
+    pnpm --config.verify-deps-before-run=error --filter "{{member}}" --fail-if-no-match test
+
+smoke:
+    pnpm --config.verify-deps-before-run=error --filter "{{member}}" --fail-if-no-match start
+
+check: lint typecheck test smoke
