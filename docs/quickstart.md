@@ -9,13 +9,36 @@ npm install --global @earendil-works/pi-coding-agent@1.7.0
 pi --version
 ```
 
-准备一个含根 `package.json`、`pi/extensions/` 和 `pi/skills/` 的 Agent Stack 工作副本。若当前终端在套件目录，先切换到要开发的业务项目目录，再加载套件的绝对路径：
+使用本地工作副本时，准备 pnpm 12.15.0，在 **Agent Stack 仓库根目录**安装锁定的插件依赖并登记工作副本：
 
 ```sh
-pi -e "/绝对路径/agent-stack"
+pnpm install --prod --frozen-lockfile --ignore-scripts
+pi install .
 ```
 
-这会保留业务项目的工作目录与 Pi 的原有配置。如果 Pi 提示没有可用模型，可在交互界面输入 `/login` 完成登录。直接描述任务，Agent 会按需读取包内 skill。想显式调用时，可以输入 `/stack 只看 worker 的配置，告诉我怎么跑 lint`。单独输入 `/stack` 会让 Agent 继续已约定且未完成的任务。新会话、只有待选建议或任务已结束时，它会先问你接下来想做什么。
+Pi 会在用户配置中登记这个目录，以后从各项目启动时都会加载它。请保留这份工作副本。然后到**要开发的业务项目目录**运行：
+
+```sh
+pi
+```
+
+如果 Pi 提示没有可用模型，可在交互界面输入 `/login` 完成登录。直接描述新需求，或用 `/stack` 加上需求。Agent 会先复述自己的理解，等你确认后再展开细节。如果理解有偏差，直接指出，Agent 会复述修正后的需求，再等你确认。
+
+只想了解现状时可以直接问，例如 `/stack 只看 worker 的配置，告诉我怎么跑 lint`。单独输入 `/stack` 可以继续已确认且未完成的任务。需求仍待确认时，它会请你确认；当前没有任务时，它会问你想做什么。
+
+## 随包插件
+
+| 插件                                 | 在 Pi 中如何使用                                                                                                                    |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `pi-figma-kit`                       | 输入 `/figma` 浏览文件或登录 Figma。                                                                                                |
+| `pi-computer-use`                    | 通过 `gui_screenshot` 等工具操作 macOS 桌面。需要 Xcode Command Line Tools、屏幕录制和辅助功能权限。上游尚未提供 Windows 桌面后端。 |
+| `pi-subagents`                       | 输入 `/subagents` 查看子 Agent，随包加载其 skills 与 prompts。                                                                      |
+| `billion-context`                    | 输入 `/acp` 查看上下文压缩状态。                                                                                                    |
+| `pi-web-access`                      | 输入 `/websearch` 发起搜索，按所选服务配置凭证。                                                                                    |
+| `@juicesharp/rpiv-ask-user-question` | Agent 可调用 `ask_user_question` 在交互会话中展示选项。                                                                             |
+| `@ff-labs/pi-fff`                    | 输入 `/fff-health` 查看原生文件搜索状态。发布包包含 Windows x64 和 ARM64 搜索库。                                                   |
+
+全新安装发布版时，只需登记 Agent Stack。此前逐个安装过插件的用户，可先用 `pi list` 核对原有来源。决定改用随包版本后，在原登记范围逐个移除重复项，例如用户级 `pi remove npm:pi-figma-kit`，完成后重启 Pi。插件更新随 Agent Stack 版本交付，服务凭证继续在设备上配置。
 
 ## 从只读检查走到持续采用
 
@@ -24,20 +47,25 @@ pi -e "/绝对路径/agent-stack"
 3. 遇到架构问题可以只选一条规则，例如「订单用例不可引用 CLI」。Agent 会按需读取随包的分层规范，先验证你点名的依赖边。
 4. 做完功能后可输入 `/retro` 草拟可复用的经验。发版也可以直接说「给 Python SDK 建议下个版本，本地构建 wheel 并验一次安装」。
 
-## 按次使用或持久登记
+## 选择加载范围
 
-只试一次时使用上面的 `pi -e`。若要让当前业务项目以后的普通 Pi 会话都加载它，在**业务项目根目录**运行：
+上面的用户级登记可用 `pi list` 查看。要撤销，在同一个 Agent Stack 仓库根目录运行 `pi remove .`。
+
+如果只想在一个项目中使用，可以跳过用户级登记，在**业务项目根目录**运行下面的命令。示例假设两个仓库在同一父目录；若位置不同，将 `../agent-stack` 换成相应的相对路径。
 
 ```sh
-pi install --local "/绝对路径/agent-stack"
+pi install --local ../agent-stack
+pi
 ```
 
-这一步将包来源写入业务项目的 `.pi/settings.json`。重新启动交互式 Pi，检查项目资源并在信任提示中选择是否加载。在受信任项目里用 `pi list` 查看 Project packages。Pi 1.7.0 在未受信任的项目中可能显示空列表；确认愿意为本次命令信任当前目录时，可用 `pi list --approve` 复核。撤销时在同一受信任的目录运行 `pi remove --local "/绝对路径/agent-stack"`；若只授予单次信任，撤销命令也需要 `--approve`。不带 `--local` 的持久登记会修改用户级配置。
+这一步将包来源写入业务项目的 `.pi/settings.json`。重新启动交互式 Pi，检查项目资源并在信任提示中选择是否加载。在受信任项目里用 `pi list` 查看 Project packages。Pi 1.7.0 在未受信任的项目中可能显示空列表；确认愿意为本次命令信任当前目录时，可用 `pi list --approve` 复核。撤销时在同一受信任的目录运行 `pi remove --local ../agent-stack`；若只授予单次信任，撤销命令也需要 `--approve`。
+
+若只想试一次，可在同一业务目录运行 `pi -e ../agent-stack`，作用范围仅限本次会话。
 
 ## 从旧 CLI 或 checkout 路径迁移
 
-1. 原来用 `agent-stack run … coding` 启动的，在相同业务目录直接运行上面的 `pi -e` 命令。用 `pi --version` 确认当前 shell 可以找到 Pi。
-2. 原来用 `-e /路径/agent-stack/stack` 的，删去路径末尾的 `/stack`。若曾持久登记旧 package，用 `pi list` 找到对应来源，执行 `pi remove <旧来源>`。需要持久加载时，再用 `pi install "/绝对路径/agent-stack"` 登记根目录。操作项目级登记时沿用原来的 `--local` 范围。
+1. 原来用 `agent-stack run … coding` 启动的，先按上文登记工作副本，以后在原业务目录直接运行 `pi`。
+2. 原来用 `-e /路径/agent-stack/stack` 的，删去路径末尾的 `/stack`。若曾持久登记旧 package，用 `pi list` 找到对应来源，执行 `pi remove <旧来源>`。再按上文用相同范围登记仓库根目录。移除和安装项目级来源时都加上 `--local`。
 3. 若曾用旧 setup 写入独立资源路径，检查 Pi settings 中指向旧 checkout 的 skills 和 extensions，移除已失效或重复的条目。保留个人资源和登录、会话数据。新包只提供工作流资源；升级包不会卸载设备上的旧工具。
 
 ## 使用发布版本
@@ -46,7 +74,8 @@ pi install --local "/绝对路径/agent-stack"
 
 ```sh
 npm login --scope=@shawnden-coder --auth-type=legacy --registry=https://npm.pkg.github.com
-pi -e "npm:@shawnden-coder/agent-stack@已发布版本号"
+pi install "npm:@shawnden-coder/agent-stack@已发布版本号"
+pi
 ```
 
 将版本占位符替换为实际版本号。已发布的 `0.1.1` 仅提供历史 CLI。[GitHub Packages 认证说明](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-to-github-packages)

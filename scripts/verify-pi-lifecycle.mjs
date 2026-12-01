@@ -10,6 +10,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import * as tar from "tar";
 
 const [archive, executable] = process.argv.slice(2);
@@ -27,31 +28,49 @@ try {
     import.meta.dirname,
     "fixtures/pi-lifecycle-observer.ts",
   );
+  const unpacked = join(dir, "package");
+  const { name, pi: resources } = JSON.parse(
+    await readFile(join(unpacked, "package.json"), "utf8"),
+  );
+  const source = `npm:${name}@${pathToFileURL(resolve(archive)).href}`;
+  const pkg = join(dir, "agent", "npm", "node_modules", name);
+  const useNode = executable.endsWith(".js");
   const run = (...args) =>
-    execFileSync(resolve(executable), args, {
-      cwd: project,
-      timeout: 30000,
-      encoding: "utf8",
-      env: {
-        PATH: process.env.PATH,
-        HOME: dir,
-        USERPROFILE: dir,
-        PI_CODING_AGENT_DIR: join(dir, "agent"),
-        PI_OFFLINE: "1",
-        PI_TEST_TRACE: trace,
-        PI_TEST_INPUT: input,
-        PI_TEST_AGENT: join(dir, "package/pi/agents/coding.md"),
+    execFileSync(
+      useNode ? process.execPath : resolve(executable),
+      useNode ? [resolve(executable), ...args] : args,
+      {
+        cwd: project,
+        timeout: args[0] === "install" ? 180000 : 60000,
+        encoding: "utf8",
+        env: {
+          PATH: process.env.PATH,
+          ...(process.platform === "win32" && {
+            SystemRoot: process.env.SystemRoot,
+            TEMP: dir,
+            TMP: dir,
+            APPDATA: dir,
+            LOCALAPPDATA: dir,
+          }),
+          HOME: dir,
+          USERPROFILE: dir,
+          PI_CODING_AGENT_DIR: join(dir, "agent"),
+          PI_OFFLINE: "1",
+          npm_config_cache: join(dir, "npm-cache"),
+          npm_config_offline: "true",
+          PI_TEST_TRACE: trace,
+          PI_TEST_INPUT: input,
+          PI_TEST_AGENT: join(unpacked, "pi/agents/coding.md"),
+        },
       },
-    });
-  const pkg = join(dir, "package");
+    );
+  run("install", source);
   const prompt = (request, session) =>
     run(
       "--offline",
       ...(session ? ["--session", session] : ["--no-session"]),
       "--mode",
       "json",
-      "-e",
-      pkg,
       "-e",
       observer,
       "--model",
@@ -86,6 +105,14 @@ try {
   prompt(firstRequest);
   const plain = await providerInput();
   assert.equal(plain.userText, firstRequest);
+  for (const entry of resources.extensions.filter((path) =>
+    path.startsWith("./node_modules/"),
+  )) {
+    assert(
+      plain.extensionSources.includes(join(pkg, entry)),
+      `No command or tool registered by ${entry}`,
+    );
+  }
   assert(
     plain.qualitySkillAvailable,
     "Expected quality-tooling in the model's skill catalog",
@@ -134,12 +161,13 @@ try {
   );
   console.log("Verified interrupted Pi turn skips agent_before_settle");
 
-  run("install", "--local", pkg);
-  assert(run("list", "--approve").includes(pkg));
-  run("remove", "--local", "--approve", pkg);
-  assert(!run("list", "--approve").includes(pkg));
+  run("remove", source);
+  run("install", "--local", unpacked);
+  assert(run("list", "--approve").includes(unpacked));
+  run("remove", "--local", "--approve", unpacked);
+  assert(!run("list", "--approve").includes(unpacked));
   console.log(
-    "Verified README plain input, follow-up context across /stack, explicit skill and project-scoped install/list/remove",
+    "Verified registered package on ordinary startup, bundled extension commands/tools, /stack context, explicit skill and project-scoped install/list/remove",
   );
 } finally {
   await rm(dir, { recursive: true, force: true });

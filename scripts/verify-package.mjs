@@ -34,11 +34,12 @@ try {
   let tarball;
   if (supplied) tarball = resolve(supplied);
   else {
-    const packed = JSON.parse(
-      run(npm, ["pack", "--json", "--pack-destination", temp], root),
-    );
-    assert.equal(packed.length, 1);
-    tarball = join(temp, packed[0].filename);
+    const filename = run(
+      npm,
+      ["pack", "--silent", "--pack-destination", temp],
+      root,
+    ).trim();
+    tarball = join(temp, filename);
   }
   const files = [];
   await tar.list({
@@ -49,6 +50,21 @@ try {
     },
   });
   validatePiPackageEntries(manifest, files);
+  for (const arch of ["x64", "arm64"]) {
+    const ffi = `ffi-rs-win32-${arch}-msvc`;
+    assert(
+      files.includes(
+        `package/node_modules/@ff-labs/fff-bin-win32-${arch}/fff_c.dll`,
+      ),
+      `Missing Windows ${arch} FFF library`,
+    );
+    assert(
+      files.includes(
+        `package/node_modules/@yuuang/${ffi}/ffi-rs.win32-${arch}-msvc.node`,
+      ),
+      `Missing Windows ${arch} FFI binding`,
+    );
+  }
   for (const required of [
     "CHANGELOG.md",
     "pi/agents/coding.md",

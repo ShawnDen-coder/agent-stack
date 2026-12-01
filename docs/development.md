@@ -7,7 +7,7 @@ pnpm install --frozen-lockfile --ignore-scripts
 pnpm check
 ```
 
-`pnpm check` 执行 Biome 只读检查、扩展 TypeScript 类型检查和 Node 测试。编辑 `pi/` 即可更新工作流；需要默认加载的新资源在根 manifest 的 `pi` 字段登记。用 `pi -e "/绝对路径/agent-stack"` 可从业务项目试用。
+`pnpm check` 执行 Biome 只读检查、扩展 TypeScript 类型检查和 Node 测试。编辑 `pi/` 即可更新工作流；需要默认加载的新资源在根 manifest 的 `pi` 字段登记。在本仓库根目录执行一次 `pi install .`，之后从业务项目启动 `pi` 即可试用当前工作副本。
 
 ## 打包与发布
 
@@ -17,6 +17,8 @@ pnpm check
 node scripts/package-npm.mjs
 node scripts/verify-locked-pi-package.mjs release/package.tgz
 ```
+
+发布包通过 `bundleDependencies` 携带固定版本的插件，根 manifest 的 `pi` 字段列出其扩展、skills 与 prompts。更新上游版本时，用 tarball 核对资源路径和 Windows x64、ARM64 两套 FFF 原生库。pnpm 的 hoisted 布局让 npm 能打包运行依赖，Pi 的宿主 API 由加载扩展的 Pi 提供。
 
 第一步用 npm 打包，在临时目录安装并比对资源、执行扩展 hook，对同一 tarball 做发布 dry-run，写入 `release/package.tgz` 及 SHA-256。第二步临时安装验收用的固定版本 Pi，通过真实 RPC 检查包内 skills 与 `/stack`、`/retro` 的加载、普通重启后的资源和设置。已有本地 Pi 时，也可用 `node scripts/verify-pi-package.mjs release/package.tgz /绝对路径/pi` 验证该版本。
 
@@ -32,6 +34,6 @@ node scripts/verify-locked-pi-package.mjs release/package.tgz
 - `just layers` 验 Import Linter、dependency-cruiser 和 Cargo 架构测试。需事先在 PATH 准备相应工具；CI 使用 [固定工具环境](../.github/actions/verify-engineering/action.yml)。
 - `just release-fixtures` 在临时目录构建 wheel/sdist、npm tgz 和 .crate，并从独立消费者执行。需 uv、pnpm、npm、Node 24、Cargo 和 just。
 - `just eval-quality` 运行[混合仓库范围评分器](../pi/evals/quality-adoption/README.md)，含一次检查、持续接入和越界修改反例。真实模型的选择另按同页协议记录。
-- `just pi-check` 在 Pi 1.5.2 和 1.7.0 上验证包加载；对 1.7.0 另用本地 provider 验正常回合的事件顺序、指引注入和零工具调用。`just release-check` 依序执行本地门禁、打包与以上验收，适用于 macOS 或 Linux。Windows 的单包门禁沿用 pnpm check。
+- `just pi-check` 在 Pi 1.5.2 和 1.7.0 上验证包加载；对 1.7.0 另用本地 provider 验正常回合的事件顺序、指引注入和零工具调用。`just release-check` 依序执行本地门禁、打包与以上验收，适用于 macOS 或 Linux。Windows CI 也会用 Pi 1.7.0 加载新打出的包，检查插件注册。
 
 本包的 tag、SemVer、预发布渠道、GHR 资产校验和部分发布的处理见[版本与 GitHub Release](../pi/skills/release-engineering/references/version-release.md)。三语言业务项目按[各自的原生发布流程](../pi/skills/release-engineering/references/languages.md)选择交付入口。
