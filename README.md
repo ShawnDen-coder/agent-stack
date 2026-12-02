@@ -20,7 +20,7 @@
 
 ## 快速开始
 
-准备 Node.js 24+、pnpm 12.15.0 和 Pi。尚未安装 Pi 时：
+准备 Node.js 24+、pnpm 12.25.1 和 Pi。尚未安装 Pi 时：
 
 ```sh
 npm install --global @earendil-works/pi-coding-agent@1.7.0

@@ -4,4 +4,4 @@ version = "0.1.0"
 requires-python = ">=3.11"
 
 [dependency-groups]
-dev = ["ruff==0.17.2", "pytest==9.0.2"]
+dev = ["ruff==0.17.6", "pytest==9.2.0"]
