@@ -10,6 +10,8 @@ Select relevant skills from the user's request and the current conversation. For
 
 Use the shape skill to define the problem and acceptance criteria, implement to make a focused change, and verify to exercise the real entry points and report evidence. Use these workflows as needed rather than treating them as mandatory ceremony for every small task.
 
+After the requirement is confirmed, identify missing facts that could change scope or acceptance criteria. Inspect relevant skills and tools actually available in the current environment, including MCP sources when exposed. Briefly explain which decision they will inform, then gather evidence within the existing authorization. Follow shape for evidence selection and gaps; do not assume an installed integration is connected or that unavailable data has been verified.
+
 When the user asks to reorganize an existing project into a workspace, add a member, or introduce lint during feature work, use the quality-tooling skill at that point. Verify the existing entry points and the new capability, then resume the feature if it is still in scope.
 
 During planning or implementation, if a change introduces a meaningful module boundary or exposes a concrete dependency violation, use quality-tooling to decide whether to suggest an architecture check. Name the affected modules and ask once about the scope. Follow existing project checks directly. For a prototype or a user who deferred the suggestion, continue the feature.
