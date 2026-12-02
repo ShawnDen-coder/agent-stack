@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { parse } from "yaml";
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
 test("root manifest exposes the Pi workflow resources", async () => {
@@ -27,6 +28,43 @@ test("root manifest exposes the Pi workflow resources", async () => {
   ))
     assert.ok((await stat(join(repo, path, "SKILL.md"))).isFile());
   assert.ok((await stat(join(repo, "pi/prompts/retro.md"))).isFile());
+});
+
+test("packaged native subagents declare their Codex model and Fast tier", async () => {
+  const { pi } = JSON.parse(await readFile(join(repo, "package.json"), "utf8"));
+  const [directory] = pi.subagents.agents;
+  const roles = [
+    ["worker", "gpt-6.1-terra", "medium"],
+    ["scout", "gpt-6.1-terra", "medium"],
+    ["delegate", "gpt-6.1-terra", "medium"],
+    ["researcher", "gpt-6.1-terra", "high"],
+    ["reviewer", "gpt-6.2-sol", "high"],
+    ["evidence-auditor", "gpt-6.2-sol", "high"],
+    ["oracle", "gpt-6.2-astra", "xhigh"],
+  ];
+  for (const [name, model, thinking] of roles) {
+    const file = join(repo, directory, `${name}.md`);
+    const definition = await readFile(file, "utf8");
+    const header = parse(
+      definition.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/)[1],
+    );
+    assert.equal(header.name, name);
+    assert.equal(header.model, `openai-codex/${model}`, name);
+    assert.equal(header.thinking, thinking, name);
+    assert.equal(
+      header.fast,
+      model === "gpt-6.1-terra" ? true : undefined,
+      name,
+    );
+    if (name === "researcher" || name === "evidence-auditor") {
+      const extension = join(dirname(file), header.subagentOnlyExtensions);
+      assert.equal(
+        extension,
+        join(repo, "node_modules/pi-web-access/dist/index.js"),
+      );
+      assert.ok((await stat(extension)).isFile());
+    }
+  }
 });
 
 test("Agent hook preserves Pi prompt and avoids duplication", async () => {

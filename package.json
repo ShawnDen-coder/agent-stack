@@ -48,9 +48,13 @@
     "yaml": "2.9.1"
   },
   "pi": {
+    "subagents": {
+      "agents": [
+        "./pi/subagents"
+      ]
+    },
     "extensions": [
       "./pi/extensions/coding-agent.ts",
-      "./node_modules/pi-figma-kit/extensions/figma.ts",
       "./node_modules/pi-computer-use/src/index.ts",
       "./node_modules/pi-subagents/bundle/index.js",
       "./node_modules/billion-context/dist/agent/billion-context.js",
@@ -86,7 +90,6 @@
     "@juicesharp/rpiv-ask-user-question": "2.16.0",
     "billion-context": "0.1.218",
     "pi-computer-use": "0.1.0",
-    "pi-figma-kit": "0.3.12",
     "pi-subagents": "0.90.0",
     "pi-web-access": "0.48.0"
   },
@@ -95,7 +98,6 @@
     "@juicesharp/rpiv-ask-user-question",
     "billion-context",
     "pi-computer-use",
-    "pi-figma-kit",
     "pi-subagents",
     "pi-web-access"
   ]

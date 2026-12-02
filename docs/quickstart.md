@@ -30,15 +30,14 @@ pi
 
 | 插件                                 | 在 Pi 中如何使用                                                                                                                    |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `pi-figma-kit`                       | 输入 `/figma` 浏览文件或登录 Figma。                                                                                                |
 | `pi-computer-use`                    | 通过 `gui_screenshot` 等工具操作 macOS 桌面。需要 Xcode Command Line Tools、屏幕录制和辅助功能权限。上游尚未提供 Windows 桌面后端。 |
-| `pi-subagents`                       | 输入 `/subagents` 查看子 Agent，随包加载其 skills 与 prompts。                                                                      |
+| `pi-subagents`                       | 输入 `/subagents` 查看角色。随包角色通过 OpenAI Codex 使用 GPT-6.1 Terra、GPT-6.2 Sol 或 Astra，需可用的账户与模型。                |
 | `billion-context`                    | 输入 `/acp` 查看上下文压缩状态。                                                                                                    |
 | `pi-web-access`                      | 输入 `/websearch` 发起搜索，按所选服务配置凭证。                                                                                    |
 | `@juicesharp/rpiv-ask-user-question` | Agent 可调用 `ask_user_question` 在交互会话中展示选项。                                                                             |
 | `@ff-labs/pi-fff`                    | 输入 `/fff-health` 查看原生文件搜索状态。发布包包含 Windows x64 和 ARM64 搜索库。                                                   |
 
-全新安装发布版时，只需登记 Agent Stack。此前逐个安装过插件的用户，可先用 `pi list` 核对原有来源。决定改用随包版本后，在原登记范围逐个移除重复项，例如用户级 `pi remove npm:pi-figma-kit`，完成后重启 Pi。插件更新随 Agent Stack 版本交付，服务凭证继续在设备上配置。
+全新安装发布版时，只需登记 Agent Stack。此前逐个安装过插件的用户，可先用 `pi list` 核对原有来源。决定改用随包版本后，在原登记范围逐个移除重复项，例如用户级 `pi remove npm:pi-subagents`，完成后重启 Pi。插件更新随 Agent Stack 版本交付。为业务项目配置子 Agent 或随包分发角色，见[子 Agent 的配置位置](resources.md#配置子-agent)。
 
 ## 从只读检查走到持续采用
 
@@ -60,7 +59,7 @@ pi
 
 这一步将包来源写入业务项目的 `.pi/settings.json`。重新启动交互式 Pi，检查项目资源并在信任提示中选择是否加载。在受信任项目里用 `pi list` 查看 Project packages。Pi 1.7.0 在未受信任的项目中可能显示空列表；确认愿意为本次命令信任当前目录时，可用 `pi list --approve` 复核。撤销时在同一受信任的目录运行 `pi remove --local ../agent-stack`；若只授予单次信任，撤销命令也需要 `--approve`。
 
-若只想试一次，可在同一业务目录运行 `pi -e ../agent-stack`，作用范围仅限本次会话。
+若只想试一次，可在同一业务目录运行 `pi -e ../agent-stack`，作用范围仅限本次会话。要使用随包的子 Agent 模型配置，请按上文登记包来源，以便 `pi-subagents` 发现角色目录。
 
 ## 从旧 CLI 或 checkout 路径迁移
 

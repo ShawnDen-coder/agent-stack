@@ -197,9 +197,6 @@ importers:
       pi-computer-use:
         specifier: 0.1.0
         version: 0.1.0
-      pi-figma-kit:
-        specifier: 0.3.12
-        version: 0.3.12
       pi-subagents:
         specifier: 0.90.0
         version: 0.90.0
@@ -1150,9 +1147,6 @@ packages:
   arraybuffer.prototype.slice@1.0.4:
     resolution: {integrity: sha512-BNoCY6SXXPQ7gF2opIP4GBE+Xw7U+pHMYKuzjgCN3GwiaIR09UUeKfheyIry77QtrCBlC0KK0q5/TER/tYh3PQ==}
     engines: {node: '>= 0.4'}
-
-  arrow-resilience-kit@0.10.11:
-    resolution: {integrity: sha512-qemhZKHDmzHUqLtcBa9kjTgLXnlNkUnMbLAEQiPQcI3V0RF8KJVlgugSIIev/2k+zlRWkJoIBpkNU8KCD5sweg==}
 
   astring@1.9.0:
     resolution: {integrity: sha512-LElXdjswlqjWrPpJFg1Fx4wpkOCxj1TDHlSV4PlaRxHGWko024xICaa97ZkMfs6DRKlCguiAI+rbXv5GWwXIkg==}
@@ -2465,12 +2459,6 @@ packages:
 
   pi-computer-use@0.1.0:
     resolution: {integrity: sha512-vXwUkoI1jwb5/T4uiQi/2vnKGAsoPmu5B097COj557Fjn48ilFHObbbnlhMRDvsS+xJbTYOxc4TnNtVmDOvA1Q==}
-
-  pi-figma-kit@0.3.12:
-    resolution: {integrity: sha512-rDkhwxEUJPYxjIG5nmfi8czF4ZvJVjFPe6MFy6goc/FCIo9RanY2FY4g3Yw8df4kjIAlg9hNiAm9FOOpQcR6Sw==}
-    peerDependencies:
-      '@earendil-works/pi-ai': '*'
-      '@earendil-works/pi-coding-agent': '*'
 
   pi-subagents@0.90.0:
     resolution: {integrity: sha512-C8fc4uXluFCiE9GhTlepSeYPOCZ44v4DfUMa8KTy7DS/6YKGay+ap96d7BzenlkUlM17dnlLUtbB5DlDJOMJ5Q==}
@@ -4115,8 +4103,6 @@ snapshots:
       es-errors: 1.3.0
       get-intrinsic: 1.3.0
       is-array-buffer: 3.0.5
-
-  arrow-resilience-kit@0.10.11: {}
 
   astring@1.9.0: {}
 
@@ -6001,10 +5987,6 @@ snapshots:
   pi-computer-use@0.1.0:
     dependencies:
       '@sinclair/typebox': 0.34.52
-
-  pi-figma-kit@0.3.12:
-    dependencies:
-      arrow-resilience-kit: 0.10.11
 
   pi-subagents@0.90.0:
     dependencies:

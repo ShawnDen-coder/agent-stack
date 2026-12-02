@@ -22,7 +22,7 @@ pnpm check
 | 任务与版本工具     | just 1.59.0、Cocogitto 7.0.0                                                |
 | 依赖边界验收       | dependency-cruiser 18.9.0、独立分析用 TypeScript 6.0.3、ArchUnitRust 0.0.4  |
 
-七个随包 Pi 插件和验收用 Pi 1.7.0 在此次核对时已是最新稳定版，版本保持不变；Pi 1.5.2 继续作为兼容性验收基线。Node 运行下限仍是 24，类型声明版本不代表提高运行下限。GitHub Actions 更新到官方稳定发布的固定 SHA。
+当时随包的 Pi 插件和验收用 Pi 1.7.0 在此次核对时已是最新稳定版，版本保持不变；Pi 1.5.2 继续作为兼容性验收基线。Node 运行下限仍是 24，类型声明版本不代表提高运行下限。GitHub Actions 更新到官方稳定发布的固定 SHA。
 
 TypeScript 6.0.3 是有验证依据的例外：dependency-cruiser 18.9.0 不支持 TypeScript 7.0 的编译器 API，实测会输出空图。CI 因此在独立目录安装最新兼容的 6.x，根项目和工程样板使用 7.0.2。兼容范围与升级条件见[检查器兼容性](../pi/skills/dependency-layers/references/dependency-cruiser.md#检查器兼容性)。
 
