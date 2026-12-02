@@ -12,3 +12,8 @@ coverage/
 
 binary/
 release/
+
+# Generated documentation and local visual checks
+docs/site/content/
+.rspress/
+.taste-skill/

@@ -1,0 +1,76 @@
+:root {
+  --rp-c-brand: #18654a;
+  --rp-c-brand-light: #237b5d;
+  --rp-c-brand-dark: #104e38;
+  --rp-c-brand-tint: #eaf3ee;
+  --rp-font-family-base:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC",
+    "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.dark {
+  --rp-c-brand: #8cdbb6;
+  --rp-c-brand-light: #ade8cd;
+  --rp-c-brand-dark: #6ec79c;
+  --rp-c-brand-tint: #1b3026;
+}
+
+.rp-doc {
+  font-size: 1rem;
+  line-height: 1.85;
+}
+
+.rp-doc h1,
+.rp-doc h2,
+.rp-doc h3 {
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.workflow-diagram {
+  overflow: auto;
+  margin-block: 1.5rem;
+}
+
+.workflow-diagram svg {
+  width: 100%;
+  height: auto;
+}
+
+.diagram-size summary {
+  cursor: pointer;
+  padding-block: 0.75rem;
+}
+
+.diagram-size[open] + .workflow-diagram {
+  max-height: 38rem;
+}
+
+.diagram-size[open] + .workflow-diagram svg {
+  width: auto;
+  max-width: none;
+}
+
+.workflow-diagram:focus-visible {
+  outline: 2px solid var(--rp-c-brand);
+  outline-offset: 2px;
+}
+
+.rp-doc a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--rp-c-brand);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: Override theme motion for the user's accessibility preference. */
+    scroll-behavior: auto !important;
+    /* biome-ignore lint/complexity/noImportantStyles: Override theme motion for the user's accessibility preference. */
+    animation: none !important;
+    /* biome-ignore lint/complexity/noImportantStyles: Override theme motion for the user's accessibility preference. */
+    transition: none !important;
+  }
+}
