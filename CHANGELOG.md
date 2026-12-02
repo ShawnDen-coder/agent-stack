@@ -1,6 +1,16 @@
 # Changelog
 
 - - -
+## 0.3.0 - 2026-12-02
+#### Features
+- discover decision evidence during requirement shaping - (6845a0a) - ShawnDen-coder
+#### Documentation
+- add Rspress documentation site and GitHub Pages workflow - (e7120d8) - ShawnDen-coder
+#### Miscellaneous Chores
+- (**deps**) update toolkit dependencies and documentation - (612dda1) - ShawnDen-coder
+
+- - -
+
 ## 0.2.0 - 2026-12-01
 #### Features
 - bundle seven default Pi plugins and confirm new requirements - (af45dbd) - ShawnDen-coder
