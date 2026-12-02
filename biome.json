@@ -28,7 +28,12 @@
   },
   "overrides": [
     {
-      "includes": ["CHANGELOG.md", "pi/skills/*/SKILL.md", "pi/prompts/*.md"],
+      "includes": [
+        "CHANGELOG.md",
+        "pi/skills/*/SKILL.md",
+        "pi/prompts/*.md",
+        "pi/subagents/*.md"
+      ],
       "formatter": {
         "enabled": false
       }

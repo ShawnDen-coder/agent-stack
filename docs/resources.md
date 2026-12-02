@@ -31,3 +31,48 @@ Agent Stack 通过根 `package.json` 的 `pi` 字段声明默认资源。安装�
 [使用指南的插件表](quickstart.md#随包插件)列出每个插件的入口和前置条件。服务凭证、桌面权限和个人偏好留在设备上；包内不包含这些状态。
 
 共享开发约定通过 `before_agent_start` 追加到 Pi 已有 system prompt，相同内容只追加一次。当前没有自动收尾 lint 扩展；检查由 Agent 在编码回合按需运行。详见[生命周期](pi-workflow.md)与[收尾提案](quality-hooks.md)。
+
+### 配置子 Agent
+
+通过 `pi install` 登记 Agent Stack 后，七个原生子 Agent 使用下列默认值。角色使用 `openai-codex` 提供方，只有 Terra 角色默认请求 Fast 服务（默认 Priority）。Pi 1.7.0 内置三个模型的目录项，Pi 1.5.2 的内置目录缺少这两个 6.2 模型。运行角色需要账户能访问对应模型。主会话仍由用户选择模型。
+
+| 角色                           | 默认模型      | 推理强度 |
+| ------------------------------ | ------------- | -------- |
+| `scout`、`worker`、`delegate`  | GPT-6.1 Terra | medium   |
+| `researcher`                   | GPT-6.1 Terra | high     |
+| `reviewer`、`evidence-auditor` | GPT-6.2 Sol   | high     |
+| `oracle`（别名 `advisor`）     | GPT-6.2 Astra | xhigh    |
+
+研究与证据审查角色显式加载随包的 `pi-web-access`，以便前台子会话也能取得网页工具。角色文件源于锁定版本的 `pi-subagents`，保留其工具范围、上下文、交付约定和 MIT 许可。升级插件时应对照其 `agents/` 同步角色定义。
+
+**只调整一个业务项目。** 在运行 Pi 的受信任项目里，把下面的字段合并到 `.pi/settings.json`。这个例子将勘察的推理强度提高到 high。已有的 `packages` 和其他插件配置可以共用这个文件。自定义角色放在同一项目的 `.pi/agents/<角色名>.md`。重新启动 Pi，用 `/subagents` 查看角色。若把 Terra 角色切换到其他提供方，同时设 `"fast": false`。[模型与 Fast 配置](https://github.com/nicobailon/pi-subagents/blob/main/docs/models.md#fast-mode)
+
+```json
+{
+  "subagents": {
+    "agentOverrides": {
+      "scout": { "thinking": "high" }
+    }
+  }
+}
+```
+
+**随 Agent Stack 分发角色。** 角色目录 `pi/subagents/` 已登记在根 `package.json` 的 `pi.subagents.agents` 中。添加新角色时在该目录增加一个 Markdown 文件即可。例如，为 `pi/subagents/contract-reviewer.md` 指定评审模型和只读工具：
+
+```markdown
+---
+
+name: contract-reviewer
+description: 从调用方检查公共接口的兼容性
+model: openai-codex/gpt-6.2-sol
+thinking: high
+tools: read, grep, find, ls
+acceptanceRole: read-only
+---
+
+找出受改动影响的调用方，检查原有调用是否仍能工作。用文件路径和已有测试说明结论。
+```
+
+包内角色优先于内置角色，用户和项目的同名角色可以覆盖它。业务项目也可以通过上面的 `agentOverrides` 仅调整某个字段。Agent Stack 根目录的 `.pi/settings.json` 只在把本仓作为工作项目时生效。现有 `pi/agents/coding.md` 由本包扩展读入主 Agent 的提示。
+
+**个人运行设置。** 多个项目共用的角色覆盖可写在 `~/.pi/agent/settings.json` 的 `subagents` 下。`pi-subagents` 另从 `~/.pi/agent/extensions/subagent/config.json` 读取 `parallel.concurrency` 等运行选项。其他插件按各自的入口读取配置，例如 FFF 默认读 `~/.pi/agent/pi-fff.json`，网页搜索默认读 `~/.pi/agent/web-search.json`。服务密钥保存在设备上。[子 Agent 配置参考](https://github.com/nicobailon/pi-subagents/blob/main/docs/configuration.md) · [角色发现与覆盖](https://github.com/nicobailon/pi-subagents/blob/main/docs/agents.md)
