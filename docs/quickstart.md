@@ -70,15 +70,15 @@ pi
 
 ## 使用发布版本
 
-首个包含 `pi/` 的版本发布后，将 `@shawnden-coder` scope 指向 GitHub Packages，使用具备包读取权限的账户登录，然后在业务目录加载确切版本：
+从 `0.2.0` 起，发布包提供原生 Pi 资源。将 `@shawnden-coder` scope 指向 GitHub Packages，使用具备包读取权限的账户登录，然后在业务目录加载确切版本：
 
 ```sh
 npm login --scope=@shawnden-coder --auth-type=legacy --registry=https://npm.pkg.github.com
-pi install "npm:@shawnden-coder/agent-stack@已发布版本号"
+pi install "npm:@shawnden-coder/agent-stack@0.2.0"
 pi
 ```
 
-将版本占位符替换为实际版本号。已发布的 `0.1.1` 仅提供历史 CLI。[GitHub Packages 认证说明](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-to-github-packages)
+上例固定到 `0.2.0`；选择其他版本前先阅读 [Release 说明](https://github.com/ShawnDen-coder/agent-stack/releases)。`0.1.1` 仅提供历史 CLI。[GitHub Packages 认证说明](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-to-github-packages)
 
 ## Pi 的本机状态
 
@@ -112,3 +112,16 @@ pi list
 模型尚未登录时，运行 `pi`，在 Pi 内输入 `/login` 并按提示认证。已有登录和插件无需重复配置。
 
 [生命周期与工具选择](pi-workflow.md) · [三语言工程样板](../pi/skills/quality-tooling/templates/README.md) · [各语言的发版流程](../pi/skills/release-engineering/references/languages.md)
+
+## 更新与移除
+
+使用本地工作副本时，先在 Agent Stack 仓库确认并保存自己的改动，再更新源码和依赖：
+
+```sh
+git pull --ff-only
+pnpm install --prod --frozen-lockfile --ignore-scripts
+```
+
+重启业务项目里的 Pi，使新的资源和插件生效。发布版升级时，按上文安装目标确切版本，并用 `pi list` 核对来源。移除应在原登记范围执行，详见[选择加载范围](#选择加载范围)。移除包登记不会删除业务代码、Pi 登录信息或会话。
+
+[任务示例](usage.md) · [Skills 与快捷入口](resources.md) · [常见问题](troubleshooting.md)

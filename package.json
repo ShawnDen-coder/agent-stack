@@ -16,23 +16,32 @@
     "CHANGELOG.md",
     "docs/quickstart.md",
     "docs/pi-workflow.md",
-    "docs/quality-hooks.md"
+    "docs/quality-hooks.md",
+    "docs/usage.md",
+    "docs/resources.md",
+    "docs/troubleshooting.md"
   ],
   "engines": {
     "node": ">=24.0.0"
   },
   "packageManager": "pnpm@12.15.0",
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --project docs/site/tsconfig.json",
     "lint": "biome check .",
     "format": "biome format --write .",
     "test": "node --test",
     "check": "npm run lint && npm run typecheck && npm test",
-    "verify:package": "node scripts/verify-package.mjs"
+    "verify:package": "node scripts/verify-package.mjs",
+    "docs:generate": "node scripts/generate-docs.mjs",
+    "docs:dev": "pnpm docs:generate && rspress dev --config docs/site/rspress.config.ts --host 127.0.0.1",
+    "docs:build": "pnpm docs:generate && rspress build --config docs/site/rspress.config.ts && node scripts/check-docs-build.mjs",
+    "docs:preview": "rspress preview --config docs/site/rspress.config.ts --host 127.0.0.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
+    "@rspress/core": "2.0.23",
     "@types/node": "24.19.2",
+    "rspress-plugin-mermaid": "1.0.3",
     "semver": "7.7.3",
     "tar": "7.5.23",
     "typescript": "7.0.2",

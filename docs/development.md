@@ -7,7 +7,11 @@ pnpm install --frozen-lockfile --ignore-scripts
 pnpm check
 ```
 
-`pnpm check` 执行 Biome 只读检查、扩展 TypeScript 类型检查和 Node 测试。编辑 `pi/` 即可更新工作流；需要默认加载的新资源在根 manifest 的 `pi` 字段登记。在本仓库根目录执行一次 `pi install .`，之后从业务项目启动 `pi` 即可试用当前工作副本。
+`pnpm check` 执行 Biome 只读检查、扩展及文档站配置 TypeScript 类型检查和 Node 测试。编辑 `pi/` 即可更新工作流；需要默认加载的新资源在根 manifest 的 `pi` 字段登记。在本仓库根目录执行一次 `pi install .`，之后从业务项目启动 `pi` 即可试用当前工作副本。
+
+## 文档站
+
+用户文档和工程参考由 Rspress 生成 GitHub Pages 站点。修改文档后运行 `pnpm docs:build`，本地预览用 `pnpm docs:dev`。内容来源、链接检查和部署步骤见[文档站维护](website.md)。
 
 ## 打包与发布
 
