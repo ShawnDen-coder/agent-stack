@@ -25,6 +25,8 @@ export default defineConfig({
   plugins: [
     mermaid({
       mermaidConfig: {
+        layout: "dagre",
+        look: "classic",
         fontFamily: "sans-serif",
         flowchart: { useMaxWidth: false },
       },

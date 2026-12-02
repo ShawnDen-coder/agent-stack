@@ -9,7 +9,7 @@ npm install --global @earendil-works/pi-coding-agent@1.7.0
 pi --version
 ```
 
-使用本地工作副本时，准备 pnpm 12.15.0，在 **Agent Stack 仓库根目录**安装锁定的插件依赖并登记工作副本：
+使用本地工作副本时，准备 pnpm 12.25.1，在 **Agent Stack 仓库根目录**安装锁定的插件依赖并登记工作副本：
 
 ```sh
 pnpm install --prod --frozen-lockfile --ignore-scripts
@@ -97,19 +97,20 @@ Pi 仍可发现用户和项目的原生资源，例如 `~/.agents/skills`。
 
 ```json
 {
-  "skills": ["~/.codex/skills"],
-  "extensions": ["-builtin:mcp"]
+  "skills": ["~/.codex/skills"]
 }
 ```
 
-`~/.agents/skills` 由 Pi 自动发现，无需重复添加；上述 `-builtin:mcp` 关闭 Pi 内建 MCP，以免与下述 adapter 竞争。只在新设备选择使用该 adapter、且尚未安装时执行：
+`~/.agents/skills` 由 Pi 自动发现，无需重复添加。Pi 自带 MCP；若选择独立 adapter，可安装当前稳定版：
 
 ```sh
-pi install npm:pi-mcp-adapter@5.1.0
+pi install npm:pi-mcp-adapter@7.0.1
 pi list
 ```
 
-模型尚未登录时，运行 `pi`，在 Pi 内输入 `/login` 并按提示认证。已有登录和插件无需重复配置。
+adapter 7 在安装或更新时会关闭 Pi 内建 MCP，避免两者同时运行；安装后重启 Pi。已有服务器配置可通过 `/mcp-adapter setup` 预览并选择导入。移除 adapter 后，若需恢复内建 MCP，在 `pi config` 的 Built-in 中重新启用。已有登录和插件无需重复配置；本包不自动修改设备上的 MCP 配置。[adapter 配置说明](https://github.com/nicobailon/pi-mcp-adapter/blob/main/docs/configuration.md)
+
+模型尚未登录时，运行 `pi`，在 Pi 内输入 `/login` 并按提示认证。
 
 [生命周期与工具选择](pi-workflow.md) · [三语言工程样板](../pi/skills/quality-tooling/templates/README.md) · [各语言的发版流程](../pi/skills/release-engineering/references/languages.md)
 

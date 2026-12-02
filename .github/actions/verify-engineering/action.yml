@@ -6,10 +6,11 @@ runs:
     - shell: bash
       run: |
         fixture_env="$(mktemp -d)"
-        cargo install just --version 1.58.0 --locked
+        cargo install just --version 1.59.0 --locked
         python3 -m venv "$fixture_env/python"
-        "$fixture_env/python/bin/pip" install import-linter==2.16 uv==0.8.22
-        npm install --prefix "$fixture_env/ts" --ignore-scripts --no-audit --no-fund dependency-cruiser@18.7.2 typescript@6.0.3
+        "$fixture_env/python/bin/pip" install import-linter==2.17 uv==0.13.12
+        # dependency-cruiser 18.9 excludes the TypeScript 7.0 compiler API.
+        npm install --prefix "$fixture_env/ts" --ignore-scripts --no-audit --no-fund dependency-cruiser@18.9.0 typescript@6.0.3
         export PATH="$fixture_env/python/bin:$fixture_env/ts/node_modules/.bin:$PATH"
         just templates
         just layers

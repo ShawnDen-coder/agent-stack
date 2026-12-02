@@ -24,7 +24,7 @@
   "engines": {
     "node": ">=24.0.0"
   },
-  "packageManager": "pnpm@12.15.0",
+  "packageManager": "pnpm@12.25.1",
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --project docs/site/tsconfig.json",
     "lint": "biome check .",
@@ -38,12 +38,12 @@
     "docs:preview": "rspress preview --config docs/site/rspress.config.ts --host 127.0.0.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.7",
-    "@rspress/core": "2.0.23",
-    "@types/node": "24.19.2",
-    "rspress-plugin-mermaid": "1.0.3",
-    "semver": "7.7.3",
-    "tar": "7.5.23",
+    "@biomejs/biome": "2.6.9",
+    "@rspress/core": "2.1.5",
+    "@types/node": "26.6.11",
+    "rspress-plugin-mermaid": "2.0.0",
+    "semver": "7.8.6",
+    "tar": "8.0.4",
     "typescript": "7.0.2",
     "yaml": "2.9.1"
   },

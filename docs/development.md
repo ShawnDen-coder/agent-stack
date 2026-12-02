@@ -9,6 +9,25 @@ pnpm check
 
 `pnpm check` 执行 Biome 只读检查、扩展及文档站配置 TypeScript 类型检查和 Node 测试。编辑 `pi/` 即可更新工作流；需要默认加载的新资源在根 manifest 的 `pi` 字段登记。在本仓库根目录执行一次 `pi install .`，之后从业务项目启动 `pi` 即可试用当前工作副本。
 
+## 依赖版本与升级
+
+2026-12-02 核对了 npm、PyPI、crates.io 和官方 GitHub Releases 的稳定版本。根依赖继续使用精确版本，传递依赖由 `pnpm-lock.yaml` 固定；以 manifest、锁文件及 CI 配置为执行依据。
+
+| 范围               | 当前版本                                                                    |
+| ------------------ | --------------------------------------------------------------------------- |
+| 包管理器与静态检查 | pnpm 12.25.1、Biome 2.6.9、TypeScript 7.0.2、`@types/node` 26.6.11          |
+| 文档站             | Rspress 2.1.5、rspress-plugin-mermaid 2.0.0                                 |
+| 打包与配置工具     | semver 7.8.6、tar 8.0.4、yaml 2.9.1                                         |
+| Python 样板与验收  | Ruff 0.17.6、pytest 9.2.0、Import Linter 2.17、uv 0.13.12、hatchling 1.33.0 |
+| 任务与版本工具     | just 1.59.0、Cocogitto 7.0.0                                                |
+| 依赖边界验收       | dependency-cruiser 18.9.0、独立分析用 TypeScript 6.0.3、ArchUnitRust 0.0.4  |
+
+七个随包 Pi 插件和验收用 Pi 1.7.0 在此次核对时已是最新稳定版，版本保持不变；Pi 1.5.2 继续作为兼容性验收基线。Node 运行下限仍是 24，类型声明版本不代表提高运行下限。GitHub Actions 更新到官方稳定发布的固定 SHA。
+
+TypeScript 6.0.3 是有验证依据的例外：dependency-cruiser 18.9.0 不支持 TypeScript 7.0 的编译器 API，实测会输出空图。CI 因此在独立目录安装最新兼容的 6.x，根项目和工程样板使用 7.0.2。兼容范围与升级条件见[检查器兼容性](../pi/skills/dependency-layers/references/dependency-cruiser.md#检查器兼容性)。
+
+升级时先运行 `pnpm outdated` 核对直接依赖，再用 `pnpm update --latest --ignore-scripts` 更新并审查主要版本变化。pnpm 自身升级后，先用 `pnpm install --no-frozen-lockfile --ignore-scripts` 同步包管理器锁信息，再验证冻结安装。同步样板、CI 与文档后，执行 `pnpm check`、文档构建、tarball 验证及真实 Pi 加载；样板工具有改动时，从同一 tarball 重跑对应的正反例。不要用强制覆盖所有传递依赖的方式越过上游兼容范围。
+
 ## 文档站
 
 用户文档和工程参考由 Rspress 生成 GitHub Pages 站点。修改文档后运行 `pnpm docs:build`，本地预览用 `pnpm docs:dev`。内容来源、链接检查和部署步骤见[文档站维护](website.md)。
