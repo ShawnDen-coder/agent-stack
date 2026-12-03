@@ -1,6 +1,16 @@
 # Changelog
 
 - - -
+## 0.4.0 - 2026-12-03
+#### Features
+- configure bundled subagents and remove the Figma plugin - (deaec23) - ShawnDen-coder
+#### Documentation
+- show how to install a public release in Pi - (4760889) - ShawnDen-coder
+#### Miscellaneous Chores
+- (**npm**) configure GitHub Packages for the project scope - (5165c1c) - ShawnDen-coder
+
+- - -
+
 ## 0.3.0 - 2026-12-02
 #### Features
 - discover decision evidence during requirement shaping - (6845a0a) - ShawnDen-coder
