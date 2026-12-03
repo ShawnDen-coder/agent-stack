@@ -69,15 +69,21 @@ pi
 
 ## 使用发布版本
 
-从 `0.2.0` 起，发布包提供原生 Pi 资源。将 `@shawnden-coder` scope 指向 GitHub Packages，使用具备包读取权限的账户登录，然后在业务目录加载确切版本：
+从 `0.2.0` 起，发布包提供原生 Pi 资源。可从公开的 GitHub Release 匿名安装。例如，在终端运行以下命令安装 `0.3.0`，然后在业务项目目录启动 `pi`：
+
+```sh
+pi install "npm:@shawnden-coder/agent-stack@https://github.com/ShawnDen-coder/agent-stack/releases/download/0.3.0/package.tgz"
+```
+
+如果选择按包名从 GitHub Packages 安装，该 npm 包源要求身份验证。使用具备包读取权限的账户登录后安装指定版本：
 
 ```sh
 npm login --scope=@shawnden-coder --auth-type=legacy --registry=https://npm.pkg.github.com
-pi install "npm:@shawnden-coder/agent-stack@0.2.0"
+pi install "npm:@shawnden-coder/agent-stack@0.3.0"
 pi
 ```
 
-上例固定到 `0.2.0`；选择其他版本前先阅读 [Release 说明](https://github.com/ShawnDen-coder/agent-stack/releases)。`0.1.1` 仅提供历史 CLI。[GitHub Packages 认证说明](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-to-github-packages)
+其他版本的发布附件见 [GitHub Releases](https://github.com/ShawnDen-coder/agent-stack/releases)。`0.1.1` 仅提供历史 CLI。[GitHub Packages 认证说明](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry#authenticating-to-github-packages)
 
 ## Pi 的本机状态
 
