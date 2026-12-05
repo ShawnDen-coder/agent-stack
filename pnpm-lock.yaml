@@ -213,6 +213,9 @@ importers:
       '@types/node':
         specifier: 26.6.11
         version: 26.6.11
+      agent-formal-verify:
+        specifier: 0.4.24
+        version: 0.4.24
       rspress-plugin-mermaid:
         specifier: 2.0.0
         version: 2.0.0(@rspress/core@2.1.5(@rspack/core@2.3.5(@swc/helpers@0.5.24))(micromark-util-types@2.0.3)(micromark@4.0.3))
@@ -1125,6 +1128,9 @@ packages:
     resolution: {integrity: sha512-oJlA3XiRm7Cyk6qFD2Jn8ak9B7jSy0qy00ADO3+8dpT0LSjFihQYv4C02LFCSYJV3Q37xYwwRy5m+IpIiUzqWw==}
     engines: {node: '>=0.4.0'}
     hasBin: true
+
+  agent-formal-verify@0.4.24:
+    resolution: {integrity: sha512-X/DhuM5RsQN7ucddCn9pfrfWqE0uL6Xy0+sy+t8JH+RDzUzoao+/hS8Oi7YAy6WNGXs0fGdyLyDZl4cFdNDhGg==}
 
   ajv-formats@3.0.1:
     resolution: {integrity: sha512-8iUql50EUR+uUcdRQ3HDqa6EVyo3docL8g5WJ3FNcWmu62IbkGUue/pEyLBW8VGKKucTPgqeks4fIU1DA4yowQ==}
@@ -4074,6 +4080,8 @@ snapshots:
   acorn@8.18.0: {}
 
   acorn@8.19.0: {}
+
+  agent-formal-verify@0.4.24: {}
 
   ajv-formats@3.0.1:
     dependencies:

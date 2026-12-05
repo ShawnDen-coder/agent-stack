@@ -55,6 +55,8 @@ node scripts/verify-locked-pi-package.mjs release/package.tgz
 
 ## just 与发版演练
 
+修改收尾 hook 的状态或修复预算时，运行 `just hook-model` 验证模型和反例。Java、TLC 和 Python 的准备方式见[收尾 hook 验收场景](quality-hooks.md#实现时的验收场景)。
+
 在根目录运行 `just --list` 查看入口。`just check` 复用 pnpm，`just version-plan` 在干净 checkout 预览 Cocogitto 计算的版本。从 `just pack` 得到同一份 release/package.tgz 后：
 
 - `just templates` 验三语言私有 worker 的 workspace、成员 justfile、只读 lint 与违规恢复。

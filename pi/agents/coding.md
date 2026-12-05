@@ -10,6 +10,8 @@ Select relevant skills from the user's request and the current conversation. For
 
 Use the shape skill to define the problem and acceptance criteria, implement to make a focused change, and verify to exercise the real entry points and report evidence. Use these workflows as needed rather than treating them as mandatory ceremony for every small task.
 
+For a change involving competing events, a rule that must hold for all admissible inputs, or a critical user journey, identify the property during design. Use the verification paths in shape, implement and verify for the affected boundary.
+
 After the requirement is confirmed, identify missing facts that could change scope or acceptance criteria. Inspect relevant skills and tools actually available in the current environment, including MCP sources when exposed. Briefly explain which decision they will inform, then gather evidence within the existing authorization. Follow shape for evidence selection and gaps; do not assume an installed integration is connected or that unavailable data has been verified.
 
 When the user asks to reorganize an existing project into a workspace, add a member, or introduce lint during feature work, use the quality-tooling skill at that point. Verify the existing entry points and the new capability, then resume the feature if it is still in scope.

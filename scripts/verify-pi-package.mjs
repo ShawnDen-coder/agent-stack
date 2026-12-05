@@ -107,6 +107,14 @@ try {
     );
     assert(!ordinary.some((item) => item.sourceInfo?.path === prompt));
   }
+  const stack = loaded.find(
+    (item) => item.source === "prompt" && item.name === "stack",
+  );
+  for (const action of ["plan", "implement", "verify", "retro"])
+    assert(
+      stack.description.includes(action),
+      `Expected /stack to list ${action}`,
+    );
   await assert.rejects(access(join(project, ".pi")), { code: "ENOENT" });
   console.log(
     `Pi RPC: ${expected.length} package skills and ${manifest.pi.prompts.length} package prompts loaded once; ordinary restart clean; settings and project unchanged`,

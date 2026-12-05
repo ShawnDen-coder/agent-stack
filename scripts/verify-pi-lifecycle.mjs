@@ -149,16 +149,33 @@ try {
     "Expected quality-tooling in the model's skill catalog",
   );
 
-  const template = (await readFile(join(pkg, "pi/prompts/stack.md"), "utf8"))
-    .replace(/^---\n[\s\S]*?\n---\n/, "")
-    .trim();
-  for (const task of [firstRequest, ""]) {
+  const promptBody = async (name) =>
+    (await readFile(join(pkg, "pi/prompts", `${name}.md`), "utf8"))
+      .replace(/^---\n[\s\S]*?\n---\n/, "")
+      .trim();
+  const template = await promptBody("stack");
+  assert(template.includes("$@"), "Expected /stack to forward its arguments");
+  for (const task of [
+    firstRequest,
+    "",
+    "plan 给 worker 增加取消功能",
+    "implement 已确认的方案",
+    "verify 取消后不会再发起修复",
+    "retro 为什么漏掉了迟到的回调",
+  ]) {
     prompt(task ? `/stack ${task}` : "/stack");
     assert.equal(
       (await providerInput()).userText.trim(),
       template.replace("$@", () => task).trim(),
     );
   }
+  const retro = await promptBody("retro");
+  assert(retro.includes("$@"), "Expected /retro to forward its topic");
+  prompt("/retro 关于取消的决策");
+  assert.equal(
+    (await providerInput()).userText.trim(),
+    retro.replace("$@", "关于取消的决策").trim(),
+  );
   const session = join(dir, "worker-session.jsonl");
   const scope = "只看 Python worker，先别改配置。";
   const followUp = "那就跑一次。";
@@ -170,6 +187,10 @@ try {
     (await providerInput()).userText.trimEnd(),
     [scope, followUp, template.replace("$@", "").trim()].join("\n"),
   );
+  prompt("/stack verify", session);
+  const scopedCheck = (await providerInput()).userText.trimEnd();
+  assert(scopedCheck.includes(scope));
+  assert(scopedCheck.endsWith(template.replace("$@", "verify").trim()));
   prompt(`/skill:quality-tooling ${firstRequest}`);
   const explicit = await providerInput();
   assert(explicit.userText.includes('name="quality-tooling"'));

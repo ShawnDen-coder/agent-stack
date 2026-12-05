@@ -1,0 +1,9 @@
+mutation schedule a repair after cancellation
+detects NoRepairAfterCancel
+- CanRepair == ~cancelled /\ repairs < RepairBudget
++ CanRepair == repairs < RepairBudget
+
+mutation schedule another repair after the recheck fails
+detects WithinRepairBudget
+- CanRepair == ~cancelled /\ repairs < RepairBudget
++ CanRepair == ~cancelled
