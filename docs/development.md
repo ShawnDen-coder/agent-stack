@@ -63,6 +63,6 @@ node scripts/verify-locked-pi-package.mjs release/package.tgz
 - `just layers` 验 Import Linter、dependency-cruiser 和 Cargo 架构测试。需事先在 PATH 准备相应工具；CI 使用 [固定工具环境](../.github/actions/verify-engineering/action.yml)。
 - `just release-fixtures` 在临时目录构建 wheel/sdist、npm tgz 和 .crate，并从独立消费者执行。需 uv、pnpm、npm、Node 24、Cargo 和 just。
 - `just eval-quality` 运行[混合仓库范围评分器](../pi/evals/quality-adoption/README.md)，含一次检查、持续接入和越界修改反例。真实模型的选择另按同页协议记录。
-- `just pi-check` 在 Pi 1.5.2 和 1.7.0 上验证包加载；对 1.7.0 另用本地 provider 验正常回合的事件顺序、指引注入和零工具调用。`just release-check` 依序执行本地门禁、打包与以上验收，适用于 macOS 或 Linux。Windows CI 也会用 Pi 1.7.0 加载新打出的包，检查插件注册。
+- `just pi-check` 在 Pi 1.5.2 和 1.7.0 上验证包加载；在 1.7.0 上还用本地 provider 检查四个 `/stack` 动作的参数传递、单独输入 `/stack verify` 时的上下文、正常回合的事件顺序、指引注入和零工具调用。`just release-check` 依序执行本地门禁、打包与以上验收，适用于 macOS 或 Linux。Windows CI 也会用 Pi 1.7.0 加载新打出的包，检查插件注册。
 
 本包的 tag、SemVer、预发布渠道、GHR 资产校验和部分发布的处理见[版本与 GitHub Release](../pi/skills/release-engineering/references/version-release.md)。三语言业务项目按[各自的原生发布流程](../pi/skills/release-engineering/references/languages.md)选择交付入口。

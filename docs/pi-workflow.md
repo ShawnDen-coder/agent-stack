@@ -6,14 +6,16 @@
 
 ## 一次请求经过哪些事件
 
-图中是普通编码请求的主路径。虚线标出提案中的续跑。扩展自身注册的斜杠命令有独立分支；本包的 `/stack` 和 `/retro` 使用 Pi 原生 prompt 模板。会话重载或切换成功后，新的运行环境再次进入 `session_start`。
+图中是普通编码请求的主路径。输入 `/stack` 可看到规划、实施、验收和复盘四个动作。Pi 展开同一个 prompt 模板，Agent 再按请求选择相应的工作阶段。自然语言请求也能沿用当前上下文，原有的 `/retro` 仍可单独调用。[命令速查](resources.md#快捷入口)
+
+扩展自己注册的斜杠命令有独立分支。图中虚线标出提案中的续跑。会话重载或切换成功后，新的运行环境再次进入 `session_start`。
 
 ```mermaid
 flowchart TD
     boot["session_start → resources_discover"] --> idle["等待用户输入"]
     idle --> inputNode["input：扩展可处理、转换输入"]
     inputNode -->|自然语言| inject["before_agent_start：coding-agent.ts 追加 coding.md"]
-    inputNode -->|显式快捷入口| expand["Pi 展开 /stack、/retro 模板或原生 /skill:name"]
+    inputNode -->|显式快捷入口| expand["Pi 展开 /stack 动作、/retro 或 /skill:name"]
     expand --> inject
     inject --> run["agent_start"]
     run --> turn["turn_start：模型选择下一步"]
@@ -90,19 +92,22 @@ flowchart TD
 
 ## 从编码回合到发版
 
-会话各阶段的选择规则也[随 skill 分发](../pi/skills/quality-tooling/references/lifecycle.md)。下图从模型仍能运行工具的回合开始。只有业务项目已有发布配置并批准向目标交付时，才进入 tag 驱动的 CI。本仓采用 GitHub Packages 和 GitHub Release。
+下图以一个需要先规划的需求为例。已有改动可以直接用 `/stack verify` 验收。只有业务项目已有发布配置并批准向目标交付时，才进入 tag 驱动的 CI。本仓采用 GitHub Packages 和 GitHub Release。[随包的会话阶段说明](../pi/skills/quality-tooling/references/lifecycle.md)
+
+规划时先写下可观察的结果。实施前，取消与回调的先后顺序可以用 TLA+ 建模，让 TLC 查找反例。实现有明确数学性质的规则时，可以用 Lean 检查证明。功能可运行后，Web 或移动流程可用项目已有的端到端测试验收，例如用 e2e.com 验证保存设置并刷新后仍保留选择。[工具选择与验收示例](../pi/skills/verify/references/verification-paths.md)
 
 ```mermaid
 flowchart TD
-    turn["turn_start：shape 确认交付物、成员与公共接口"] --> change["implement：按需采用成员 justfile 与原生门禁"]
-    change --> verify["verify：运行成员检查、架构约束及旧消费者"]
+    turn["/stack plan 确定交付物与验收条件"] --> change["/stack implement 按确认的方案修改并检查"]
+    change --> verify["/stack verify 从项目入口验收指定行为"]
     verify --> request{"本次交付要求"}
-    request -->|功能验收| handoff["交付结果；Pi 正常收尾"]
+    request -->|功能验收| handoff["交付检查结果与未验证项"]
     request -->|版本建议| semver["release-engineering：审查兼容性、版本与迁移"]
     request -->|本地发版演练| semver
     semver -->|仅建议| handoff
     semver -->|演练| pack["just pack：Python sdist 与 wheel、npm tgz 或 Cargo crate"]
     pack --> consumer["从独立消费者验版本、导入、类型或 CLI"]
+    handoff -->|需要复盘| retro["/stack retro 回顾决策与遗漏"]
     consumer --> handoff
     consumer -->|获准交付| tag["审核过的 commit 与 tag 触发 CI"]
     tag --> registry["核对 manifest 与摘要，按依赖顺序发布到选定 registry"]

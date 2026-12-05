@@ -8,7 +8,9 @@
 
 ## 看不到 stack 或 retro
 
-在登记包的范围运行 `pi list`，核对来源是否指向 Agent Stack 根目录。旧路径末尾的 `/stack` 已失效。使用本地工作副本时，在该仓库运行 `pnpm install --prod --frozen-lockfile --ignore-scripts`，然后重启 Pi。
+先在输入框键入 `/stack`，看补全说明是否列出 `plan`、`implement`、`verify` 和 `retro`。验收时把动作和目标写在同一行，例如 `/stack verify 取消后不会再重试`。单独的 `/retro` 也能复盘。[命令速查](resources.md#快捷入口)
+
+如果找不到 `/stack` 或说明仍是旧版，在登记包的范围运行 `pi list`，核对加载来源和版本。使用本地工作副本时，来源应指向 Agent Stack 仓库根目录。旧安装路径末尾的 `/stack` 已失效。更新工作副本后，在仓库根运行 `pnpm install --prod --frozen-lockfile --ignore-scripts`，然后重启 Pi。
 
 项目级安装还受项目信任状态影响。Pi 1.7.0 在未受信任的项目中可能显示空列表；只在你愿意信任当前目录时，按[加载范围](quickstart.md#选择加载范围)处理信任提示。
 
