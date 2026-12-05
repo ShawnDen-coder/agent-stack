@@ -1,6 +1,14 @@
 # Changelog
 
 - - -
+## 0.5.0 - 2026-12-05
+#### Features
+- expose workflow stages through /stack and guide verification - (7f30827) - ShawnDen-coder
+#### Documentation
+- align lifecycle diagrams and troubleshooting with /stack actions - (2d55e45) - ShawnDen-coder
+
+- - -
+
 ## 0.4.0 - 2026-12-03
 #### Features
 - configure bundled subagents and remove the Figma plugin - (deaec23) - ShawnDen-coder
