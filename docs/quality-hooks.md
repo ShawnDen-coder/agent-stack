@@ -45,6 +45,8 @@
 
 ## 实现时的验收场景
 
+提案的[可执行模型](../pi/skills/verify/fixtures/hook-settlement/HookSettlement.tla)覆盖单个任务、迟到的失败回调和一次复检。安装本仓锁定的开发依赖，准备 Java 和 Python 3.9+，将 `TLC_JAR` 指向本地 [TLA+ v1.7.4 的 tla2tools.jar](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4) 的绝对路径，然后运行 `just hook-model`。它通过 `agent-formal-verify` 在临时目录检查正常模型，再分别移除取消保护与修复次数限制，核对两条反例。实现 hook 时要通过真实 Pi 复现这些顺序，观察取消后新增的修复请求数及同一任务的修复总数。
+
 下表是未来扩展的行为验收标准。用临时仓库和记录 cwd、参数、执行次数的检查命令覆盖路由，再用真实 Pi 验证事件、取消和继续执行。
 
 | 场景                                                                        | 可观察结果                                                                         |

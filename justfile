@@ -5,6 +5,14 @@ default:
 check:
     pnpm check
 
+formal_tools := "node_modules/agent-formal-verify/skills/formal-verify/scripts"
+hook_spec := "pi/skills/verify/fixtures/hook-settlement/HookSettlement"
+
+# Check the proposed hook model and both mutations with TLC.
+hook-model:
+    bash "{{formal_tools}}/tlc-matrix.sh" "{{hook_spec}}.matrix"
+    python3 "{{formal_tools}}/mutate.py" "{{hook_spec}}.mutations"
+
 pack:
     node scripts/package-npm.mjs
 

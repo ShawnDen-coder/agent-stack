@@ -8,7 +8,7 @@ Agent Stack 是由 Pi 直接加载的 npm package。根 `package.json` 的 `pi` 
 | ------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
 | `pi/extensions/coding-agent.ts`、`pi/agents/coding.md` | 在 Pi 的 `before_agent_start` 事件中追加共享约定，保留已有上下文，相同约定只追加一次。    |
 | `pi/skills/`                                           | 保存可复用的方法与参考。根清单选择默认 skills，`dependency-layers` 随包提供，可按需启用。 |
-| `pi/prompts/`、`pi/evals/`                             | 提供可选的任务快捷入口 `/stack`、复盘模板 `/retro` 和工作流评估样例。                     |
+| `pi/prompts/`、`pi/evals/`                             | 提供规划、实施、验收、复盘等[原生快捷入口](resources.md#快捷入口)和工作流评估样例。       |
 | `scripts/`、`test/`                                    | 维护、验证和发布 npm 产物，仅用于本仓库开发。                                             |
 
 发版由[release-engineering](../pi/skills/release-engineering/SKILL.md)承接。包内样例提供可独立运行的原生构建与 just 入口。根 justfile 调度本仓的检查、打包、Pi RPC 和消费者验收；发布权限仅由相应业务仓库的流水线持有。

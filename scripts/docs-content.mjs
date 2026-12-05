@@ -24,6 +24,11 @@ export const groups = [
         "/workflow/adoption/",
       ],
       [
+        "模型、证明与端到端验收",
+        "pi/skills/verify/references/verification-paths.md",
+        "/workflow/verification/",
+      ],
+      [
         "三语言工程样板",
         "pi/skills/quality-tooling/templates/README.md",
         "/workflow/templates/",
