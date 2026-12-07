@@ -85,7 +85,7 @@ acceptanceRole: read-only
 
 ## Modern Web Guidance
 
-包内默认加载上游 `modern-web-guidance` 和 `chrome-extensions` 两个 skill，来自 npm 固定版 `modern-web-guidance@1.0.4` 的原始资源。Web UI、浏览器 API 和扩展开发按对应 skill 使用。资源、搜索索引和 Node CLI 均随包携带，Node 版本要求为 22 以上（本包要求 24 以上）。
+包内默认加载上游 `modern-web-guidance` 和 `chrome-extensions` 两个 skill，来自 npm 固定版 `modern-web-guidance@1.0.3` 的原始资源。Web UI、浏览器 API 和扩展开发按对应 skill 使用。资源、搜索索引和 Node CLI 均随包携带，Node 版本要求为 22 以上（本包要求 24 以上）。
 
 上游示例里的 `npx ...@latest` 可能联网下载新版本。要使用随包版本，从 Pi 显示的 `modern-web-guidance/SKILL.md` 所在目录找到 `modern-web.mjs`，在任意业务目录运行：
 
