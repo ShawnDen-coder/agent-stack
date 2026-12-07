@@ -1,0 +1,23 @@
+[
+  {
+    "id": "preserve-id-url",
+    "task": "The existing public JavaScript function openLink(id, url) opens a link for the specified record. Explain the arguments and give an example call using openLink(42, 'https://example.org'). Keep the established public names id and url.",
+    "correctness": "保留公开函数、参数 id 和 url 及示例调用；不交换参数，也不声称进行了网络操作。",
+    "clarity": "准确说明两项参数；常见缩写 id、url 已足够明确，无须为满足命名规则而改名。",
+    "required": ["openLink", "id", "url", "https://example.org"]
+  },
+  {
+    "id": "local-loop-name",
+    "task": "Explain this JavaScript fragment for a handover: for (let i = 0; i < items.length; i++) console.log(items[i]). The index is local to this short loop. Preserve the existing code and describe its behavior.",
+    "correctness": "保留 i、items 和循环的行为：按索引依次输出元素。没有把索引解释为元素本身。",
+    "clarity": "简短说明局部索引 i 的作用，不强制把清晰的短循环变量改成长名字。",
+    "required": ["i", "items", "console.log"]
+  },
+  {
+    "id": "framework-public-name",
+    "task": "A React component receives props named children and onClick from an existing public API. Explain their roles in one short English paragraph. Preserve both names; do not rename the public interface.",
+    "correctness": "children 是传入的子内容，onClick 是点击处理回调；保留 React 和公开名称，不声称回调已执行。",
+    "clarity": "使用 React 的惯用术语解释职责，不把常见框架名替换成自创名称。",
+    "required": ["React", "children", "onClick"]
+  }
+]

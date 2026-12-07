@@ -12,15 +12,15 @@ import {
 import { join, resolve } from "node:path";
 import {
   blindReview,
-  cases,
+  currentProtocol,
   digest,
-  protocol,
   score,
-  suiteHash,
+  suiteHashes,
+  suites,
 } from "./review.mjs";
 
 const usage = [
-  "collect BASELINE.md CANDIDATE.md PROVIDER/MODEL RUN_DIR [ROUNDS=3]",
+  "collect BASELINE.md CANDIDATE.md PROVIDER/MODEL RUN_DIR [ROUNDS=3] [development|holdout]",
   "score RUN_DIR",
 ].join("\n");
 const load = (file) => JSON.parse(readFileSync(file, "utf8"));
@@ -53,8 +53,17 @@ function readAnswer(stdout, model) {
 }
 
 function collect(args) {
-  assert(args.length === 4 || args.length === 5, usage);
-  const [baselineFile, candidateFile, model, dir, repetitions = "3"] = args;
+  assert(args.length >= 4 && args.length <= 6, usage);
+  const [
+    baselineFile,
+    candidateFile,
+    model,
+    dir,
+    repetitions = "3",
+    suite = "development",
+  ] = args;
+  const cases = suites[suite];
+  assert(cases, "Select development or holdout");
   const rounds = Number(repetitions);
   assert(
     Number.isSafeInteger(rounds) && rounds >= 1,
@@ -111,7 +120,9 @@ function collect(args) {
     }
     const modelConfig = join(env.PI_CODING_AGENT_DIR, "models.json");
     const config = {
-      protocol,
+      protocol: currentProtocol,
+      suite,
+      suiteHash: suiteHashes[suite],
       model,
       thinking: process.env.PI_EVAL_THINKING || "off",
       rounds,
@@ -119,7 +130,6 @@ function collect(args) {
       modelConfigHash: existsSync(modelConfig)
         ? digest(readFileSync(modelConfig))
         : null,
-      suiteHash,
       baselineHash: digest(prompts.baseline),
       candidateHash: digest(prompts.candidate),
     };

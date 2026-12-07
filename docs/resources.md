@@ -82,3 +82,16 @@ acceptanceRole: read-only
 包内角色优先于内置角色，用户和项目的同名角色可以覆盖它。业务项目也可以通过上面的 `agentOverrides` 仅调整某个字段。Agent Stack 根目录的 `.pi/settings.json` 只在把本仓作为工作项目时生效。现有 `pi/agents/coding.md` 由本包扩展读入主 Agent 的提示。
 
 **个人运行设置。** 多个项目共用的角色覆盖可写在 `~/.pi/agent/settings.json` 的 `subagents` 下。`pi-subagents` 另从 `~/.pi/agent/extensions/subagent/config.json` 读取 `parallel.concurrency` 等运行选项。其他插件按各自的入口读取配置，例如 FFF 默认读 `~/.pi/agent/pi-fff.json`，网页搜索默认读 `~/.pi/agent/web-search.json`。服务密钥保存在设备上。[子 Agent 配置参考](https://github.com/nicobailon/pi-subagents/blob/main/docs/configuration.md) · [角色发现与覆盖](https://github.com/nicobailon/pi-subagents/blob/main/docs/agents.md)
+
+## Modern Web Guidance
+
+包内默认加载上游 `modern-web-guidance` 和 `chrome-extensions` 两个 skill，来自 npm 固定版 `modern-web-guidance@1.0.4` 的原始资源。Web UI、浏览器 API 和扩展开发按对应 skill 使用。资源、搜索索引和 Node CLI 均随包携带，Node 版本要求为 22 以上（本包要求 24 以上）。
+
+上游示例里的 `npx ...@latest` 可能联网下载新版本。要使用随包版本，从 Pi 显示的 `modern-web-guidance/SKILL.md` 所在目录找到 `modern-web.mjs`，在任意业务目录运行：
+
+```sh
+DISABLE_TELEMETRY=1 node /path/to/modern-web-guidance/modern-web.mjs search "confirmation modal dialog" --telemetry=false
+DISABLE_TELEMETRY=1 node /path/to/modern-web-guidance/modern-web.mjs retrieve dialog --telemetry=false
+```
+
+路径以 Pi 实际展示的位置为准。上游 CLI 默认可能发送匿名查询与使用遥测；上例关闭遥测。代码使用 Apache-2.0，指南内容使用 CC-BY-4.0，具体归属和第三方声明见随包的 `LICENSE`、`THIRD_PARTY_NOTICES` 与上游 README。

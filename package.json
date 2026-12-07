@@ -71,7 +71,9 @@
       "./pi/skills/quality-tooling",
       "./pi/skills/release-engineering",
       "./node_modules/pi-subagents/skills/council-mode",
-      "./node_modules/pi-subagents/skills/pi-subagents"
+      "./node_modules/pi-subagents/skills/pi-subagents",
+      "./node_modules/modern-web-guidance/skills/modern-web-guidance",
+      "./node_modules/modern-web-guidance/skills/chrome-extensions"
     ],
     "prompts": [
       "./pi/prompts/retro.md",
@@ -90,7 +92,9 @@
   "dependencies": {
     "@ff-labs/pi-fff": "0.11.0",
     "@juicesharp/rpiv-ask-user-question": "2.16.0",
+    "acorn": "8.19.0",
     "billion-context": "0.1.218",
+    "modern-web-guidance": "1.0.4",
     "pi-computer-use": "0.1.0",
     "pi-subagents": "0.90.0",
     "pi-web-access": "0.48.0"
@@ -101,6 +105,8 @@
     "billion-context",
     "pi-computer-use",
     "pi-subagents",
-    "pi-web-access"
+    "pi-web-access",
+    "modern-web-guidance",
+    "acorn"
   ]
 }

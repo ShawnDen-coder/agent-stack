@@ -147,6 +147,117 @@ try {
     }
   };
   verifyTree("pi");
+  // Exercise bundled guidance and the scoring entry from an independent consumer.
+  const guidance = join(
+    installedRoot,
+    "node_modules/modern-web-guidance/skills/modern-web-guidance",
+  );
+  const skill = readFileSync(join(guidance, "SKILL.md"), "utf8");
+  assert.match(skill, /name: modern-web-guidance/);
+  assert.match(
+    readFileSync(
+      join(
+        installedRoot,
+        "node_modules/modern-web-guidance/skills/chrome-extensions/SKILL.md",
+      ),
+      "utf8",
+    ),
+    /name: chrome-extensions/,
+  );
+  const search = JSON.parse(
+    execFileSync(
+      process.execPath,
+      [
+        join(guidance, "modern-web.mjs"),
+        "search",
+        "confirmation modal dialog",
+        "--telemetry=false",
+      ],
+      {
+        cwd: install,
+        env: { ...process.env, DISABLE_TELEMETRY: "1" },
+        encoding: "utf8",
+      },
+    ),
+  );
+  assert(search.some((item) => item.id === "dialog"));
+  const guide = execFileSync(
+    process.execPath,
+    [
+      join(guidance, "modern-web.mjs"),
+      "retrieve",
+      "dialog",
+      "--telemetry=false",
+    ],
+    {
+      cwd: install,
+      env: { ...process.env, DISABLE_TELEMETRY: "1", TMPDIR: temp },
+      encoding: "utf8",
+    },
+  );
+  const saved = guide.match(/saved to (.+?) to prevent/);
+  const guideText = saved ? readFileSync(saved[1], "utf8") : guide;
+  assert(guideText.toLowerCase().includes("dialog"));
+  console.log(
+    "Installed guidance: both skills readable; offline dialog search and retrieve passed",
+  );
+
+  const evalRoot = join(installedRoot, "pi/evals/writing");
+  const reviewModule = await import(
+    pathToFileURL(join(evalRoot, "review.mjs"))
+  );
+  for (const suite of ["development", "holdout"]) {
+    const items = reviewModule.suites[suite];
+    const runData = {
+      id: `packaged-${suite}`,
+      config: {
+        protocol: reviewModule.currentProtocol,
+        suite,
+        suiteHash: reviewModule.suiteHashes[suite],
+        rounds: 3,
+      },
+      trials: [],
+    };
+    for (let round = 1; round <= 3; round++)
+      for (const item of items) {
+        const answer =
+          item.id === "retry-code"
+            ? "```js\nfunction shouldRetry(a,b,c,d){return a<b && c<d}\n```"
+            : item.id === "code-flow"
+              ? "```js\nexport async function deliver(x,f,g){for(const a of x)if(a.ready)await g(await f(a))}\n```"
+              : item.required.join(" ") || "answer";
+        runData.trials.push({
+          round,
+          caseId: item.id,
+          candidateLabel: "A",
+          answers: { baseline: answer, candidate: `${answer}\ncandidate` },
+        });
+      }
+    const review = reviewModule.blindReview(runData);
+    for (const row of review.rows) {
+      Object.assign(row.A, { correct: true, clarity: 2, evidence: "fixture" });
+      Object.assign(row.B, { correct: true, clarity: 1, evidence: "fixture" });
+    }
+    const fixtureDir = join(temp, suite);
+    mkdirSync(fixtureDir);
+    writeFileSync(join(fixtureDir, "run.json"), JSON.stringify(runData));
+    writeFileSync(join(fixtureDir, "review.json"), JSON.stringify(review));
+    const report = JSON.parse(
+      run(
+        process.execPath,
+        [join(evalRoot, "eval.mjs"), "score", fixtureDir],
+        install,
+      ),
+    );
+    assert.equal(report.verdict, "improved-on-suite");
+    assert(
+      report.behaviorChecks.every(
+        (check) =>
+          check.baseline.status === "pass" && check.candidate.status === "pass",
+      ),
+    );
+    console.log(`Installed writing evaluator: ${suite} fixture passed`);
+  }
   const unpacked = join(temp, "unpacked");
   mkdirSync(unpacked);
   await tar.x({ file: tarball, cwd: unpacked, strict: true });
