@@ -1,6 +1,6 @@
 # 写作与命名的配对评估
 
-这套评估回答一个问题：在模型、任务和运行设置相同的条件下，换用候选版共享指令后，读者能否更容易理解正确的答案？六道固定题覆盖中文故障说明、英文操作步骤、项目术语、变量与单位、接口与方法命名，以及异步代码的可读性。题目和逐题评分标准见 [cases.json](cases.json)。
+这套评估回答一个问题：在模型、任务和运行设置相同的条件下，换用候选版共享指令后，读者能否更容易理解正确的答案？开发集六道固定题覆盖中文故障说明、英文操作步骤、项目术语、变量与单位、接口与方法命名，以及异步代码的可读性。题目和逐题评分标准见 [cases.json](cases.json)。独立的 [holdout.json](holdout.json) 覆盖 id/url、短局部循环变量和 React 公共名称这些不宜强制改名的反例。开发集用于发现和修改规则；候选规则、模型及判定门槛确定后，才在新目录运行留出集。两组分别报告，不混合胜负或把开发集结果当作泛化证明。
 
 ## 采集两版答案
 
@@ -10,10 +10,11 @@
 scratch=$(mktemp -d)
 git show d4ab828:pi/agents/coding.md > "$scratch/baseline.md"
 model='provider/model-id'  # 换成本机 Pi 可用的完整模型 ID
-pnpm eval:writing collect "$scratch/baseline.md" pi/agents/coding.md "$model" "$scratch/run" 3
+pnpm eval:writing collect "$scratch/baseline.md" pi/agents/coding.md "$model" "$scratch/development" 3 development
+pnpm eval:writing collect "$scratch/baseline.md" pi/agents/coding.md "$model" "$scratch/holdout" 3 holdout
 ```
 
-在解包目录中也可以用 `node pi/evals/writing/eval.mjs` 调用相同入口。默认每题每版采集 3 次，共调用模型 36 次。最后一个参数填 1 可以试跑 12 次。真实采集会使用指定模型的额度。普通 CI 只运行离线评分测试。
+在解包目录中也可以用 `node pi/evals/writing/eval.mjs` 调用相同入口。默认每题每版采集 3 次：开发集调用模型 36 次，留出集 18 次。轮数填 1 时分别试跑 12 次和 6 次。真实采集会使用指定模型的额度。普通 CI 只运行离线评分测试。
 
 每个答案使用独立的 Pi 进程、相同的空工作目录和任务原文。Pi 只追加当次待测指令，关闭工具、会话保存、项目上下文、扩展和 skills。它只收到题目，看不到评分标准。采集顺序按题和轮次交替。两版共用明确指定的模型和推理级别，默认请求 `off`，可用 `PI_EVAL_THINKING` 选择该模型支持的级别。只接受指定模型正常结束的非空答案。
 
@@ -31,23 +32,31 @@ pnpm eval:writing collect "$scratch/baseline.md" pi/agents/coding.md "$model" "$
 | `clarity`  | 2 分表示读一遍就能理解或执行，且满足该题列出的可读性要求。1 分表示可以理解，但有一处需要回读、推断或澄清。0 分表示很难判断操作、术语所指或代码的执行顺序。 |
 | `evidence` | 引用具体用词、代码位置或边界输入，说明判断依据。例如“耗时等于超时时仍返回 true”，或“先写 busy 时的动作，操作员不用回读条件”。                              |
 
-评分器还核对题目明确要求保留的命令和 API 拼写。词义、中文是否自然、程序是否满足契约由评审者判断。更短的回答不自动加分。漏掉条件的短答按正确性扣分。遇到有争议的案例，可由第二位读者独立盲评，记录分歧并在揭示版本前定稿。
+评分器核对题目明确要求保留的命令和 API 拼写。协议 2 还对两道代码题自动检查有限的边界和事件轨迹；人工仍须核对完整契约、词义和表达。更短的回答不自动加分。漏掉条件的短答按正确性扣分。遇到有争议的案例，可由第二位读者独立盲评，记录分歧并在揭示版本前定稿。
 
 ## 比较与采用
 
 ```sh
-node pi/evals/writing/eval.mjs score "$scratch/run" > "$scratch/report.json"
+node pi/evals/writing/eval.mjs score "$scratch/development" > "$scratch/development-report.json"
+node pi/evals/writing/eval.mjs score "$scratch/holdout" > "$scratch/holdout-report.json"
 ```
 
 报告列出逐题的候选胜、平、负次数，两版正确数，以及错误答案的判分依据。每对先比正确性；两份都正确时再比 0–2 分的可读性，两份都错计平。评分器拒绝缺项、调换答案、修改原文，以及对完全相同文本给出不同分数。
 
 默认采用以下项目门槛，判定顺序如下。
 
-1. 任何一对出现基线正确、候选错误，判为 `correctness-regression`。其余候选错误判为 `correctness-failure`。
-2. 全部候选正确，但少于三轮，标记 `pilot`，只作试跑。
-3. 任一题的候选负场多于胜场，判为 `case-regression`，防止平均分遮住单项退步。
-4. 其余情况下，至少半数题的候选胜场多于负场，判为 `improved-on-suite`。否则为 `no-demonstrated-gain`，包括两版全部打平。
+1. 任何一对出现基线正确、候选错误，判为 `correctness-regression`。
+2. 任一代码答案的自动检查不可用，判为 `behavior-unavailable`，不得声称通过。
+3. 其余候选错误判为 `correctness-failure`；全部候选正确，但少于三轮，标记 `pilot`，只作试跑。
+4. 任一题的候选负场多于胜场，判为 `case-regression`，防止平均分遮住单项退步。
+5. 其余情况下，至少半数题的候选胜场多于负场，判为 `improved-on-suite`。否则为 `no-demonstrated-gain`，包括两版全部打平。
 
 `score` 退出码 0 表示达到本题集的改进门槛，1 表示完成评估但未达到门槛，2 表示输入或运行错误。保留两版指令对应的 Git 版本和报告。查阅退出码 1 的逐题结果后，再决定修改哪些规则。
 
-这六道题和三轮重复是小规模回归检查。通过门槛只支持对本次模型和题集的判断。后续可把真实反馈中发现的问题去掉敏感信息，写成新题，另留一组未参与提示词调优的任务复核。题集或评分标准一旦更改，就用新版本对两边重新采样。
+每组和三轮重复都是小规模检查。通过门槛只支持对本次模型和对应题集的判断。题集和协议身份、内容摘要写入 `run.json` 和报告；修改题集或评分标准后，两边都要重新采样。协议 1 的旧记录仍可评分，报告中的 `legacy-not-checked` 表示当时没有自动行为检查；旧采集不可用新协议续采，保留原记录并新建目录。
+
+## 自动行为检查的范围
+
+协议 2 从单个 JavaScript 代码块解析公开函数，只解释封闭语法，不执行、导入或 eval 答案。`shouldRetry` 检查次数与时间的相等、超过和零上限等六个输入；`deliver` 用两条 ready 和一条未就绪记录检查顺序，并分别注入编码和发送错误，检查异常传播及后续停止。缺少 await、边界结果或事件轨迹错误是失败。解析失败、多代码块、不支持的语法或解释预算耗尽是 `unavailable`，不会被算成通过。自动检查是有限样例而不是证明；如答案正确但超出解释器范围，应扩充解释器并重新运行固定协议，不能手动覆盖通过。
+
+借鉴的公开工作：[Modern Web Guidance 的评估框架](https://github.com/GoogleChrome/modern-web-guidance-src/blob/main/src/harness/README.md) 对实际产物评分并比较有无指引的配对结果；[pi-web-access 的 eval](https://github.com/nicobailon/pi-web-access/tree/main/eval) 区分校准与留出题。这里保留小型独立题集和人工盲评，不复制其平台或数据。

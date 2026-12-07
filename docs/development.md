@@ -41,7 +41,7 @@ node scripts/package-npm.mjs
 node scripts/verify-locked-pi-package.mjs release/package.tgz
 ```
 
-发布包通过 `bundleDependencies` 携带固定版本的插件，根 manifest 的 `pi` 字段列出其扩展、skills 与 prompts。更新上游版本时，用 tarball 核对资源路径和 Windows x64、ARM64 两套 FFF 原生库。pnpm 的 hoisted 布局使插件位于清单声明的路径，Pi 的宿主 API 由加载扩展的 Pi 提供。
+发布包通过 `bundleDependencies` 携带固定版本的插件和写作评估解析器，根 manifest 的 `pi` 字段列出其扩展、skills 与 prompts。更新上游版本时，用 tarball 核对资源路径和 Windows x64、ARM64 两套 FFF 原生库。pnpm 的 hoisted 布局使插件位于清单声明的路径，Pi 的宿主 API 由加载扩展的 Pi 提供。
 
 第一步用仓库锁定版本的 pnpm 打包，在临时目录用 npm 安装并比对资源、执行扩展 hook，对同一 tarball 做发布 dry-run，写入 `release/package.tgz` 及 SHA-256。第二步临时安装验收用的固定版本 Pi，通过真实 RPC 检查包内 skills 与 `/stack`、`/retro` 的加载、普通重启后的资源和设置。已有本地 Pi 时，也可用 `node scripts/verify-pi-package.mjs release/package.tgz /绝对路径/pi` 验证该版本。
 
@@ -51,7 +51,7 @@ node scripts/verify-locked-pi-package.mjs release/package.tgz
 
 若 tag 已推送但 Release 未启动，可重跑 Version 的失败调度作业，或执行 `gh workflow run release.yml --ref <tag>`。若 Release 已启动，重跑该次 Release 的失败作业可以复用已经验收的产物。行为评估可另按 [consumer-handoff 样例](../pi/evals/consumer-handoff/README.md) 执行。
 
-改动主 Agent 的表达或命名约定时，用 `pnpm eval:writing` 做配对盲评。同一模型分别加载旧版和新版指令，在相同任务上生成答案。评审先检查事实和代码行为，再比较可读性。题目、评分标准、运行命令和判定门槛见[写作与命名评估](../pi/evals/writing/README.md)。`pnpm check` 包含评分器的离线正反例。
+改动主 Agent 的表达或命名约定时，用 `pnpm eval:writing` 在开发集和独立留出集分别做配对盲评。同一模型分别加载旧版和新版指令，在相同任务上生成答案。评审先检查事实和代码行为，再比较可读性。题目、评分标准、运行命令和判定门槛见[写作与命名评估](../pi/evals/writing/README.md)。`pnpm check` 包含评分器的离线正反例。
 
 在 macOS 或 Linux 安装 uv、pnpm、Cargo 和 Clippy 后，运行 `bash scripts/verify-quality-templates.sh release/package.tgz`，从同一产物检验三语言样板的成员发现、启动、lint 违规和恢复。
 

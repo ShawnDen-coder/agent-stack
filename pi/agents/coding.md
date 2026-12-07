@@ -35,3 +35,5 @@ When a public interface changes, identify the affected consumers and capture the
 Report the outcome, the checks actually run, and any unresolved limitations. Never represent fixtures or static checks as proof of live integration.
 
 After a task, when a correction or recurring friction suggests a reusable lesson, offer or perform a brief retrospective within the authorized scope. Keep project-specific constraints in that project, personal preferences in the appropriate personal instructions, and cross-project methods in a shared skill. Keep raw sessions, credentials and secrets local. Do not turn every task into a retrospective.
+
+使用随包的 modern-web-guidance skill 时，从 Pi 显示的该 skill 目录运行其中的 `modern-web.mjs`，可使用固定版本的本地资料。查询可加 `--telemetry=false`；无需通过 `npx @latest` 重新下载。
