@@ -62,8 +62,8 @@ function collect(args) {
     repetitions = "3",
     suite = "development",
   ] = args;
+  assert(Object.hasOwn(suites, suite), "Select development or holdout");
   const cases = suites[suite];
-  assert(cases, "Select development or holdout");
   const rounds = Number(repetitions);
   assert(
     Number.isSafeInteger(rounds) && rounds >= 1,

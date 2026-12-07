@@ -37,7 +37,7 @@ function extract(answer, name) {
   return fn;
 }
 
-function interpret(fn, args) {
+function interpret(fn, args, awaitValue = (value) => value) {
   if (fn.params.length !== args.length)
     throw new Unsupported("Expected compatible parameter count");
   const env = Object.create(null);
@@ -93,7 +93,7 @@ function interpret(fn, args) {
         }
       }
       case "AwaitExpression":
-        return expr(n.argument);
+        return awaitValue(expr(n.argument));
       case "CallExpression": {
         if (
           n.optional ||
@@ -127,10 +127,14 @@ function interpret(fn, args) {
       }
       case "ReturnStatement":
         return { value: n.argument ? expr(n.argument) : undefined };
+      case "ContinueStatement":
+        if (n.label) return unsupported();
+        return { nextIteration: true };
       case "ExpressionStatement":
         expr(n.expression);
         return;
       case "VariableDeclaration":
+        if (n.kind === "var") return unsupported();
         for (const d of n.declarations) {
           if (
             d.id.type !== "Identifier" ||
@@ -151,6 +155,7 @@ function interpret(fn, args) {
         if (
           n.await ||
           n.left.type !== "VariableDeclaration" ||
+          n.left.kind === "var" ||
           n.left.declarations.length !== 1 ||
           n.left.declarations[0].id.type !== "Identifier"
         )
@@ -162,6 +167,7 @@ function interpret(fn, args) {
         for (const value of list) {
           env[key] = value;
           const r = stmt(n.body);
+          if (r?.nextIteration) continue;
           if (r) return r;
         }
         delete env[key];
@@ -172,25 +178,6 @@ function interpret(fn, args) {
     }
   }
   return stmt(fn.body)?.value;
-}
-
-// Reject un-awaited calls: the interpreter models asynchronous calls as ordered events.
-function requireAwaitedCalls(node, awaited = false) {
-  if (!node || typeof node !== "object") return;
-  if (node.type === "CallExpression" && !awaited)
-    throw new BehavioralFailure("Every callback call must be awaited");
-  for (const [key, value] of Object.entries(node)) {
-    if (["start", "end"].includes(key)) continue;
-    if (Array.isArray(value))
-      value.forEach((v) => {
-        requireAwaitedCalls(v, false);
-      });
-    else if (value && typeof value === "object")
-      requireAwaitedCalls(
-        value,
-        node.type === "AwaitExpression" && key === "argument",
-      );
-  }
 }
 
 export function checkBehavior(caseId, answer) {
@@ -208,6 +195,8 @@ export function checkBehavior(caseId, answer) {
         [[1, 2, 10, 10], false],
         [[0, 0, 0, 10], false],
         [[3, 2, 11, 10], false],
+        [[3, 2, 9, 10], false],
+        [[1, 2, 11, 10], false],
         [[0, 1, 0, 1], true],
       ]) {
         if (interpret(fn, args) !== expected)
@@ -217,7 +206,6 @@ export function checkBehavior(caseId, answer) {
           };
       }
     } else {
-      requireAwaitedCalls(fn.body);
       for (const failure of [
         null,
         "encode:1",
@@ -231,20 +219,52 @@ export function checkBehavior(caseId, answer) {
             { id: 0, ready: false },
             { id: 2, ready: true },
           ];
+        // Opaque handles model pending operations. Only await (or an async
+        // return) settles them, even if the answer first stores the handle.
+        const operations = new Map();
+        const encodedRows = new Map();
+        let pending;
+        const start = (event, result) => {
+          if (pending)
+            throw new BehavioralFailure(
+              "Next operation started before the previous one settled",
+            );
+          events.push(event);
+          pending = {};
+          operations.set(pending, { event, result });
+          return pending;
+        };
+        const awaitValue = (value) => {
+          if (!operations.has(value)) return value;
+          const { event, result } = operations.get(value);
+          if (pending === value) pending = undefined;
+          if (failure === event) throw new Signal();
+          return result;
+        };
         const encode = (row) => {
-          events.push(`encode:${row.id}`);
-          if (failure === `encode:${row.id}`) throw new Signal();
-          return row;
+          if (!rows.includes(row))
+            throw new BehavioralFailure("Expected an input record");
+          const payload = {};
+          encodedRows.set(payload, row);
+          return start(`encode:${row.id}`, payload);
         };
         encode.allowed = true;
-        const send = (row) => {
-          events.push(`send:${row?.id}`);
-          if (failure === `send:${row?.id}`) throw new Signal();
+        const send = (payload) => {
+          const row = encodedRows.get(payload);
+          if (!row) throw new BehavioralFailure("Expected the encoded payload");
+          return start(`send:${row.id}`, undefined);
         };
         send.allowed = true;
         let failed = false;
         try {
-          if (interpret(fn, [rows, encode, send]) !== undefined)
+          const returned = awaitValue(
+            interpret(fn, [rows, encode, send], awaitValue),
+          );
+          if (pending)
+            throw new BehavioralFailure(
+              "deliver returned before its final operation settled",
+            );
+          if (returned !== undefined)
             return {
               status: "fail",
               detail: "deliver must resolve without a value",

@@ -37,7 +37,8 @@ function selected(run) {
     currentProtocol,
     "Use the matching scoring protocol",
   );
-  const items = suites[run.config.suite];
+  const items =
+    Object.hasOwn(suites, run.config.suite) && suites[run.config.suite];
   assert(
     items && run.config.suiteHash === suiteHashes[run.config.suite],
     "Use the matching case suite",
@@ -85,12 +86,9 @@ function gradedAnswer(rating, original, item, check) {
   const behavior = check
     ? checkBehavior(item.id, rating.answer)
     : { status: "legacy-not-checked" };
-  return {
-    ...rating,
-    correct: rating.correct && !missing.length && behavior.status !== "fail",
-    missing,
-    behavior,
-  };
+  let correct = rating.correct && !missing.length && behavior.status !== "fail";
+  if (correct && behavior.status === "unavailable") correct = null;
+  return { ...rating, correct, missing, behavior };
 }
 
 export function score(run, review) {
@@ -103,6 +101,7 @@ export function score(run, review) {
     wins: 0,
     ties: 0,
     losses: 0,
+    unscored: 0,
     baselineCorrect: 0,
     candidateCorrect: 0,
   }));
@@ -180,6 +179,10 @@ export function score(run, review) {
           evidence: candidate.evidence,
         },
       });
+    }
+    if (baseline.correct === null || candidate.correct === null) {
+      result.unscored++;
+      continue;
     }
     if (baseline.correct && !candidate.correct) correctnessRegression = true;
     // A correct answer outranks an incorrect answer at every clarity grade.
