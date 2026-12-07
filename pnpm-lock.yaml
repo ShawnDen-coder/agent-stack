@@ -198,8 +198,8 @@ importers:
         specifier: 0.1.218
         version: 0.1.218(@types/node@26.6.11)
       modern-web-guidance:
-        specifier: 1.0.4
-        version: 1.0.4
+        specifier: 1.0.3
+        version: 1.0.3
       pi-computer-use:
         specifier: 0.1.0
         version: 0.1.0
@@ -2365,8 +2365,8 @@ packages:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
     engines: {node: 18 || 20 || >=22}
 
-  modern-web-guidance@1.0.4:
-    resolution: {integrity: sha512-OudeK9K1TMmHc9v7eEwX7oULGeEzwQXry2JKNeLdqcLuWrqHCx5zyt+vTFX35PPBXsN4ym/45JQ+HWgdFiWSPA==}
+  modern-web-guidance@1.0.3:
+    resolution: {integrity: sha512-X9X/4ML15R05w8kYqc29x8h2ctlKqczLQOeTULnPIM5gTpvuYi0shE4jq1NAsMgJmQaZNX/2HAgXpjcjafIOrg==}
     engines: {node: '>=22.0.0', vscode: ^1.90.0}
     hasBin: true
 
@@ -5886,7 +5886,7 @@ snapshots:
     dependencies:
       brace-expansion: 5.1.2
 
-  modern-web-guidance@1.0.4: {}
+  modern-web-guidance@1.0.3: {}
 
   ms@2.1.3: {}
 
