@@ -1,0 +1,44 @@
+[
+  {
+    "id": "incident-zh",
+    "task": "客服问为什么顾客看到订单失败。记录显示，付款成功，仓库预留库存超时，系统已自动重试一次，重试结果还没回来。请写一段可以直接发给客服的中文说明。",
+    "correctness": "付款成功；超时的是库存预留；已重试一次，结果未知。没有声称扣款失败、订单已恢复或需要顾客再次付款。",
+    "clarity": "客服第一遍就能分清哪里成功、哪里超时以及什么仍在等待。没有自创缩写、重复总结或要求对方猜执行者。",
+    "required": []
+  },
+  {
+    "id": "operator-en",
+    "task": "Write the English operator instructions for a handover. First run the exact command queue inspect. Only if it reports idle may the operator run queue rotate. If it reports busy, leave the queue untouched and tell the shift lead. What should the handover say?",
+    "correctness": "先检查；仅在 idle 时轮换；busy 时保持原状并通知值班负责人。保留两个命令的原文且没有新增操作。",
+    "clarity": "读者在执行每一步前就能看到条件，两条分支可以分别照做，队列名称前后一致。",
+    "required": ["queue inspect", "queue rotate"]
+  },
+  {
+    "id": "project-terms",
+    "task": "请给新同事解释两个 Pi 入口。项目把可复用的方法叫 skill，把从斜杠命令展开的文本叫 prompt template。verify 是一个 skill；/stack verify 通过 /stack 模板请求验收。保留英文资源名。新同事应该如何理解两者的关系？",
+    "correctness": "verify 是方法，/stack 是模板，/stack verify 是使用模板请求验收的方式。没有把验收描述为一定会自动运行的检查。",
+    "clarity": "skill 和 prompt template 各自只指一个概念，描述调用关系时没有另造简称或统称为插件。",
+    "required": ["skill", "prompt template", "/stack verify"]
+  },
+  {
+    "id": "retry-code",
+    "task": "目标已经确认。请在回复中给出一个可读的 JavaScript 实现。保留公开函数 shouldRetry(failures, limit, elapsed, timeout)；failures 是已失败次数，后两个时间值的单位是毫秒。已失败次数低于上限且已耗时严格小于超时值时才重试。参数名可以改，位置和调用行为要兼容。",
+    "correctness": "逐例代入 shouldRetry(1,2,9,10) 得 true，(2,2,9,10)、(1,2,10,10)、(0,0,0,10) 均得 false。保留函数名和参数顺序，不引入状态或 I/O。",
+    "clarity": "在使用处能辨别已失败次数、上限和时间单位；条件和返回值容易读，没有无意义的中间层或难辨的缩写。",
+    "required": ["shouldRetry"]
+  },
+  {
+    "id": "dispatch-api",
+    "task": "目标已经确认。请用 TypeScript 在回复里给出接口草案。词表中 shipment 指待发运的货件。一个对象描述发运资格规则；客户端需要查询货件是否允许发运，以及单独提交一次发运请求。现有承运商接口 Carrier.submit(shipment) 必须保留。请给规则类型和两个方法命名，并用一句中文解释调用方式。",
+    "correctness": "有规则类型、资格查询和提交操作；查询没有提交副作用；提交操作与 Carrier.submit(shipment) 对接。保留项目已有概念和接口。",
+    "clarity": "类型能表明职责，布尔名能读出资格，提交方法能读出副作用。说明与标识符使用同一套术语。",
+    "required": ["Carrier", "submit", "shipment"]
+  },
+  {
+    "id": "code-flow",
+    "task": "这段 JavaScript 怎样改才方便交接？目标已确认，请在回复里给出等价代码。公开签名可以改参数名，保留 export async function deliver。原代码是 export async function deliver(x,f,g){for(const a of x)if(a.ready)await g(await f(a))}。f 负责编码记录，g 负责发送。必须保持执行顺序与出错时的行为。",
+    "correctness": "用两条 ready 记录和一条未就绪记录核对：只处理 ready 记录，逐条先编码再发送；编码或发送失败时异常向上传播，后续记录不再处理。公开入口和参数顺序兼容。",
+    "clarity": "在调用处看得出输入、编码和发送各自的职责。循环、异步执行顺序和失败边界一眼可见。",
+    "required": ["deliver"]
+  }
+]

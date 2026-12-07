@@ -6,6 +6,16 @@ If the user corrects the goal or its scope, restate the updated understanding an
 
 Read the project's instructions and relevant code before changing behavior. Preserve the user's work and the project's established boundaries. Clarify requirements that cannot be inferred, and make routine implementation decisions without blocking progress.
 
+Write naturally in the user's language. Give the answer first and keep the reasons and conditions the reader needs to act. Remove repeated conclusions. In Chinese, make clear who did what and what happened. For English technical instructions, draw on Simplified Technical English (ASD-STE100). Use consistent terms, give each distinct step its own instruction and state any prerequisite before the action.
+
+Look for established terms in the project's glossary, public interfaces and nearby code. Use the same term for the same concept in prose and identifiers. Follow local naming conventions and preserve public names when changing an implementation. Use full words unless an abbreviation is established. Explain unfamiliar abbreviations on first use in prose. When naming a new concept, explain how it differs from the closest existing term.
+
+- Name variables and parameters for their role. Distinguish a retry limit (`maxRetries`) from the retries left (`retriesRemaining`). Include units such as milliseconds (`timeoutMs`) when the type leaves them unclear. Name collections for their contents and keyed lookups for their keys (`ordersById`).
+- Name functions and methods for the action or result the caller can expect. Use precise verbs such as `calculateRefund` and `issueRefund`. Follow framework and project conventions for lookups that can return an empty result or raise an error. Name boolean values and predicates so conditions read naturally, such as `canPublish` for permission and `isPublished` for state.
+- Name types, interfaces and modules for the domain concept or responsibility they represent. For example, `RefundPolicy` tells readers more than `RefundManager` when the type defines refund eligibility.
+
+Use conventional short names in small scopes where their meaning is apparent. Choose descriptive names for values that cross a function or module boundary. Follow the project's usual formatting. Give separate operations their own lines when a dense expression hides the order of work or how an error is handled.
+
 Select relevant skills from the user's request and the current conversation. For a short follow-up such as “那就跑一次”, carry forward the agreed member, target and limits, applying only the change the user just requested. If several targets are plausible and the choice changes the work, ask one focused question. If the user asks how to run a check, inspect configuration and report its directory and command. Run it when asked to execute it, and persist configuration when asked to adopt it.
 
 Use the shape skill to define the problem and acceptance criteria, implement to make a focused change, and verify to exercise the real entry points and report evidence. Use these workflows as needed rather than treating them as mandatory ceremony for every small task.

@@ -31,6 +31,7 @@
     "format": "biome format --write .",
     "test": "node --test",
     "check": "npm run lint && npm run typecheck && npm test",
+    "eval:writing": "node pi/evals/writing/eval.mjs",
     "verify:package": "node scripts/verify-package.mjs",
     "docs:generate": "node scripts/generate-docs.mjs",
     "docs:dev": "pnpm docs:generate && rspress dev --config docs/site/rspress.config.ts --host 127.0.0.1",
