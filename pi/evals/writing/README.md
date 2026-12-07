@@ -41,7 +41,7 @@ node pi/evals/writing/eval.mjs score "$scratch/development" > "$scratch/developm
 node pi/evals/writing/eval.mjs score "$scratch/holdout" > "$scratch/holdout-report.json"
 ```
 
-报告列出逐题的候选胜、平、负次数，两版正确数，以及错误答案的判分依据。每对先比正确性；两份都正确时再比 0–2 分的可读性，两份都错计平。评分器拒绝缺项、调换答案、修改原文，以及对完全相同文本给出不同分数。
+报告列出逐题的候选胜、平、负次数，两版正确数，以及错误答案的判分依据。每对先比正确性；两份都正确时再比 0–2 分的可读性，两份都错计平。任一方的正确性无法确认时，该对计入 `unscored`。评分器拒绝缺项、调换答案、修改原文，以及对完全相同文本给出不同分数。
 
 默认采用以下项目门槛，判定顺序如下。
 
@@ -57,6 +57,6 @@ node pi/evals/writing/eval.mjs score "$scratch/holdout" > "$scratch/holdout-repo
 
 ## 自动行为检查的范围
 
-协议 2 从单个 JavaScript 代码块解析公开函数，只解释封闭语法，不执行、导入或 eval 答案。`shouldRetry` 检查次数与时间的相等、超过和零上限等六个输入；`deliver` 用两条 ready 和一条未就绪记录检查顺序，并分别注入编码和发送错误，检查异常传播及后续停止。缺少 await、边界结果或事件轨迹错误是失败。解析失败、多代码块、不支持的语法或解释预算耗尽是 `unavailable`，不会被算成通过。自动检查是有限样例而不是证明；如答案正确但超出解释器范围，应扩充解释器并重新运行固定协议，不能手动覆盖通过。
+协议 2 从单个 JavaScript 代码块解析公开函数，只解释封闭语法，不执行、导入或 eval 答案。`shouldRetry` 检查次数与时间的相等、超过和零上限等八个输入；`deliver` 用两条 ready 和一条未就绪记录核对发送的是编码结果，且每次发送完成后才处理下一条记录。分别注入编码和发送错误，检查异常传播及后续停止。缺少 await、边界结果或事件轨迹错误是失败。解析失败、多代码块、不支持的语法或解释预算耗尽是 `unavailable`，不会被算成通过。自动检查是有限样例而不是证明；如答案正确但超出解释器范围，应扩充解释器并重新运行固定协议，不能手动覆盖通过。
 
-借鉴的公开工作：[Modern Web Guidance 的评估框架](https://github.com/GoogleChrome/modern-web-guidance-src/blob/main/src/harness/README.md) 对实际产物评分并比较有无指引的配对结果；[pi-web-access 的 eval](https://github.com/nicobailon/pi-web-access/tree/main/eval) 区分校准与留出题。这里保留小型独立题集和人工盲评，不复制其平台或数据。
+借鉴的公开工作：[Modern Web Guidance 的评估框架](https://github.com/GoogleChrome/modern-web-guidance-src/blob/48ba14347211a0e4bbabe69e5762b04da76c1570/docs/EVALS.md) 对实际产物评分并比较有无指引的配对结果；[pi-web-access 的 eval](https://github.com/nicobailon/pi-web-access/tree/4427fb2044adcd176ced091dc82ff787f3b039ff/eval) 区分校准与留出题。这里保留小型独立题集和人工盲评，不复制其平台或数据。

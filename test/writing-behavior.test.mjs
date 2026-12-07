@@ -87,6 +87,45 @@ test("untrusted and unsupported code is never executed and cannot pass", () => {
     assert.equal(checkBehavior("retry-code", answer).status, "unavailable");
 });
 
+test("deliver sends the encoded value and waits for completions independently of syntax", () => {
+  const grade = (body) =>
+    checkBehavior(
+      "code-flow",
+      code(
+        `export async function deliver(rows, encode, send) { for (const row of rows) { if (!row.ready) continue; ${body} } }`,
+      ),
+    ).status;
+  assert.equal(grade("await encode(row); await send(row);"), "fail");
+  assert.equal(
+    grade("const encoded = encode(row); await send(await encoded);"),
+    "pass",
+  );
+  assert.equal(
+    grade("const encoded = await encode(row); send(encoded);"),
+    "fail",
+  );
+  assert.equal(
+    grade(
+      "const encoded = await encode(row); const pending = send(encoded); await pending;",
+    ),
+    "pass",
+  );
+  assert.equal(
+    checkBehavior(
+      "retry-code",
+      retry.replace("failures < limit", "failures !== limit"),
+    ).status,
+    "fail",
+  );
+  assert.equal(
+    checkBehavior(
+      "retry-code",
+      retry.replace("elapsed < timeout", "elapsed !== timeout"),
+    ).status,
+    "fail",
+  );
+});
+
 test("protocol 2 checks behavior before naming and refuses unavailable checks", () => {
   const items = suites.development;
   const run = {
@@ -126,7 +165,12 @@ test("protocol 2 checks behavior before naming and refuses unavailable checks", 
   assert.equal(score(run, review).verdict, "correctness-regression");
   run.trials[index].answers.candidate = review.rows[index].A.answer =
     "shouldRetry";
-  assert.equal(score(run, review).verdict, "behavior-unavailable");
+  const incomplete = score(run, review);
+  assert.equal(incomplete.verdict, "behavior-unavailable");
+  assert.equal(incomplete.cases[index].candidateCorrect, 2);
+  assert.equal(incomplete.cases[index].unscored, 1);
+  assert.equal(incomplete.cases[index].wins, 2);
+  assert.equal(incomplete.failures[0].candidate.correct, null);
   run.config.suiteHash = suiteHashes.holdout;
   assert.throws(() => score(run, review));
 });
