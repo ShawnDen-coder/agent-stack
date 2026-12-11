@@ -4,10 +4,10 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { pathToFileURL } from "node:url";
 
-const extensionUrl = pathToFileURL(
-  new URL("../pi/extensions/ui-prototype.ts", import.meta.url).pathname,
+const extensionUrl = new URL(
+  "../pi/extensions/ui-prototype.ts",
+  import.meta.url,
 ).href;
 const mod = await import(extensionUrl);
 
@@ -208,6 +208,11 @@ test("ui-prototype extension manages persistent widget via /proto and agent tool
     });
     assert(notifications.length > 0);
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
   }
 });

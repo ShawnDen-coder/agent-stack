@@ -246,7 +246,52 @@ function openBrowserUrl(url: string): Promise<void> {
   });
 }
 
-function terminateChild(child: ChildProcess): void {
+function terminateChild(child: ChildProcess): Promise<void> {
+  if (child.exitCode !== null) return Promise.resolve();
+  return new Promise((resolveExit) => {
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolveExit();
+    };
+    child.once("exit", done);
+    child.once("error", done);
+
+    let killedGroup = false;
+    try {
+      if (process.platform !== "win32" && typeof child.pid === "number") {
+        process.kill(-child.pid, "SIGTERM");
+        killedGroup = true;
+      }
+    } catch {
+      // Fall back to direct child termination if process group kill fails.
+    }
+    if (!killedGroup) {
+      try {
+        child.kill("SIGTERM");
+      } catch {
+        done();
+        return;
+      }
+    }
+
+    const timer = setTimeout(() => {
+      if (child.exitCode === null) {
+        try {
+          child.kill("SIGKILL");
+        } catch {
+          // Ignore already-exited child processes.
+        }
+      }
+      done();
+    }, 1000);
+    (timer as { unref?: () => void }).unref?.();
+  });
+}
+
+function terminateChildSync(child: ChildProcess): void {
   if (child.exitCode !== null || child.killed) return;
   try {
     if (process.platform !== "win32" && typeof child.pid === "number") {
@@ -264,7 +309,7 @@ function terminateChild(child: ChildProcess): void {
 }
 
 function formatRelativeDirectory(baseCwd: string, targetDir: string): string {
-  const rel = relative(baseCwd, targetDir);
+  const rel = relative(baseCwd, targetDir).replaceAll("\\", "/");
   if (!rel || rel === ".") return ".";
   return rel.startsWith("..") ? targetDir : rel;
 }
@@ -282,14 +327,21 @@ function defaultSpawnDevServer(
   directory: string,
   project: PrototypeProjectInfo,
 ): ChildProcess {
-  const command =
-    process.platform === "win32"
-      ? `${project.packageManager}.cmd`
-      : project.packageManager;
-  return spawn(command, ["run", "dev"], {
+  if (process.platform === "win32") {
+    return spawn(
+      "cmd.exe",
+      ["/d", "/s", "/c", `${project.packageManager} run dev`],
+      {
+        cwd: directory,
+        stdio: ["ignore", "pipe", "pipe"],
+        env: { ...process.env, FORCE_COLOR: "0" },
+      },
+    );
+  }
+  return spawn(project.packageManager, ["run", "dev"], {
     cwd: directory,
     stdio: ["ignore", "pipe", "pipe"],
-    detached: process.platform !== "win32",
+    detached: true,
     env: { ...process.env, FORCE_COLOR: "0" },
   });
 }
@@ -309,7 +361,7 @@ export function createUiPrototypeExtension(
 
     const cleanupOnProcessExit = () => {
       if (activeChild) {
-        terminateChild(activeChild);
+        terminateChildSync(activeChild);
         activeChild = null;
       }
     };
@@ -351,7 +403,7 @@ export function createUiPrototypeExtension(
       }
 
       if (child) {
-        terminateChild(child);
+        await terminateChild(child);
       }
 
       renderUi(ctx ?? uiCtx);
