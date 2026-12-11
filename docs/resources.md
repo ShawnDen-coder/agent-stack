@@ -4,13 +4,14 @@ Agent Stack 通过根 `package.json` 的 `pi` 字段声明默认资源。安装�
 
 ## 默认工作流
 
-| Skill                 | 什么时候使用                                 | 期望得到什么                               |
-| --------------------- | -------------------------------------------- | ------------------------------------------ |
-| `shape`               | 目标或验收条件需要梳理                       | 确认的需求范围、约束与验收条件。           |
-| `implement`           | 需求已确认，开始实现                         | 保留已有工程约定的聚焦修改。               |
-| `verify`              | 交付前检查行为                               | 真实入口的运行证据，以及尚未验证的部分。   |
-| `quality-tooling`     | 新增成员、迁 workspace、接入 lint 或依赖边界 | 按受影响成员选择工具，验证合法与违规场景。 |
-| `release-engineering` | 版本建议、打包或发版演练                     | 兼容性说明、原生产物和独立消费者验证。     |
+| Skill                 | 什么时候使用                                 | 期望得到什么                                                    |
+| --------------------- | -------------------------------------------- | --------------------------------------------------------------- |
+| `shape`               | 目标或验收条件需要梳理                       | 确认的需求范围、约束与验收条件。                                |
+| `ui-prototype`        | 澄清 UI 方向或高频微调界面原型               | 多变体对比、锁定的 `DESIGN.md` 与 `react-grab` 局部改稿工作流。 |
+| `implement`           | 需求已确认，开始实现                         | 保留已有工程约定的聚焦修改。                                    |
+| `verify`              | 交付前检查行为                               | 真实入口的运行证据，以及尚未验证的部分。                        |
+| `quality-tooling`     | 新增成员、迁 workspace、接入 lint 或依赖边界 | 按受影响成员选择工具，验证合法与违规场景。                      |
+| `release-engineering` | 版本建议、打包或发版演练                     | 兼容性说明、原生产物和独立消费者验证。                          |
 
 这些是按任务采用的方法。加载 skill 不会自动安装 Python、TypeScript 或 Rust 的工程工具；工具与版本由业务项目持有。查看[已有仓库采用规则](../pi/skills/quality-tooling/references/adoption.md)。
 
@@ -20,13 +21,14 @@ Agent Stack 通过根 `package.json` 的 `pi` 字段声明默认资源。安装�
 
 在 Pi 中输入 `/stack`，补全说明会列出四个动作。动作后可以写任务，也可以省略任务，沿用当前对话。
 
-| 你想做什么            | 输入示例                              | 得到什么                                               |
-| --------------------- | ------------------------------------- | ------------------------------------------------------ |
-| 先想清楚怎么做        | `/stack plan 给 worker 增加取消功能`  | 需求范围、实施步骤和可观察的验收条件。                 |
-| 按确认的方案动手      | `/stack implement`                    | 在约定范围内修改代码，并检查结果。                     |
-| 检查改动是否达标      | `/stack verify 取消后不会再发起修复`  | 从项目真实入口运行检查，报告通过、失败或未覆盖的行为。 |
-| 回顾一次决策          | `/stack retro 为什么漏掉了迟到的回调` | 一条可复用的经验草案和检验方法。                       |
-| 交给 Agent 判断下一步 | `/stack 加一个 Rust 成员` 或 `/stack` | 新需求先确认理解，已有任务继续推进。                   |
+| 你想做什么             | 输入示例                                            | 得到什么                                                              |
+| ---------------------- | --------------------------------------------------- | --------------------------------------------------------------------- |
+| 先想清楚怎么做         | `/stack plan 给 worker 增加取消功能`                | 需求范围、实施步骤和可观察的验收条件。                                |
+| 按确认的方案动手       | `/stack implement`                                  | 在约定范围内修改代码，并检查结果。                                    |
+| 检查改动是否达标       | `/stack verify 取消后不会再发起修复`                | 从项目真实入口运行检查，报告通过、失败或未覆盖的行为。                |
+| 回顾一次决策           | `/stack retro 为什么漏掉了迟到的回调`               | 一条可复用的经验草案和检验方法。                                      |
+| 交给 Agent 判断下一步  | `/stack 加一个 Rust 成员` 或 `/stack`               | 新需求先确认理解，已有任务继续推进。                                  |
+| 启动或管理 UI 原型预览 | `/proto start [目录]`、`/proto open`、`/proto stop` | 启动本地原型服务，在输入框上方常驻显示真实 URL 与 `react-grab` 提示。 |
 
 单独输入 `/stack` 会继续已确认且未完成的任务。`/retro` 仍可用于复盘。日常验收用 `/stack verify`，直接操作特定工具时可查看[可选验证包的专用入口](../pi/skills/verify/references/verification-paths.md)。
 
@@ -36,11 +38,11 @@ Agent Stack 通过根 `package.json` 的 `pi` 字段声明默认资源。安装�
 
 [使用指南的插件表](quickstart.md#随包插件)列出每个插件的入口和前置条件。服务凭证、桌面权限和个人偏好留在设备上；包内不包含这些状态。
 
-共享开发约定通过 `before_agent_start` 追加到 Pi 已有 system prompt，相同内容只追加一次。当前没有自动收尾 lint 扩展；检查由 Agent 在编码回合按需运行。详见[生命周期](pi-workflow.md)与[收尾提案](quality-hooks.md)。
+共享开发约定通过 `before_agent_start` 追加到 Pi 已有 system prompt，相同内容只追加一次。UI 原型扩展 [ui-prototype.ts](../pi/extensions/ui-prototype.ts) 提供 `/proto [start [目录] | open | stop | status]` 与同名预览工具：启动本地原型服务后，自动解析真实监听 URL 并在 Pi 输入框上方常驻显示预览地址与 `react-grab` 抓取提示，停止或退出 Pi 时自动回收进程。当前没有自动收尾 lint 扩展；检查由 Agent 在编码回合按需运行。详见[生命周期](pi-workflow.md)与[收尾提案](quality-hooks.md)。
 
 ### 配置子 Agent
 
-通过 `pi install` 登记 Agent Stack 后，七个原生子 Agent 使用下列默认值。角色使用 `openai-codex` 提供方，只有 Terra 角色默认请求 Fast 服务（默认 Priority）。Pi 1.7.0 内置三个模型的目录项，Pi 1.5.2 的内置目录缺少这两个 6.2 模型。运行角色需要账户能访问对应模型。主会话仍由用户选择模型。
+通过 `pi install` 登记 Agent Stack 后，七个原生子 Agent 使用下列默认值。角色使用 `openai-codex` 提供方，只有 Terra 角色默认请求 Fast 服务（默认 Priority）。Pi 1.7.0 及以上版本内置三个模型的目录项，Pi 1.5.2 的内置目录缺少这两个 6.2 模型。运行角色需要账户能访问对应模型。主会话仍由用户选择模型。
 
 | 角色                           | 默认模型      | 推理强度 |
 | ------------------------------ | ------------- | -------- |
@@ -85,7 +87,7 @@ acceptanceRole: read-only
 
 ## Modern Web Guidance
 
-包内默认加载上游 `modern-web-guidance` 和 `chrome-extensions` 两个 skill，来自 npm 固定版 `modern-web-guidance@1.0.3` 的原始资源。Web UI、浏览器 API 和扩展开发按对应 skill 使用。资源、搜索索引和 Node CLI 均随包携带，Node 版本要求为 22 以上（本包要求 24 以上）。
+包内默认加载上游 `modern-web-guidance` 和 `chrome-extensions` 两个 skill，来自 npm 固定版 `modern-web-guidance@1.0.4` 的原始资源。Web UI、浏览器 API 和扩展开发按对应 skill 使用。资源、搜索索引和 Node CLI 均随包携带，Node 版本要求为 22 以上（本包要求 24 以上）。
 
 上游示例里的 `npx ...@latest` 可能联网下载新版本。要使用随包版本，从 Pi 显示的 `modern-web-guidance/SKILL.md` 所在目录找到 `modern-web.mjs`，在任意业务目录运行：
 

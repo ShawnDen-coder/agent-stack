@@ -16,7 +16,7 @@ import * as tar from "tar";
 
 const [archive, executable] = process.argv.slice(2);
 if (!archive || !executable)
-  throw Error("Expected tarball and Pi 1.7.0 executable");
+  throw Error("Expected tarball and Pi 1.9.1 executable");
 const tempRoot = await realpath(process.env.RUNNER_TEMP || tmpdir());
 const archivePath = await realpath(resolve(archive));
 const executablePath = await realpath(resolve(executable));

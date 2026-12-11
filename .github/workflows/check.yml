@@ -25,12 +25,12 @@ jobs:
           check-latest: true
           package-manager-cache: false
       # pnpm 12 needs its install script to configure the Windows native entry.
-      - run: npm install --global pnpm@12.25.1
+      - run: npm install --global pnpm@12.29.0
       - name: Verify pinned pnpm
         shell: bash
         run: |
           pnpm_version="$(pnpm --version)"
-          test "$pnpm_version" = "12.25.1"
+          test "$pnpm_version" = "12.29.0"
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm check
       - name: Verify npm package in isolation
@@ -50,7 +50,7 @@ jobs:
           pnpm pack --skip-manifest-obfuscation --out $archive | Out-Null
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $runtime = Join-Path $env:RUNNER_TEMP 'pi-runtime'
-          npm install --prefix $runtime --ignore-scripts --no-audit --no-fund '@earendil-works/pi-coding-agent@1.7.0'
+          npm install --prefix $runtime --ignore-scripts --no-audit --no-fund '@earendil-works/pi-coding-agent@1.9.1'
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           $cli = Join-Path $runtime 'node_modules/@earendil-works/pi-coding-agent/dist/bundle/cli.js'
           node scripts/verify-pi-lifecycle.mjs $archive $cli

@@ -37,7 +37,7 @@ pnpm docs:preview
 
 `docs/site/content/` 是生成目录，`dist/docs/` 是构建目录，两者均不提交。文档工具只放在开发依赖，站点产物不随 Pi 包发布。
 
-当前使用 Rspress 2.1.5 与 rspress-plugin-mermaid 2.0.0。插件采用 Mermaid 12，要求支持 ES2024 的浏览器（Safari 17.4+）；站点显式使用 `layout: "dagre"` 与 `look: "classic"` 保留已有图形布局风格，明暗主题仍随站点切换。升级后需在浏览器中确认流程图，不能只看构建是否成功。[插件兼容性说明](https://github.com/rstackjs/rspress-plugins/tree/main/packages/rspress-plugin-mermaid#mermaid-12-compatibility)
+当前使用 Rspress 2.2.0 与 rspress-plugin-mermaid 2.0.0。插件采用 Mermaid 12，要求支持 ES2024 的浏览器（Safari 17.4+）；站点显式使用 `layout: "dagre"` 与 `look: "classic"` 保留已有图形布局风格，明暗主题仍随站点切换。升级后需在浏览器中确认流程图，不能只看构建是否成功。[插件兼容性说明](https://github.com/rstackjs/rspress-plugins/tree/main/packages/rspress-plugin-mermaid#mermaid-12-compatibility)
 
 ## GitHub Pages 部署
 

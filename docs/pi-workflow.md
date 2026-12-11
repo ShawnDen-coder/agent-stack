@@ -1,8 +1,8 @@
 # Pi 生命周期与工程工具
 
-当前包注册了一个 Pi 事件处理器：`before_agent_start`。编码期间的提醒、选型与验收由 coding Agent 按任务选择；第三张图描述拟议的收尾扩展。事件顺序依据 [Pi 1.7.0 官方扩展文档](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/docs/extensions.md#understand-the-lifecycle)。
+当前包提供两个原生扩展：[coding-agent.ts](../pi/extensions/coding-agent.ts) 在 `before_agent_start` 追加共享开发约定；[ui-prototype.ts](../pi/extensions/ui-prototype.ts) 在 `session_start` / `session_shutdown` 管理本地原型预览服务，并提供 `/proto` 命令与 `ui_prototype_preview` 工具以常驻展示真实 URL 与 `react-grab` 提示。编码期间的提醒、选型与验收由 coding Agent 按任务选择；第三张图描述拟议的收尾扩展。事件顺序依据 [Pi 1.7.0 官方扩展文档](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/docs/extensions.md#understand-the-lifecycle)。
 
-维护端的 `just pi-check` 对 1.7.0 另跑一个离线回合，以本地确定性 provider 记录真实事件顺序，确认 provider 同时收到项目约定和一次共享 Agent 指引。验收还通过测试扩展主动中止回合，核对它跳过 agent_before_settle；已启动 lint 进程的取消与诊断续跑属于下方提案。
+维护端的 `just pi-check` 对 1.9.1 另跑一个离线回合，以本地确定性 provider 记录真实事件顺序，确认 provider 同时收到项目约定和一次共享 Agent 指引。验收还通过测试扩展主动中止回合，核对它跳过 agent_before_settle；已启动 lint 进程的取消与诊断续跑属于下方提案。
 
 ## 一次请求经过哪些事件
 
@@ -19,7 +19,7 @@ flowchart TD
     expand --> inject
     inject --> run["agent_start"]
     run --> turn["turn_start：模型选择下一步"]
-    turn --> skills["按需读取 shape、implement、quality-tooling、verify 或 release-engineering"]
+    turn --> skills["按需读取 shape、ui-prototype、implement、quality-tooling、verify 或 release-engineering"]
     skills -->|需要操作| tool["tool_call → 执行 read、edit、write 或 bash → tool_result"]
     skills -->|直接回复| turnEnd["turn_end"]
     tool --> turnEnd

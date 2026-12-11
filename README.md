@@ -20,10 +20,10 @@
 
 ## 快速开始
 
-准备 Node.js 24+、pnpm 12.25.1 和 Pi。尚未安装 Pi 时：
+准备 Node.js 24+、pnpm 12.29.0 和 Pi。尚未安装 Pi 时：
 
 ```sh
-npm install --global @earendil-works/pi-coding-agent@1.7.0
+npm install --global @earendil-works/pi-coding-agent@1.9.1
 ```
 
 下载并登记本地工作副本：
@@ -41,12 +41,12 @@ pi install .
 
 ## 包里有什么
 
-| 资源              | 作用                                                                   |
-| ----------------- | ---------------------------------------------------------------------- |
-| 开发约定          | 保留 Pi 与项目已有上下文，按确认的需求范围推进。                       |
-| Skills 与 prompts | 规划需求、实施改动、验收行为、复盘决策，以及工程工具接入和发布演练。   |
-| 三语言工程样板    | 按需采用 worker、workspace、lint、测试和依赖边界检查。                 |
-| 随包插件          | macOS 桌面操作、子 Agent、上下文压缩、网页访问、结构化提问和文件搜索。 |
+| 资源              | 作用                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| 开发约定          | 保留 Pi 与项目已有上下文，按确认的需求范围推进。                                                  |
+| Skills 与 prompts | 规划需求、UI 原型快速迭代、实施改动、验收行为、复盘决策，以及工程工具接入和发布演练。             |
+| 工程与原型样板    | 按需采用三语言 worker/workspace/lint/依赖边界样板，以及 Vite + React + `react-grab` UI 原型底座。 |
+| 随包扩展与插件    | 原型常驻预览（`/proto`）、macOS 桌面操作、子 Agent、上下文压缩、网页访问、结构化提问和文件搜索。  |
 
 [资源与加载范围](docs/resources.md) · [插件入口及本机要求](docs/quickstart.md#随包插件)
 
@@ -59,6 +59,7 @@ pi install .
 | 了解默认和可选资源       | [Skills 与快捷入口](docs/resources.md)                                                                                       |
 | 解决加载、插件或检查问题 | [常见问题](docs/troubleshooting.md)                                                                                          |
 | 理解 Pi 事件与工具选择   | [生命周期](docs/pi-workflow.md)                                                                                              |
+| 快速迭代 UI 原型         | [UI 原型样板](pi/skills/ui-prototype/templates/react-grab/README.md)与 [ui-prototype skill](pi/skills/ui-prototype/SKILL.md) |
 | 给已有项目接入工具       | [采用规则](pi/skills/quality-tooling/references/adoption.md)与[三语言样板](pi/skills/quality-tooling/templates/README.md)    |
 | 约束模块依赖             | [L0–L4 契约](pi/skills/dependency-layers/references/contract.md)与[验证夹具](pi/skills/dependency-layers/fixtures/README.md) |
 | 演练业务包发版           | [各语言发版流程](pi/skills/release-engineering/references/languages.md)                                                      |

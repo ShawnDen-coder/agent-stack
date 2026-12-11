@@ -24,7 +24,7 @@
   "engines": {
     "node": ">=24.0.0"
   },
-  "packageManager": "pnpm@12.25.1",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "typecheck": "tsc --noEmit && tsc --project docs/site/tsconfig.json",
     "lint": "biome check .",
@@ -39,13 +39,13 @@
     "docs:preview": "rspress preview --config docs/site/rspress.config.ts --host 127.0.0.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "@rspress/core": "2.1.5",
-    "@types/node": "26.6.11",
-    "agent-formal-verify": "0.4.24",
+    "@biomejs/biome": "2.6.10",
+    "@rspress/core": "2.2.0",
+    "@types/node": "26.6.12",
+    "agent-formal-verify": "0.4.29",
     "rspress-plugin-mermaid": "2.0.0",
     "semver": "7.8.6",
-    "tar": "8.0.4",
+    "tar": "8.1.7",
     "typescript": "7.0.2",
     "yaml": "2.9.1"
   },
@@ -57,6 +57,7 @@
     },
     "extensions": [
       "./pi/extensions/coding-agent.ts",
+      "./pi/extensions/ui-prototype.ts",
       "./node_modules/pi-computer-use/src/index.ts",
       "./node_modules/pi-subagents/bundle/index.js",
       "./node_modules/billion-context/dist/agent/billion-context.js",
@@ -66,6 +67,7 @@
     ],
     "skills": [
       "./pi/skills/shape",
+      "./pi/skills/ui-prototype",
       "./pi/skills/implement",
       "./pi/skills/verify",
       "./pi/skills/quality-tooling",
@@ -93,8 +95,8 @@
     "@ff-labs/pi-fff": "0.11.0",
     "@juicesharp/rpiv-ask-user-question": "2.16.0",
     "acorn": "8.19.0",
-    "billion-context": "0.1.218",
-    "modern-web-guidance": "1.0.3",
+    "billion-context": "0.1.219",
+    "modern-web-guidance": "1.0.4",
     "pi-computer-use": "0.1.0",
     "pi-subagents": "0.90.0",
     "pi-web-access": "0.48.0"

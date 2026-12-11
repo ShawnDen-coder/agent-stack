@@ -9,7 +9,7 @@ if (process.platform === "win32")
   throw Error("Locked Pi tarball verification requires macOS or Linux");
 const root = resolve(import.meta.dirname, "..");
 const archive = resolve(process.argv[2]);
-const versions = ["1.5.2", "1.7.0"];
+const versions = ["1.5.2", "1.9.1"];
 for (const version of versions) {
   const temporary = mkdtempSync(join(tmpdir(), "agent-stack-locked-pi-"));
   try {
@@ -35,7 +35,7 @@ for (const version of versions) {
       [join(root, "scripts/verify-pi-package.mjs"), archive, entry],
       { cwd: root, stdio: "inherit" },
     );
-    if (version === "1.7.0") {
+    if (version === "1.9.1") {
       execFileSync(
         process.execPath,
         [join(root, "scripts/verify-pi-lifecycle.mjs"), archive, entry],

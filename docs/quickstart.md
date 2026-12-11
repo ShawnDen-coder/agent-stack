@@ -5,11 +5,11 @@
 先在终端运行 `node --version` 和 `pi --version`。本包使用 Node.js 24+。如果还没有 Pi，可用 npm 安装已在本包验收的版本：
 
 ```sh
-npm install --global @earendil-works/pi-coding-agent@1.7.0
+npm install --global @earendil-works/pi-coding-agent@1.9.1
 pi --version
 ```
 
-使用本地工作副本时，准备 pnpm 12.25.1，在 **Agent Stack 仓库根目录**安装锁定的插件依赖并登记工作副本：
+使用本地工作副本时，准备 pnpm 12.29.0，在 **Agent Stack 仓库根目录**安装锁定的插件依赖并登记工作副本：
 
 ```sh
 pnpm install --prod --frozen-lockfile --ignore-scripts
@@ -37,6 +37,8 @@ pi
 | `@juicesharp/rpiv-ask-user-question` | Agent 可调用 `ask_user_question` 在交互会话中展示选项。                                                                             |
 | `@ff-labs/pi-fff`                    | 输入 `/fff-health` 查看原生文件搜索状态。发布包包含 Windows x64 和 ARM64 搜索库。                                                   |
 
+本包另外内置 `ui-prototype` 扩展，输入 `/proto start [目录]`（或由 Agent 调用 `ui_prototype_preview`）即可托管原型预览服务，并在输入框上方常驻显示真实本地 URL 与 `react-grab` 抓取提示。
+
 全新安装发布版时，只需登记 Agent Stack。此前逐个安装过插件的用户，可先用 `pi list` 核对原有来源。决定改用随包版本后，在原登记范围逐个移除重复项，例如用户级 `pi remove npm:pi-subagents`，完成后重启 Pi。插件更新随 Agent Stack 版本交付。为业务项目配置子 Agent 或随包分发角色，见[子 Agent 的配置位置](resources.md#配置子-agent)。
 
 ## 从只读检查走到持续采用
@@ -57,7 +59,7 @@ pi install --local ../agent-stack
 pi
 ```
 
-这一步将包来源写入业务项目的 `.pi/settings.json`。重新启动交互式 Pi，检查项目资源并在信任提示中选择是否加载。在受信任项目里用 `pi list` 查看 Project packages。Pi 1.7.0 在未受信任的项目中可能显示空列表；确认愿意为本次命令信任当前目录时，可用 `pi list --approve` 复核。撤销时在同一受信任的目录运行 `pi remove --local ../agent-stack`；若只授予单次信任，撤销命令也需要 `--approve`。
+这一步将包来源写入业务项目的 `.pi/settings.json`。重新启动交互式 Pi，检查项目资源并在信任提示中选择是否加载。在受信任项目里用 `pi list` 查看 Project packages。Pi 1.7.0 及以上版本在未受信任的项目中可能显示空列表；确认愿意为本次命令信任当前目录时，可用 `pi list --approve` 复核。撤销时在同一受信任的目录运行 `pi remove --local ../agent-stack`；若只授予单次信任，撤销命令也需要 `--approve`。
 
 若只想试一次，可在同一业务目录运行 `pi -e ../agent-stack`，作用范围仅限本次会话。要使用随包的子 Agent 模型配置，请按上文登记包来源，以便 `pi-subagents` 发现角色目录。
 
