@@ -12,6 +12,7 @@ test("root manifest exposes the Pi workflow resources", async () => {
   );
   assert.equal(Object.hasOwn(rootManifest, "bin"), false);
   assert(rootManifest.pi.skills.includes("./pi/skills/quality-tooling"));
+  assert(rootManifest.pi.skills.includes("./pi/skills/ui-prototype"));
   assert.ok(rootManifest.pi.skills.length > 0);
   assert.equal(
     new Set(rootManifest.pi.skills).size,
@@ -21,12 +22,23 @@ test("root manifest exposes the Pi workflow resources", async () => {
   assert(
     rootManifest.pi.extensions.includes("./pi/extensions/coding-agent.ts"),
   );
+  assert(
+    rootManifest.pi.extensions.includes("./pi/extensions/ui-prototype.ts"),
+  );
   assert(rootManifest.pi.prompts.includes("./pi/prompts/retro.md"));
   assert(rootManifest.pi.prompts.includes("./pi/prompts/stack.md"));
   for (const path of rootManifest.pi.skills.filter((path) =>
     path.startsWith("./pi/skills/"),
   ))
     assert.ok((await stat(join(repo, path, "SKILL.md"))).isFile());
+  for (const templateFile of [
+    "pi/skills/ui-prototype/templates/react-grab/package.json",
+    "pi/skills/ui-prototype/templates/react-grab/AGENTS.md",
+    "pi/skills/ui-prototype/templates/react-grab/DESIGN.md",
+    "pi/skills/ui-prototype/templates/react-grab/src/main.tsx",
+    "pi/skills/ui-prototype/templates/react-grab/src/App.tsx",
+  ])
+    assert.ok((await stat(join(repo, templateFile))).isFile());
   assert.ok((await stat(join(repo, "pi/prompts/retro.md"))).isFile());
 });
 

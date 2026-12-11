@@ -4,7 +4,7 @@
 
 ## 同一 crate 的相邻层检查
 
-可选 ArchUnitRust（crate 名 `archunit`）作为业务 crate 的开发依赖。以下测试按 0.0.4 API 编写，放在目标项目的 `tests/architecture.rs`。示例把四个生产文件分别映射到层；实际项目可将选择器换成目录，并把 `lib.rs`、`main.rs`、其他 bin 和重导出入口列入模块表，说明纯结构声明的处理方式。只有三层时省去 L4 的声明和约束。[ArchUnitRust 分层 API](https://docs.rs/archunit/0.0.4/archunit/#named-layer-policies)
+可选 ArchUnitRust（crate 名 `archunit`）作为业务 crate 的开发依赖。以下测试按 0.0.8 API 编写，放在目标项目的 `tests/architecture.rs`。示例把四个生产文件分别映射到层；实际项目可将选择器换成目录，并把 `lib.rs`、`main.rs`、其他 bin 和重导出入口列入模块表，说明纯结构声明的处理方式。只有三层时省去 L4 的声明和约束。[ArchUnitRust 分层 API](https://docs.rs/archunit/0.0.8/archunit/#named-layer-policies)
 
 完整可执行样例见 [tests/architecture.rs](../fixtures/rust/tests/architecture.rs)。
 

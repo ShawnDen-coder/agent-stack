@@ -11,20 +11,20 @@ pnpm check
 
 ## 依赖版本与升级
 
-2026-12-02 核对了 npm、PyPI、crates.io 和官方 GitHub Releases 的稳定版本。根依赖继续使用精确版本，传递依赖由 `pnpm-lock.yaml` 固定；以 manifest、锁文件及 CI 配置为执行依据。
+2026-12-12 核对了 npm、PyPI、crates.io 和官方 GitHub Releases 的稳定版本。根依赖继续使用精确版本，传递依赖由 `pnpm-lock.yaml` 固定；以 manifest、锁文件及 CI 配置为执行依据。
 
 | 范围               | 当前版本                                                                    |
 | ------------------ | --------------------------------------------------------------------------- |
-| 包管理器与静态检查 | pnpm 12.25.1、Biome 2.6.9、TypeScript 7.0.2、`@types/node` 26.6.11          |
-| 文档站             | Rspress 2.1.5、rspress-plugin-mermaid 2.0.0                                 |
-| 打包与配置工具     | semver 7.8.6、tar 8.0.4、yaml 2.9.1                                         |
-| Python 样板与验收  | Ruff 0.17.6、pytest 9.2.0、Import Linter 2.17、uv 0.13.12、hatchling 1.33.0 |
+| 包管理器与静态检查 | pnpm 12.29.0、Biome 2.6.10、TypeScript 7.0.2、`@types/node` 26.6.12         |
+| 文档站             | Rspress 2.2.0、rspress-plugin-mermaid 2.0.0                                 |
+| 打包与配置工具     | semver 7.8.6、tar 8.1.7、yaml 2.9.1                                         |
+| Python 样板与验收  | Ruff 0.17.7、pytest 9.2.0、Import Linter 2.17、uv 0.13.14、hatchling 1.33.0 |
 | 任务与版本工具     | just 1.59.0、Cocogitto 7.0.0                                                |
-| 依赖边界验收       | dependency-cruiser 18.9.0、独立分析用 TypeScript 6.0.3、ArchUnitRust 0.0.4  |
+| 依赖边界验收       | dependency-cruiser 18.9.1、独立分析用 TypeScript 6.0.3、ArchUnitRust 0.0.8  |
 
-当时随包的 Pi 插件和验收用 Pi 1.7.0 在此次核对时已是最新稳定版，版本保持不变；Pi 1.5.2 继续作为兼容性验收基线。Node 运行下限仍是 24，类型声明版本不代表提高运行下限。GitHub Actions 更新到官方稳定发布的固定 SHA。
+验收用 Pi 更新至 1.9.1，Pi 1.5.2 继续作为兼容性验收基线。Node 运行下限仍是 24，类型声明版本不代表提高运行下限。GitHub Actions 保持官方稳定发布的固定 SHA。
 
-TypeScript 6.0.3 是有验证依据的例外：dependency-cruiser 18.9.0 不支持 TypeScript 7.0 的编译器 API，实测会输出空图。CI 因此在独立目录安装最新兼容的 6.x，根项目和工程样板使用 7.0.2。兼容范围与升级条件见[检查器兼容性](../pi/skills/dependency-layers/references/dependency-cruiser.md#检查器兼容性)。
+TypeScript 6.0.3 是有验证依据的例外：dependency-cruiser 18.9.1 仍不支持 TypeScript 7.0 的编译器 API，实测会输出空图。CI 因此在独立目录安装最新兼容的 6.x，根项目和工程样板使用 7.0.2。兼容范围与升级条件见[检查器兼容性](../pi/skills/dependency-layers/references/dependency-cruiser.md#检查器兼容性)。
 
 升级时先运行 `pnpm outdated` 核对直接依赖，再用 `pnpm update --latest --ignore-scripts` 更新并审查主要版本变化。pnpm 自身升级后，先用 `pnpm install --no-frozen-lockfile --ignore-scripts` 同步包管理器锁信息，再验证冻结安装。同步样板、CI 与文档后，执行 `pnpm check`、文档构建、tarball 验证及真实 Pi 加载；样板工具有改动时，从同一 tarball 重跑对应的正反例。不要用强制覆盖所有传递依赖的方式越过上游兼容范围。
 
@@ -65,6 +65,6 @@ node scripts/verify-locked-pi-package.mjs release/package.tgz
 - `just layers` 验 Import Linter、dependency-cruiser 和 Cargo 架构测试。需事先在 PATH 准备相应工具；CI 使用 [固定工具环境](../.github/actions/verify-engineering/action.yml)。
 - `just release-fixtures` 在临时目录构建 wheel/sdist、npm tgz 和 .crate，并从独立消费者执行。需 uv、pnpm、npm、Node 24、Cargo 和 just。
 - `just eval-quality` 运行[混合仓库范围评分器](../pi/evals/quality-adoption/README.md)，含一次检查、持续接入和越界修改反例。真实模型的选择另按同页协议记录。
-- `just pi-check` 在 Pi 1.5.2 和 1.7.0 上验证包加载；在 1.7.0 上还用本地 provider 检查四个 `/stack` 动作的参数传递、单独输入 `/stack verify` 时的上下文、正常回合的事件顺序、指引注入和零工具调用。`just release-check` 依序执行本地门禁、打包与以上验收，适用于 macOS 或 Linux。Windows CI 也会用 Pi 1.7.0 加载新打出的包，检查插件注册。
+- `just pi-check` 在 Pi 1.5.2 和 1.9.1 上验证包加载；在 1.9.1 上还用本地 provider 检查四个 `/stack` 动作的参数传递、单独输入 `/stack verify` 时的上下文、正常回合的事件顺序、指引注入和零工具调用。`just release-check` 依序执行本地门禁、打包与以上验收，适用于 macOS 或 Linux。Windows CI 也会用 Pi 1.9.1 加载新打出的包，检查插件注册。
 
 本包的 tag、SemVer、预发布渠道、GHR 资产校验和部分发布的处理见[版本与 GitHub Release](../pi/skills/release-engineering/references/version-release.md)。三语言业务项目按[各自的原生发布流程](../pi/skills/release-engineering/references/languages.md)选择交付入口。

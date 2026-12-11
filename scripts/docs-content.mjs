@@ -33,6 +33,11 @@ export const groups = [
         "pi/skills/quality-tooling/templates/README.md",
         "/workflow/templates/",
       ],
+      [
+        "UI 原型样板",
+        "pi/skills/ui-prototype/templates/react-grab/README.md",
+        "/workflow/ui-prototype/",
+      ],
     ],
   },
   {
