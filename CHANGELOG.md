@@ -1,6 +1,16 @@
 # Changelog
 
 - - -
+## 0.6.0 - 2026-12-11
+#### Features
+- bundle web guidance and strengthen writing evals - (955b014) - ShawnDen-coder
+- guide code naming and evaluate writing with paired reviews - (6cf40d0) - ShawnDen-coder
+#### Bug Fixes
+- verify encoded payloads and async completion in writing evals - (e2823ce) - ShawnDen-coder
+- preserve pnpm release-age checks for bundled web guidance - (9ddb905) - ShawnDen-coder
+
+- - -
+
 ## 0.5.0 - 2026-12-05
 #### Features
 - expose workflow stages through /stack and guide verification - (7f30827) - ShawnDen-coder
