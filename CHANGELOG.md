@@ -1,6 +1,14 @@
 # Changelog
 
 - - -
+## 0.7.0 - 2026-12-11
+#### Features
+- add ui-prototype workflow, /proto preview extension, and dependency upgrades - (b2a5d75) - ShawnDen-coder
+#### Bug Fixes
+- ensure ui-prototype extension and test work on Windows - (590d6dd) - ShawnDen-coder
+
+- - -
+
 ## 0.6.0 - 2026-12-11
 #### Features
 - bundle web guidance and strengthen writing evals - (955b014) - ShawnDen-coder
