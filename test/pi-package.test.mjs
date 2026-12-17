@@ -20,13 +20,41 @@ test("root manifest exposes the Pi workflow resources", async () => {
   );
   assert(!rootManifest.pi.skills.includes("./pi/skills/dependency-layers"));
   assert(
+    !rootManifest.pi.skills.includes("./pi/skills/liquid-glass-design-spec"),
+  );
+  assert(!rootManifest.pi.skills.includes("./pi/skills/writing-collaboration"));
+  assert(
+    !rootManifest.pi.skills.includes(
+      "./node_modules/modern-web-guidance/skills/modern-web-guidance",
+    ),
+  );
+  assert(
+    !rootManifest.pi.skills.includes(
+      "./node_modules/modern-web-guidance/skills/chrome-extensions",
+    ),
+  );
+  assert(
     rootManifest.pi.extensions.includes("./pi/extensions/coding-agent.ts"),
   );
   assert(
     rootManifest.pi.extensions.includes("./pi/extensions/ui-prototype.ts"),
   );
+  assert(
+    rootManifest.pi.extensions.includes("./pi/extensions/dynamic-skills.ts"),
+  );
+  assert(rootManifest.pi.prompts.includes("./pi/prompts/start.md"));
   assert(rootManifest.pi.prompts.includes("./pi/prompts/retro.md"));
-  assert(rootManifest.pi.prompts.includes("./pi/prompts/stack.md"));
+  assert(!rootManifest.pi.prompts.includes("./pi/prompts/stack.md"));
+  assert(!rootManifest.pi.prompts.includes("./pi/prompts/plan.md"));
+  assert(!rootManifest.pi.prompts.includes("./pi/prompts/impl.md"));
+  assert(!rootManifest.pi.prompts.includes("./pi/prompts/verify.md"));
+  assert(
+    rootManifest.pi.extensions.includes(
+      "./node_modules/pi-antigravity/src/index.ts",
+    ),
+  );
+  assert(rootManifest.bundleDependencies.includes("pi-antigravity"));
+  assert(!rootManifest.bundleDependencies.includes("billion-context"));
   for (const path of rootManifest.pi.skills.filter((path) =>
     path.startsWith("./pi/skills/"),
   ))
@@ -42,17 +70,17 @@ test("root manifest exposes the Pi workflow resources", async () => {
   assert.ok((await stat(join(repo, "pi/prompts/retro.md"))).isFile());
 });
 
-test("packaged native subagents declare their Codex model and Fast tier", async () => {
+test("packaged native subagents declare their Google AI Ultra Gemini 4 tiers", async () => {
   const { pi } = JSON.parse(await readFile(join(repo, "package.json"), "utf8"));
   const [directory] = pi.subagents.agents;
   const roles = [
-    ["worker", "gpt-6.1-terra", "medium"],
-    ["scout", "gpt-6.1-terra", "medium"],
-    ["delegate", "gpt-6.1-terra", "medium"],
-    ["researcher", "gpt-6.1-terra", "high"],
-    ["reviewer", "gpt-6.2-sol", "high"],
-    ["evidence-auditor", "gpt-6.2-sol", "high"],
-    ["oracle", "gpt-6.2-astra", "xhigh"],
+    ["scout", "gemini-4-hydrogen", "medium"],
+    ["worker", "gemini-4-neon", "medium"],
+    ["delegate", "gemini-4-neon", "medium"],
+    ["researcher", "gemini-4-neon", "high"],
+    ["reviewer", "gemini-4-carbon", "high"],
+    ["evidence-auditor", "gemini-4-carbon", "high"],
+    ["oracle", "gemini-4-carbon", "high"],
   ];
   for (const [name, model, thinking] of roles) {
     const file = join(repo, directory, `${name}.md`);
@@ -61,13 +89,9 @@ test("packaged native subagents declare their Codex model and Fast tier", async 
       definition.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/)[1],
     );
     assert.equal(header.name, name);
-    assert.equal(header.model, `openai-codex/${model}`, name);
+    assert.equal(header.model, `google-ai-ultra/${model}`, name);
     assert.equal(header.thinking, thinking, name);
-    assert.equal(
-      header.fast,
-      model === "gpt-6.1-terra" ? true : undefined,
-      name,
-    );
+    assert.equal(header.fast, undefined, name);
     if (name === "researcher" || name === "evidence-auditor") {
       const extension = join(dirname(file), header.subagentOnlyExtensions);
       assert.equal(

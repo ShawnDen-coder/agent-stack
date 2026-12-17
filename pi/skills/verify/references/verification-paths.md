@@ -10,7 +10,7 @@
 
 ## 在 Pi 中调用
 
-日常验收可以直接输入 `/stack verify 保存设置并刷新后，选择仍然保留`。要操作某个验证器或使用项目既有命令时，再按下面的入口执行。
+日常验收可以直接输入 `/start verify 保存设置并刷新后，选择仍然保留`。要操作某个验证器或使用项目既有命令时，再按下面的入口执行。
 
 - **TLA+ 或 Lean**。项目已启用 `agent-formal-verify` 时，可用 `/skill:formal-verify 检查取消后是否仍会请求修复`。选用该包时，Pi 的项目级安装命令是 `pi install -l npm:agent-formal-verify`。安装 skill 后仍需准备所选验证器，TLC 需要 Java 和 `tla2tools.jar`，Lean 使用项目声明的工具链。已有项目命令也可独立执行。[上游工作流](https://github.com/michael-denyer/agent-formal-verify)
 - **交互式 Lean 开发**。项目已启用 `@ocramz/pi-lean4` 时，可用 `/lean` 查询语言服务器状态，编写证明时读取目标和诊断。最终使用该项目的 `lake build` 目标复核。[Pi 扩展](https://www.npmjs.com/package/@ocramz/pi-lean4)

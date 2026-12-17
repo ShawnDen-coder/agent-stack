@@ -71,6 +71,11 @@ try {
     "pi/extensions/coding-agent.ts",
     ...manifest.pi.prompts.map((path) => path.slice(2)),
     "pi/skills/dependency-layers/SKILL.md",
+    "pi/skills/liquid-glass-design-spec/SKILL.md",
+    "pi/skills/liquid-glass-design-spec/references/tokens.json",
+    "pi/skills/writing-collaboration/SKILL.md",
+    "pi/evals/ledger.json",
+    "pi/extensions/dynamic-skills.ts",
     "pi/evals/consumer-handoff/README.md",
     ...manifest.pi.skills
       .filter((path) => path.startsWith("./pi/skills/"))

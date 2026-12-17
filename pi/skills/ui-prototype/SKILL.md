@@ -14,8 +14,8 @@ description: 快速搭建并迭代可预览的 UI 原型；支持从手绘轮廓
 
 准备原型目录时按项目现状选择：
 
-1. **独立原型或新建原型子目录**：从同包样板 [templates/react-grab](templates/react-grab/README.md) 复制所需文件到目标目录，在目标目录安装依赖。启动预览时，若当前 Pi 会话暴露了 `ui_prototype_preview` 工具，优先用它启动（或让用户执行 `/proto start [目录]`），以便在 Pi 输入框上方常驻展示真实 URL 与 `react-grab` 抓取提示并在退出时自动回收进程；否则在目标目录运行 `npm run dev` / `pnpm dev`。
-2. **已有 React + Vite 前端项目**：不重复创建脚手架。在征得允许后，仅按需接入开发环境 `react-grab`（`if (import.meta.env.DEV) { void import("react-grab"); }`）以及 `references/`、`DESIGN.md` 约定。
+1. **独立原型或空项目单组件调优**：执行 `/proto init [目录]`（或让 Agent 调用 `ui_prototype_preview` 的 `action="init"`）将同包样板 [templates/react-grab](templates/react-grab/README.md) 复制到目标空目录，在目标目录安装依赖。若只调优单个组件，可直接在 `src/App.tsx` 挂载该组件并配合 `react-grab` 即时迭代，无需强行生成多变体。启动预览时优先使用 `/proto start [目录]`（或 `ui_prototype_preview` 的 `action="start"`），以便在 Pi 输入框上方常驻展示真实 URL 与 `react-grab` 抓取提示并在退出时自动回收进程。
+2. **已有前端项目（精确定位与修复）**：不重复创建脚手架。使用 `/grab attach [目录]`（或让 Agent 调用 `react_grab_inspect`）识别框架（Vite / Next.js / React）和入口文件；在征得允许后，通过 `npx grab@latest init` 或仅开发环境条件加载（如 Vite 的 `if (import.meta.env.DEV) { void import("react-grab"); }`、Next.js 的 `NODE_ENV === "development"` `<Script>`）接入 `react-grab`，再用 `/grab start [目录]` 托管预览。
 3. **保留仓库边界**：原型所需依赖、锁文件和构建产物全部留在目标项目或临时原型目录，不写入无关仓库或工具包本身。
 
 ## 起手原料处理与解耦

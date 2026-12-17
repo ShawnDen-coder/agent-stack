@@ -1,11 +1,15 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { access, readFile } from "node:fs/promises";
+import { access, cp, readdir, readFile } from "node:fs/promises";
 import { relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const WIDGET_KEY = "ui-prototype";
 const STATUS_KEY = "ui-prototype";
 const STARTUP_TIMEOUT_MS = 15_000;
 const ANSI_PATTERN = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g");
+const REACT_GRAB_TEMPLATE_DIR = fileURLToPath(
+  new URL("../skills/ui-prototype/templates/react-grab", import.meta.url),
+);
 
 export interface PiTheme {
   fg?: (color: string, text: string) => string;
@@ -58,16 +62,23 @@ export interface PiExtensionAPI {
   }) => void;
 }
 
+export type FrontendFramework =
+  "vite" | "next-app" | "next-pages" | "react" | "unknown";
+
 export interface PrototypeProjectInfo {
   hasPackageJson: boolean;
   hasReactGrab: boolean;
   hasDevScript: boolean;
   hasDesignDoc: boolean;
   packageManager: "pnpm" | "npm";
+  framework: FrontendFramework;
+  entryFile: string | undefined;
+  isEntryInjected: boolean;
 }
 
 export interface PrototypeServerState {
   status: "starting" | "running";
+  mode?: "proto" | "grab";
   directory: string;
   relativeDirectory: string;
   url: string | undefined;
@@ -76,7 +87,12 @@ export interface PrototypeServerState {
 }
 
 export interface ParsedProtoCommand {
-  action: "default" | "start" | "stop" | "open" | "status" | "help";
+  action: "default" | "init" | "start" | "stop" | "open" | "status" | "help";
+  directory: string | undefined;
+}
+
+export interface ParsedGrabCommand {
+  action: "default" | "attach" | "start" | "stop" | "open" | "status" | "help";
   directory: string | undefined;
 }
 
@@ -116,6 +132,28 @@ async function fileExists(path: string): Promise<boolean> {
   }
 }
 
+async function findFirstExistingFile(
+  directory: string,
+  candidates: string[],
+): Promise<string | undefined> {
+  for (const candidate of candidates) {
+    if (await fileExists(resolve(directory, candidate))) {
+      return candidate;
+    }
+  }
+  return undefined;
+}
+
+function hasDependency(
+  groups: Array<Record<string, unknown> | undefined>,
+  name: string,
+): boolean {
+  return groups.some(
+    (group) =>
+      typeof group === "object" && group !== null && Object.hasOwn(group, name),
+  );
+}
+
 export async function detectPrototypeProject(
   directory: string,
 ): Promise<PrototypeProjectInfo> {
@@ -139,23 +177,79 @@ export async function detectPrototypeProject(
       parsed.optionalDependencies,
       parsed.peerDependencies,
     ];
-    const hasReactGrab = dependencyGroups.some(
-      (group) =>
-        typeof group === "object" &&
-        group !== null &&
-        Object.hasOwn(group, "react-grab"),
-    );
+    const hasReactGrab = hasDependency(dependencyGroups, "react-grab");
+    const hasNext = hasDependency(dependencyGroups, "next");
+    const hasVite = hasDependency(dependencyGroups, "vite");
+    const hasReact = hasDependency(dependencyGroups, "react");
     const hasDevScript = typeof parsed.scripts?.dev === "string";
     const prefersPnpm =
       hasPnpmLock ||
       (typeof parsed.packageManager === "string" &&
         parsed.packageManager.startsWith("pnpm@"));
+
+    let framework: FrontendFramework = "unknown";
+    let entryFile: string | undefined;
+
+    if (hasNext) {
+      const appLayout = await findFirstExistingFile(directory, [
+        "src/app/layout.tsx",
+        "src/app/layout.jsx",
+        "app/layout.tsx",
+        "app/layout.jsx",
+      ]);
+      if (appLayout) {
+        framework = "next-app";
+        entryFile = appLayout;
+      } else {
+        framework = "next-pages";
+        entryFile = await findFirstExistingFile(directory, [
+          "src/pages/_document.tsx",
+          "src/pages/_document.jsx",
+          "pages/_document.tsx",
+          "pages/_document.jsx",
+        ]);
+      }
+    } else if (hasVite) {
+      framework = "vite";
+      entryFile = await findFirstExistingFile(directory, [
+        "src/main.tsx",
+        "src/main.jsx",
+        "src/main.ts",
+        "src/main.js",
+        "index.html",
+      ]);
+    } else if (hasReact) {
+      framework = "react";
+      entryFile = await findFirstExistingFile(directory, [
+        "src/main.tsx",
+        "src/main.jsx",
+        "src/index.tsx",
+        "src/index.jsx",
+      ]);
+    }
+
+    let isEntryInjected = false;
+    if (entryFile) {
+      try {
+        const entryContent = await readFile(
+          resolve(directory, entryFile),
+          "utf8",
+        );
+        isEntryInjected = entryContent.includes("react-grab");
+      } catch {
+        isEntryInjected = false;
+      }
+    }
+
     return {
       hasPackageJson: true,
       hasReactGrab,
       hasDevScript,
       hasDesignDoc,
       packageManager: prefersPnpm ? "pnpm" : "npm",
+      framework,
+      entryFile,
+      isEntryInjected,
     };
   } catch {
     return {
@@ -164,6 +258,9 @@ export async function detectPrototypeProject(
       hasDevScript: false,
       hasDesignDoc,
       packageManager: hasPnpmLock ? "pnpm" : "npm",
+      framework: "unknown",
+      entryFile: undefined,
+      isEntryInjected: false,
     };
   }
 }
@@ -176,6 +273,9 @@ export function parseProtoCommandArgs(rawArgs: string): ParsedProtoCommand {
   const [first, ...rest] = trimmed.split(/\s+/);
   const directory = rest.length > 0 ? rest.join(" ") : undefined;
   switch (first) {
+    case "init":
+    case "sandbox":
+      return { action: "init", directory };
     case "start":
     case "stop":
     case "open":
@@ -185,6 +285,94 @@ export function parseProtoCommandArgs(rawArgs: string): ParsedProtoCommand {
     default:
       return { action: "start", directory: trimmed };
   }
+}
+
+export function parseGrabCommandArgs(rawArgs: string): ParsedGrabCommand {
+  const trimmed = rawArgs.trim();
+  if (!trimmed) {
+    return { action: "default", directory: undefined };
+  }
+  const [first, ...rest] = trimmed.split(/\s+/);
+  const directory = rest.length > 0 ? rest.join(" ") : undefined;
+  switch (first) {
+    case "attach":
+    case "start":
+    case "stop":
+    case "open":
+    case "status":
+    case "help":
+      return { action: first, directory };
+    default:
+      return { action: "attach", directory: trimmed };
+  }
+}
+
+export function formatGrabAttachGuide(
+  directory: string,
+  info: PrototypeProjectInfo,
+): string {
+  if (!info.hasPackageJson) {
+    return `在 ${directory} 未找到 package.json。请指定前端项目目录（例如 /grab attach apps/web），或用 /proto init <目录> 创建独立沙盒。`;
+  }
+  const lines = [
+    `目录：${directory}`,
+    `框架：${info.framework}`,
+    `react-grab 依赖：${info.hasReactGrab ? "已安装" : "未安装"}`,
+    `入口注入：${info.entryFile ? `${info.entryFile}（${info.isEntryInjected ? "已注入" : "未注入"}）` : "未自动识别"}`,
+  ];
+  if (info.hasReactGrab && info.isEntryInjected) {
+    lines.push(
+      "状态：已就绪。运行 /grab start 启动本地预览，浏览器悬停元素按 ⌘C / Ctrl+C 抓取并粘贴到 Pi 即可精准定位修复。",
+    );
+    return lines.join("\n");
+  }
+  lines.push("推荐一键 DEV-only 接入（在目标项目目录执行）：");
+  lines.push("  npx grab@latest init");
+  if (info.framework === "vite" || info.framework === "react") {
+    lines.push(
+      `或手动安装依赖并在 ${info.entryFile ?? "src/main.tsx"} 顶部加入开发环境条件加载：`,
+    );
+    lines.push('  if (import.meta.env.DEV) { void import("react-grab"); }');
+  } else if (info.framework === "next-app" || info.framework === "next-pages") {
+    lines.push(
+      `或手动在 ${info.entryFile ?? (info.framework === "next-app" ? "app/layout.tsx" : "pages/_document.tsx")} 的 <head> 中加入仅开发环境生效的 <Script src="//unpkg.com/react-grab/dist/index.global.js" strategy="beforeInteractive" />。`,
+    );
+  }
+  lines.push("接入后可执行 /grab start 托管预览并在输入框上方常驻 URL。");
+  return lines.join("\n");
+}
+
+export async function scaffoldPrototypeSandbox(
+  baseCwd: string,
+  directoryArg?: string,
+  templateDir: string = REACT_GRAB_TEMPLATE_DIR,
+): Promise<{ ok: boolean; directory: string; message: string }> {
+  const targetDir = resolve(baseCwd, directoryArg ?? "ui-prototype");
+  if (await fileExists(targetDir)) {
+    try {
+      const entries = await readdir(targetDir);
+      if (entries.length > 0) {
+        return {
+          ok: false,
+          directory: targetDir,
+          message: `目标目录已存在且非空：${targetDir}。请指定新的空目录（例如 /proto init proto-sandbox），避免覆盖已有文件。`,
+        };
+      }
+    } catch {
+      return {
+        ok: false,
+        directory: targetDir,
+        message: `目标路径已存在且不可作为空目录写入：${targetDir}。`,
+      };
+    }
+  }
+  await cp(templateDir, targetDir, { recursive: true });
+  const rel = formatRelativeDirectory(baseCwd, targetDir);
+  return {
+    ok: true,
+    directory: targetDir,
+    message: `已创建 React + react-grab 原型/组件沙盒：${rel}。进入该目录执行 pnpm install（或 npm install）后，运行 /proto start ${rel} 即可启动预览。`,
+  };
 }
 
 function paint(
@@ -215,10 +403,12 @@ export function buildPrototypeWidgetLines(
     "dim",
     state.hasReactGrab ? "(react-grab)" : "(preview)",
   );
-  const header = `${indicator} UI Prototype${scope}  ${urlText}  ${modeBadge}`;
+  const title = state.mode === "grab" ? "React Grab" : "UI Prototype";
+  const commandPrefix = state.mode === "grab" ? "/grab" : "/proto";
+  const header = `${indicator} ${title}${scope}  ${urlText}  ${modeBadge}`;
   const detailText = state.hasReactGrab
-    ? "  浏览器悬停按 ⌘C / Ctrl+C 复制元素粘贴到此 · /proto open | stop"
-    : "  原型预览运行中 · /proto open | stop";
+    ? `  浏览器悬停按 ⌘C / Ctrl+C 复制元素粘贴到此 · ${commandPrefix} open | stop`
+    : `  本地预览运行中 · ${commandPrefix} open | stop`;
   return [header, paint(theme, "muted", detailText)];
 }
 
@@ -420,18 +610,20 @@ export function createUiPrototypeExtension(
     async function startServer(
       ctx: PiExtensionContext,
       directoryArg?: string,
+      mode: "proto" | "grab" = "proto",
     ): Promise<{ ok: boolean; message: string; state?: PrototypeServerState }> {
       uiCtx = ctx;
       const targetDir = directoryArg ? resolve(ctx.cwd, directoryArg) : ctx.cwd;
 
       if (activeState && activeChild && activeChild.exitCode === null) {
         if (activeState.directory === targetDir) {
+          activeState = { ...activeState, mode };
           renderUi(ctx);
           return {
             ok: true,
             message: activeState.url
-              ? `UI 原型服务已在运行：${activeState.url}`
-              : "UI 原型服务正在启动中。",
+              ? `本地预览服务已在运行：${activeState.url}`
+              : "本地预览服务正在启动中。",
             state: activeState,
           };
         }
@@ -442,12 +634,13 @@ export function createUiPrototypeExtension(
       if (!project.hasPackageJson || !project.hasDevScript) {
         return {
           ok: false,
-          message: `在 ${targetDir} 中未找到包含 dev 脚本的 package.json。请先在原型目录准备好 package.json，或指定正确目录：/proto start <目录>。`,
+          message: `在 ${targetDir} 中未找到包含 dev 脚本的 package.json。请先准备好 package.json，或指定正确目录：/${mode} start <目录>。`,
         };
       }
 
       const state: PrototypeServerState = {
         status: "starting",
+        mode,
         directory: targetDir,
         relativeDirectory: formatRelativeDirectory(ctx.cwd, targetDir),
         url: undefined,
@@ -601,15 +794,23 @@ export function createUiPrototypeExtension(
 
     pi.registerCommand?.("proto", {
       description:
-        "管理 UI 原型预览服务并显示常驻 URL 提示：/proto [start [目录] | open | stop | status]",
+        "创建或预览 UI 原型与组件沙盒：/proto [init [目录] | start [目录] | open | stop | status]",
       handler: async (args, ctx) => {
         uiCtx = ctx;
         const parsed = parseProtoCommandArgs(args);
         if (parsed.action === "help") {
           ctx.ui?.notify?.(
-            "用法：/proto [start [目录] | open | stop | status]",
+            "用法：/proto [init [目录] | sandbox [目录] | start [目录] | open | stop | status]",
             "info",
           );
+          return;
+        }
+        if (parsed.action === "init") {
+          const result = await scaffoldPrototypeSandbox(
+            ctx.cwd,
+            parsed.directory,
+          );
+          ctx.ui?.notify?.(result.message, result.ok ? "info" : "warning");
           return;
         }
         if (parsed.action === "stop") {
@@ -643,8 +844,76 @@ export function createUiPrototypeExtension(
           ctx.ui?.notify?.(await formatStatus(ctx), "info");
           return;
         }
-        const result = await startServer(ctx, parsed.directory);
+        const result = await startServer(ctx, parsed.directory, "proto");
         ctx.ui?.notify?.(result.message, result.ok ? "info" : "error");
+      },
+    });
+
+    pi.registerCommand?.("grab", {
+      description:
+        "附加 react-grab 到已有前端项目并托管预览：/grab [attach [目录] | start [目录] | open | stop | status]",
+      handler: async (args, ctx) => {
+        uiCtx = ctx;
+        const parsed = parseGrabCommandArgs(args);
+        if (parsed.action === "help") {
+          ctx.ui?.notify?.(
+            "用法：/grab [attach [目录] | start [目录] | open | stop | status]",
+            "info",
+          );
+          return;
+        }
+        if (parsed.action === "stop") {
+          const message = await stopServer(ctx);
+          ctx.ui?.notify?.(message, "info");
+          return;
+        }
+        if (parsed.action === "open") {
+          if (!activeState?.url) {
+            ctx.ui?.notify?.(
+              "当前没有运行中的前端预览地址，请先执行 /grab start。",
+              "warning",
+            );
+            return;
+          }
+          try {
+            await openUrl(activeState.url);
+            ctx.ui?.notify?.(`已在浏览器打开 ${activeState.url}`, "info");
+          } catch (error) {
+            const detail =
+              error instanceof Error ? error.message : String(error);
+            ctx.ui?.notify?.(`打开浏览器失败：${detail}`, "error");
+          }
+          return;
+        }
+        if (parsed.action === "start") {
+          const result = await startServer(ctx, parsed.directory, "grab");
+          ctx.ui?.notify?.(result.message, result.ok ? "info" : "error");
+          return;
+        }
+        if (parsed.action === "status") {
+          const targetDir = parsed.directory
+            ? resolve(ctx.cwd, parsed.directory)
+            : ctx.cwd;
+          const info = await detectPrototypeProject(targetDir);
+          const serverLines = activeState ? `\n${await formatStatus(ctx)}` : "";
+          ctx.ui?.notify?.(
+            `${formatGrabAttachGuide(targetDir, info)}${serverLines}`,
+            "info",
+          );
+          return;
+        }
+        if (parsed.action === "default" && activeState?.url) {
+          ctx.ui?.notify?.(await formatStatus(ctx), "info");
+          return;
+        }
+        const targetDir = parsed.directory
+          ? resolve(ctx.cwd, parsed.directory)
+          : ctx.cwd;
+        const info = await detectPrototypeProject(targetDir);
+        ctx.ui?.notify?.(
+          formatGrabAttachGuide(targetDir, info),
+          info.hasPackageJson ? "info" : "warning",
+        );
       },
     });
 
@@ -652,22 +921,29 @@ export function createUiPrototypeExtension(
       name: "ui_prototype_preview",
       label: "UI Prototype Preview",
       description:
-        "Start, inspect, open, or stop a local UI prototype dev server and show its live URL and react-grab hint in Pi's persistent widget.",
+        "Scaffold a React + react-grab sandbox, or start, inspect, open, or stop a local UI prototype dev server and show its live URL and react-grab hint in Pi's persistent widget.",
       promptSnippet:
-        "Manage a local UI prototype dev server so Pi shows a persistent URL and react-grab banner.",
+        "Scaffold a React + react-grab sandbox or manage a local UI dev server so Pi shows a persistent URL and react-grab banner.",
       parameters: {
         type: "object",
         additionalProperties: false,
         properties: {
           action: {
             type: "string",
-            enum: ["start", "stop", "status", "open"],
-            description: "Lifecycle action for the prototype dev server.",
+            enum: ["init", "start", "stop", "status", "open"],
+            description:
+              "Lifecycle action: init scaffolds a react-grab sandbox; start/stop/status/open manage the dev server.",
           },
           directory: {
             type: "string",
             description:
-              "Optional prototype directory relative to cwd (used with action=start).",
+              "Optional target directory relative to cwd (used with action=init or action=start).",
+          },
+          mode: {
+            type: "string",
+            enum: ["proto", "grab"],
+            description:
+              "Optional banner label mode (proto for prototype/sandbox, grab for existing frontend debugging).",
           },
         },
         required: ["action"],
@@ -677,8 +953,17 @@ export function createUiPrototypeExtension(
         const action = typeof params.action === "string" ? params.action : "";
         const directory =
           typeof params.directory === "string" ? params.directory : undefined;
+        const mode = params.mode === "grab" ? "grab" : "proto";
+        if (action === "init") {
+          const result = await scaffoldPrototypeSandbox(ctx.cwd, directory);
+          return {
+            content: [{ type: "text", text: result.message }],
+            details: { directory: result.directory },
+            isError: !result.ok,
+          };
+        }
         if (action === "start") {
-          const result = await startServer(ctx, directory);
+          const result = await startServer(ctx, directory, mode);
           return {
             content: [{ type: "text", text: result.message }],
             details: result.state ? { ...result.state } : {},
@@ -702,7 +987,7 @@ export function createUiPrototypeExtension(
               content: [
                 {
                   type: "text",
-                  text: "当前没有运行中的原型预览服务，无法打开浏览器。",
+                  text: "当前没有运行中的预览服务，无法打开浏览器。",
                 },
               ],
               isError: true,
@@ -720,10 +1005,43 @@ export function createUiPrototypeExtension(
           content: [
             {
               type: "text",
-              text: `不支持的 action：${action}。请使用 start、stop、status 或 open。`,
+              text: `不支持的 action：${action}。请使用 init、start、stop、status 或 open。`,
             },
           ],
           isError: true,
+        };
+      },
+    });
+
+    pi.registerTool?.({
+      name: "react_grab_inspect",
+      label: "React Grab Inspect",
+      description:
+        "Inspect an existing frontend directory to detect framework (Vite, Next.js, React), entry file, and DEV-only react-grab attachment status.",
+      promptSnippet:
+        "Inspect an existing frontend project for react-grab attachment status and DEV-only setup guidance.",
+      parameters: {
+        type: "object",
+        additionalProperties: false,
+        properties: {
+          directory: {
+            type: "string",
+            description:
+              "Optional frontend directory relative to cwd (defaults to cwd).",
+          },
+        },
+      },
+      async execute(_callId, params, _signal, _onUpdate, ctx) {
+        const directory =
+          typeof params.directory === "string" ? params.directory : undefined;
+        const targetDir = directory ? resolve(ctx.cwd, directory) : ctx.cwd;
+        const info = await detectPrototypeProject(targetDir);
+        return {
+          content: [
+            { type: "text", text: formatGrabAttachGuide(targetDir, info) },
+          ],
+          details: { directory: targetDir, ...info },
+          isError: !info.hasPackageJson,
         };
       },
     });

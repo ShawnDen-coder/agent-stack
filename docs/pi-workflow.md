@@ -2,11 +2,11 @@
 
 当前包提供两个原生扩展：[coding-agent.ts](../pi/extensions/coding-agent.ts) 在 `before_agent_start` 追加共享开发约定；[ui-prototype.ts](../pi/extensions/ui-prototype.ts) 在 `session_start` / `session_shutdown` 管理本地原型预览服务，并提供 `/proto` 命令与 `ui_prototype_preview` 工具以常驻展示真实 URL 与 `react-grab` 提示。编码期间的提醒、选型与验收由 coding Agent 按任务选择；第三张图描述拟议的收尾扩展。事件顺序依据 [Pi 1.7.0 官方扩展文档](https://github.com/earendil-works/pi/blob/v1.7.0/packages/coding-agent/docs/extensions.md#understand-the-lifecycle)。
 
-维护端的 `just pi-check` 对 1.9.1 另跑一个离线回合，以本地确定性 provider 记录真实事件顺序，确认 provider 同时收到项目约定和一次共享 Agent 指引。验收还通过测试扩展主动中止回合，核对它跳过 agent_before_settle；已启动 lint 进程的取消与诊断续跑属于下方提案。
+维护端的 `just pi-check` 对 1.10.0 另跑一个离线回合，以本地确定性 provider 记录真实事件顺序，确认 provider 同时收到项目约定和一次共享 Agent 指引。验收还通过测试扩展主动中止回合，核对它跳过 agent_before_settle；已启动 lint 进程的取消与诊断续跑属于下方提案。
 
 ## 一次请求经过哪些事件
 
-图中是普通编码请求的主路径。输入 `/stack` 可看到规划、实施、验收和复盘四个动作。Pi 展开同一个 prompt 模板，Agent 再按请求选择相应的工作阶段。自然语言请求也能沿用当前上下文，原有的 `/retro` 仍可单独调用。[命令速查](resources.md#快捷入口)
+图中是普通编码请求的主路径。输入 `/start` 可看到规划、实施、验收和复盘四个动作。Pi 展开同一个 prompt 模板，Agent 再按请求选择相应的工作阶段。自然语言请求也能沿用当前上下文，原有的 `/retro` 仍可单独调用。[命令速查](resources.md#快捷入口)
 
 扩展自己注册的斜杠命令有独立分支。图中虚线标出提案中的续跑。会话重载或切换成功后，新的运行环境再次进入 `session_start`。
 
@@ -15,7 +15,7 @@ flowchart TD
     boot["session_start → resources_discover"] --> idle["等待用户输入"]
     idle --> inputNode["input：扩展可处理、转换输入"]
     inputNode -->|自然语言| inject["before_agent_start：coding-agent.ts 追加 coding.md"]
-    inputNode -->|显式快捷入口| expand["Pi 展开 /stack 动作、/retro 或 /skill:name"]
+    inputNode -->|显式快捷入口| expand["Pi 展开 /start 动作、/retro 或 /skill:name"]
     expand --> inject
     inject --> run["agent_start"]
     run --> turn["turn_start：模型选择下一步"]
@@ -92,14 +92,14 @@ flowchart TD
 
 ## 从编码回合到发版
 
-下图以一个需要先规划的需求为例。已有改动可以直接用 `/stack verify` 验收。只有业务项目已有发布配置并批准向目标交付时，才进入 tag 驱动的 CI。本仓采用 GitHub Packages 和 GitHub Release。[随包的会话阶段说明](../pi/skills/quality-tooling/references/lifecycle.md)
+下图以一个需要先规划的需求为例。已有改动可以直接用 `/start verify` 验收。只有业务项目已有发布配置并批准向目标交付时，才进入 tag 驱动的 CI。本仓采用 GitHub Packages 和 GitHub Release。[随包的会话阶段说明](../pi/skills/quality-tooling/references/lifecycle.md)
 
 规划时先写下可观察的结果。实施前，取消与回调的先后顺序可以用 TLA+ 建模，让 TLC 查找反例。实现有明确数学性质的规则时，可以用 Lean 检查证明。功能可运行后，Web 或移动流程可用项目已有的端到端测试验收，例如用 e2e.com 验证保存设置并刷新后仍保留选择。[工具选择与验收示例](../pi/skills/verify/references/verification-paths.md)
 
 ```mermaid
 flowchart TD
-    turn["/stack plan 确定交付物与验收条件"] --> change["/stack implement 按确认的方案修改并检查"]
-    change --> verify["/stack verify 从项目入口验收指定行为"]
+    turn["/start plan 确定交付物与验收条件"] --> change["/start implement 按确认的方案修改并检查"]
+    change --> verify["/start verify 从项目入口验收指定行为"]
     verify --> request{"本次交付要求"}
     request -->|功能验收| handoff["交付检查结果与未验证项"]
     request -->|版本建议| semver["release-engineering：审查兼容性、版本与迁移"]
@@ -107,7 +107,7 @@ flowchart TD
     semver -->|仅建议| handoff
     semver -->|演练| pack["just pack：Python sdist 与 wheel、npm tgz 或 Cargo crate"]
     pack --> consumer["从独立消费者验版本、导入、类型或 CLI"]
-    handoff -->|需要复盘| retro["/stack retro 回顾决策与遗漏"]
+    handoff -->|需要复盘| retro["/start retro 回顾决策与遗漏"]
     consumer --> handoff
     consumer -->|获准交付| tag["审核过的 commit 与 tag 触发 CI"]
     tag --> registry["核对 manifest 与摘要，按依赖顺序发布到选定 registry"]

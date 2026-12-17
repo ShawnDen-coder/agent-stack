@@ -15,6 +15,7 @@
     "pi",
     "CHANGELOG.md",
     "docs/quickstart.md",
+    "docs/evaluations.md",
     "docs/pi-workflow.md",
     "docs/quality-hooks.md",
     "docs/usage.md",
@@ -39,13 +40,13 @@
     "docs:preview": "rspress preview --config docs/site/rspress.config.ts --host 127.0.0.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@rspress/core": "2.2.0",
     "@types/node": "26.6.12",
-    "agent-formal-verify": "0.4.29",
+    "agent-formal-verify": "0.4.33",
     "rspress-plugin-mermaid": "2.0.0",
     "semver": "7.8.6",
-    "tar": "8.1.7",
+    "tar": "8.1.9",
     "typescript": "7.0.2",
     "yaml": "2.9.1"
   },
@@ -58,12 +59,13 @@
     "extensions": [
       "./pi/extensions/coding-agent.ts",
       "./pi/extensions/ui-prototype.ts",
+      "./pi/extensions/dynamic-skills.ts",
       "./node_modules/pi-computer-use/src/index.ts",
       "./node_modules/pi-subagents/bundle/index.js",
-      "./node_modules/billion-context/dist/agent/billion-context.js",
       "./node_modules/pi-web-access/dist/index.js",
       "./node_modules/@juicesharp/rpiv-ask-user-question/index.ts",
-      "./node_modules/@ff-labs/pi-fff/src/index.ts"
+      "./node_modules/@ff-labs/pi-fff/src/index.ts",
+      "./node_modules/pi-antigravity/src/index.ts"
     ],
     "skills": [
       "./pi/skills/shape",
@@ -73,13 +75,11 @@
       "./pi/skills/quality-tooling",
       "./pi/skills/release-engineering",
       "./node_modules/pi-subagents/skills/council-mode",
-      "./node_modules/pi-subagents/skills/pi-subagents",
-      "./node_modules/modern-web-guidance/skills/modern-web-guidance",
-      "./node_modules/modern-web-guidance/skills/chrome-extensions"
+      "./node_modules/pi-subagents/skills/pi-subagents"
     ],
     "prompts": [
       "./pi/prompts/retro.md",
-      "./pi/prompts/stack.md",
+      "./pi/prompts/start.md",
       "./node_modules/pi-subagents/prompts/council.md",
       "./node_modules/pi-subagents/prompts/gather-context-and-clarify.md",
       "./node_modules/pi-subagents/prompts/parallel-cleanup.md",
@@ -92,11 +92,11 @@
     "pi-package"
   ],
   "dependencies": {
-    "@ff-labs/pi-fff": "0.11.0",
+    "@ff-labs/pi-fff": "0.12.1",
     "@juicesharp/rpiv-ask-user-question": "2.16.0",
-    "acorn": "8.19.0",
-    "billion-context": "0.1.219",
-    "modern-web-guidance": "1.0.4",
+    "acorn": "8.19.2",
+    "modern-web-guidance": "1.0.5",
+    "pi-antigravity": "0.17.0",
     "pi-computer-use": "0.1.0",
     "pi-subagents": "0.90.0",
     "pi-web-access": "0.48.0"
@@ -104,7 +104,7 @@
   "bundleDependencies": [
     "@ff-labs/pi-fff",
     "@juicesharp/rpiv-ask-user-question",
-    "billion-context",
+    "pi-antigravity",
     "pi-computer-use",
     "pi-subagents",
     "pi-web-access",

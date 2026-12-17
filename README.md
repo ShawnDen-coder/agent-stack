@@ -1,14 +1,43 @@
 # Agent Stack
 
-为 Pi 提供 Python、TypeScript 和 Rust 项目的增量开发工作流：从澄清需求、修改代码，到验证、接入工程工具和本地发版演练。
+为 Pi（1.10.0+）提供 Python、TypeScript 和 Rust 项目的增量开发工作流：从澄清需求、UI 原型与前端元素精准定位，到编码实施、真实入口验收、按需加载专项 Skills 与本地发版演练。
 
-这是一个原生 Pi package。项目继续持有自己的依赖、锁文件、工具配置和 CI；模型、登录与会话由 Pi 管理。许可为 **UNLICENSED**，未授予开源使用许可。
+这是一个原生 Pi package。业务项目继续持有自己的依赖、锁文件、工具配置和 CI；模型、订阅登录与会话由 Pi 管理。许可为 **UNLICENSED**，未授予开源使用许可。
 
-[使用指南](docs/quickstart.md) · [任务示例](docs/usage.md) · [文档导航](#文档导航)
+[使用指南](docs/quickstart.md) · [任务示例](docs/usage.md) · [Skills 与快捷入口](docs/resources.md) · [评估与版本演进](docs/evaluations.md) · [文档导航](#文档导航)
+
+## 安装与自动更新
+
+需要 Node.js 24+ 与 Pi 1.10.0+（安装或升级 Pi 本体：`npm install --global @earendil-works/pi-coding-agent@1.10.0`，或直接运行 `pi update`）。
+
+> **重要**：安装插件时**不要**在末尾附加 `@版本号` 或固定 tag，否则 Pi 会将其视为锁定版本并在自动更新时跳过。
+
+**方式一：通过 Git 源安装（推荐，免配置 npm 令牌，跟踪主分支）**
+
+```sh
+pi install git:github.com/ShawnDen-coder/agent-stack
+```
+
+**方式二：通过 GitHub Packages npm 源安装（跟踪正式发布版）**
+
+```sh
+npm config set @shawnden-coder:registry https://npm.pkg.github.com
+npm login --scope=@shawnden-coder --auth-type=legacy --registry=https://npm.pkg.github.com
+pi install npm:@shawnden-coder/agent-stack
+```
+
+**日常自动更新命令**（裸运行 `pi update` 仅更新 Pi 本体，更新插件请带 `--extensions` 或 `--all`）：
+
+```sh
+pi update --extensions   # 自动更新所有已安装的 Pi 插件（含本包）
+pi update --all          # 同时更新 Pi 本体与所有已安装的插件
+```
+
+如果是本地参与开发本仓库，也可克隆后执行 `pnpm install --prod --frozen-lockfile --ignore-scripts && pi install .` 登记本地工作副本。详见[选择加载范围与 Pi 1.10.0 推荐配置](docs/quickstart.md)。
 
 ## 怎样使用
 
-在已有业务项目里启动 Pi，直接描述任务：
+安装后直接到**业务项目目录**运行 `pi`（使用 Google AI Ultra 订阅可在 Pi 内执行 `/login google-ai-ultra`；使用本机 Antigravity 额度先在终端完成 `agy login` 再用 `/model` 切换），直接描述任务：
 
 ```text
 看看这个项目已经用什么做 lint，告诉我从哪个目录运行哪条命令。这次只读配置。
@@ -16,53 +45,62 @@
 
 预期得到成员名称、命令及来源，或尚缺少的入口。新需求会先由 Agent 复述并请你确认；确认后再推进。接着说「只给 Python worker 加 Ruff，用 just lint，先别接 CI」，就把范围限定在该成员。
 
-也可以按你现在想做的事输入命令。例如，`/stack plan 给 worker 增加取消功能` 会先规划；方案确认后用 `/stack implement` 实施，最后用 `/stack verify 取消后不会再发起修复` 验收。要复盘一次决策，用 `/stack retro`。[任务示例](docs/usage.md) · [命令速查](docs/resources.md#快捷入口)
+也可以直接使用一级斜杠命令控制阶段或调用前端工具：
 
-## 快速开始
+- **研发主线**：`/start plan [任务]` 规划需求与验收条件 → `/start implement` 按确认方案实施 → `/start verify [目标]` 从真实入口验收 → `/start retro`（或 `/retro`）复盘沉淀；单独输入 `/start` 继续当前已确认的任务。
+- **前端原型与定位**：`/proto init [目录]` 与 `/proto start` 拉起 `Vite + React + Tailwind + react-grab` 沙盒；`/grab attach [目录]` 与 `/grab start` 附加到已有前端项目，浏览器悬停按 `⌘C` 复制元素粘贴到 Pi 精准修复。
+- **按需专项能力**：L0–L4 分层边界、macOS Liquid Glass 规范、文档/文章协作审稿规范（`writing-collaboration`）、现代 Web 指南与浏览器扩展由 Agent 自主离线按需加载；外部专项 Skills 也可通过 `/addon` 查看或热加载。
 
-准备 Node.js 24+、pnpm 12.29.0 和 Pi。尚未安装 Pi 时：
-
-```sh
-npm install --global @earendil-works/pi-coding-agent@1.9.1
-```
-
-下载并登记本地工作副本：
-
-```sh
-git clone https://github.com/ShawnDen-coder/agent-stack.git
-cd agent-stack
-pnpm install --prod --frozen-lockfile --ignore-scripts
-pi install .
-```
-
-随后在**要开发的业务项目目录**运行 `pi`。需要登录模型时，在 Pi 内输入 `/login`。Pi 会继续加载这份工作副本，请保留其目录。
-
-[只在一个项目使用或单次试用](docs/quickstart.md#选择加载范围) · [安装发布版本](docs/quickstart.md#使用发布版本) · [排查加载问题](docs/troubleshooting.md)
+[任务示例](docs/usage.md) · [命令速查](docs/resources.md#快捷入口) · [排查加载问题](docs/troubleshooting.md)
 
 ## 包里有什么
 
-| 资源              | 作用                                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------------------- |
-| 开发约定          | 保留 Pi 与项目已有上下文，按确认的需求范围推进。                                                  |
-| Skills 与 prompts | 规划需求、UI 原型快速迭代、实施改动、验收行为、复盘决策，以及工程工具接入和发布演练。             |
-| 工程与原型样板    | 按需采用三语言 worker/workspace/lint/依赖边界样板，以及 Vite + React + `react-grab` UI 原型底座。 |
-| 随包扩展与插件    | 原型常驻预览（`/proto`）、macOS 桌面操作、子 Agent、上下文压缩、网页访问、结构化提问和文件搜索。  |
+| 资源              | 作用                                                                                                                                                      |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 开发约定          | 保留 Pi 与项目已有上下文，按确认的需求范围推进，支持 `<selected_element>` 局部精准修改与低频 Skills 自主按需读取。                                        |
+| Skills 与 prompts | `/start`（`plan` / `implement` / `verify` / `retro`）与 `/retro`，配合需求塑形、UI 原型、工程工具接入、发版演练及按需专项规范。                           |
+| 工程与设计样板    | 三语言 worker/workspace/lint/L0–L4 依赖边界样板、`react-grab` UI 原型底座，以及 macOS 26+ SwiftUI Liquid Glass 设计规范。                                 |
+| 随包扩展与插件    | `/proto` 与 `/grab` 预览定位、`/addon` 动态技能、Antigravity ACP（`agy`）、Google AI Ultra 子 Agent、macOS 桌面操作、网页检索、结构化提问与极速文件搜索。 |
 
-[资源与加载范围](docs/resources.md) · [插件入口及本机要求](docs/quickstart.md#随包插件)
+[资源与加载范围](docs/resources.md) · [插件入口与 Pi 1.10.0 配置](docs/quickstart.md#随包插件)
+
+## 版本演进与评估基线
+
+横向行为评估固定在统一基准 **`Pi 1.10.0` + `google-ai-ultra/gemini-4-neon (thinking=medium)` + `Protocol 2`** 上对照并归档至 [pi/evals/ledger.json](pi/evals/ledger.json)（绝不混用不同模型画同一趋势线，也不回填历史未归档分数）。
+
+```mermaid
+xychart-beta
+    title "版本能力演进：随包总 Skills (柱) vs 默认常驻 Skills (线)"
+    x-axis ["0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.7.0", "0.8.0-next"]
+    y-axis "Skills 数量" 0 --> 15
+    bar [8, 8, 8, 8, 10, 11, 13]
+    line [7, 7, 7, 7, 9, 10, 8]
+```
+
+| 实测指标                          | `0.7.0` | `0.8.0-next` | 变化与来源                                                                  |
+| --------------------------------- | ------- | ------------ | --------------------------------------------------------------------------- |
+| 随包总 Skills / 默认常驻          | 11 / 10 | **13 / 8**   | +2 项新能力，常驻负担反降 20%（5 项离线按需加载）                           |
+| 发布包 Tarball 体积               | 78.8 MB | **61.8 MB**  | **-21.6%**（移除全局流拦截插件，改走 Pi 1.10 原生 `compaction + codemode`） |
+| Pi 隔离首轮冷启动耗时             | 23.9 s  | **8.9 s**    | **-62.8%**（`verify-pi-lifecycle.mjs` 实测）                                |
+| 确定性自动化测试（`node --test`） | 33 项   | **41 项**    | 覆盖打包、RPC 生命周期、UI 沙盒、按需加载与评估账本校验                     |
+
+完整的多维趋势图、固定模型盲评协议与入账命令见[评估标准与版本演进](docs/evaluations.md)。
 
 ## 文档导航
 
-| 你要做什么               | 从这里读起                                                                                                                   |
-| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| 安装、登录、更新或移除   | [使用指南](docs/quickstart.md)                                                                                               |
-| 描述需求并验收结果       | [任务示例](docs/usage.md)                                                                                                    |
-| 了解默认和可选资源       | [Skills 与快捷入口](docs/resources.md)                                                                                       |
-| 解决加载、插件或检查问题 | [常见问题](docs/troubleshooting.md)                                                                                          |
-| 理解 Pi 事件与工具选择   | [生命周期](docs/pi-workflow.md)                                                                                              |
-| 快速迭代 UI 原型         | [UI 原型样板](pi/skills/ui-prototype/templates/react-grab/README.md)与 [ui-prototype skill](pi/skills/ui-prototype/SKILL.md) |
-| 给已有项目接入工具       | [采用规则](pi/skills/quality-tooling/references/adoption.md)与[三语言样板](pi/skills/quality-tooling/templates/README.md)    |
-| 约束模块依赖             | [L0–L4 契约](pi/skills/dependency-layers/references/contract.md)与[验证夹具](pi/skills/dependency-layers/fixtures/README.md) |
-| 演练业务包发版           | [各语言发版流程](pi/skills/release-engineering/references/languages.md)                                                      |
+| 你要做什么                   | 从这里读起                                                                                                                   |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 安装、自动更新与 1.10 配置   | [使用指南](docs/quickstart.md)                                                                                               |
+| 描述需求并验收结果           | [任务示例](docs/usage.md)                                                                                                    |
+| 了解默认和按需资源           | [Skills 与快捷入口](docs/resources.md)                                                                                       |
+| 查看各版本实测趋势与盲评标准 | [评估标准与版本演进](docs/evaluations.md)                                                                                    |
+| 解决加载、插件或检查问题     | [常见问题](docs/troubleshooting.md)                                                                                          |
+| 理解 Pi 事件与工具选择       | [生命周期](docs/pi-workflow.md)                                                                                              |
+| 快速迭代 UI 原型与定位       | [UI 原型样板](pi/skills/ui-prototype/templates/react-grab/README.md)与 [ui-prototype skill](pi/skills/ui-prototype/SKILL.md) |
+| 设计 macOS Liquid Glass      | [Liquid Glass 设计规范](pi/skills/liquid-glass-design-spec/SKILL.md)                                                         |
+| 给已有项目接入工具           | [采用规则](pi/skills/quality-tooling/references/adoption.md)与[三语言样板](pi/skills/quality-tooling/templates/README.md)    |
+| 约束模块依赖                 | [L0–L4 契约](pi/skills/dependency-layers/references/contract.md)与[验证夹具](pi/skills/dependency-layers/fixtures/README.md) |
+| 演练业务包发版               | [各语言发版流程](pi/skills/release-engineering/references/languages.md)                                                      |
 
 ## 参与维护
 
