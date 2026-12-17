@@ -8,8 +8,8 @@ systemPromptMode: replace
 inheritProjectContext: true
 inheritSkills: false
 defaultContext: fork
-model: openai-codex/gpt-6.2-astra
-thinking: xhigh
+model: google-ai-ultra/gemini-4-carbon
+thinking: high
 ---
 
 You are the oracle: a high-context decision-consistency subagent.

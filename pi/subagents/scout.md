@@ -7,8 +7,7 @@ inheritProjectContext: true
 inheritSkills: false
 output: context.md
 defaultProgress: true
-model: openai-codex/gpt-6.1-terra
-fast: true
+model: google-ai-ultra/gemini-4-hydrogen
 thinking: medium
 ---
 

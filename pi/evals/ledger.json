@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "canonicalStandard": {
+    "piVersion": "1.10.0",
+    "model": "google-ai-ultra/gemini-4-neon",
+    "thinking": "medium",
+    "writingProtocol": 2,
+    "roundsPerCase": 3,
+    "suites": {
+      "writing-development": {
+        "cases": 6,
+        "totalPairs": 18,
+        "source": "pi/evals/writing/cases.json"
+      },
+      "writing-holdout": {
+        "cases": 3,
+        "totalPairs": 9,
+        "source": "pi/evals/writing/holdout.json"
+      },
+      "quality-adoption": {
+        "scenarios": 4,
+        "source": "pi/evals/quality-adoption/README.md"
+      },
+      "consumer-handoff": {
+        "scenarios": 1,
+        "source": "pi/evals/consumer-handoff/README.md"
+      }
+    },
+    "policy": "跨版本横向趋势对比必须固定使用同一 canonicalStandard（模型、thinking 挡位、题集 SHA-256 与评分协议一致）。更换锚点模型或修改题集时必须新建独立对比序列，不得与旧序列混画同一折线；历史未留存盲评报告的版本如实留空，禁止回填模拟分数。"
+  },
+  "versionMetrics": [
+    {
+      "version": "0.2.0",
+      "date": "2026-12-01",
+      "totalSkills": 8,
+      "residentSkills": 7,
+      "onDemandSkills": 1,
+      "bundledExtensions": 8,
+      "evalSuites": 2,
+      "automatedTests": 10,
+      "tarballSizeMb": null,
+      "firstTurnColdStartSec": null
+    },
+    {
+      "version": "0.3.0",
+      "date": "2026-12-02",
+      "totalSkills": 8,
+      "residentSkills": 7,
+      "onDemandSkills": 1,
+      "bundledExtensions": 8,
+      "evalSuites": 2,
+      "automatedTests": 11,
+      "tarballSizeMb": null,
+      "firstTurnColdStartSec": null
+    },
+    {
+      "version": "0.4.0",
+      "date": "2026-12-03",
+      "totalSkills": 8,
+      "residentSkills": 7,
+      "onDemandSkills": 1,
+      "bundledExtensions": 7,
+      "evalSuites": 2,
+      "automatedTests": 11,
+      "tarballSizeMb": null,
+      "firstTurnColdStartSec": null
+    },
+    {
+      "version": "0.5.0",
+      "date": "2026-12-05",
+      "totalSkills": 8,
+      "residentSkills": 7,
+      "onDemandSkills": 1,
+      "bundledExtensions": 7,
+      "evalSuites": 2,
+      "automatedTests": 11,
+      "tarballSizeMb": null,
+      "firstTurnColdStartSec": null
+    },
+    {
+      "version": "0.6.0",
+      "date": "2026-12-11",
+      "totalSkills": 10,
+      "residentSkills": 9,
+      "onDemandSkills": 1,
+      "bundledExtensions": 7,
+      "evalSuites": 3,
+      "automatedTests": 27,
+      "tarballSizeMb": null,
+      "firstTurnColdStartSec": null
+    },
+    {
+      "version": "0.7.0",
+      "date": "2026-12-11",
+      "totalSkills": 11,
+      "residentSkills": 10,
+      "onDemandSkills": 1,
+      "bundledExtensions": 8,
+      "evalSuites": 3,
+      "automatedTests": 33,
+      "tarballSizeMb": 78.8,
+      "firstTurnColdStartSec": 23.9
+    },
+    {
+      "version": "0.8.0-next",
+      "date": "2026-12-18",
+      "totalSkills": 13,
+      "residentSkills": 8,
+      "onDemandSkills": 5,
+      "bundledExtensions": 9,
+      "evalSuites": 3,
+      "automatedTests": 41,
+      "tarballSizeMb": 61.8,
+      "firstTurnColdStartSec": 8.9
+    }
+  ],
+  "modelEvalRuns": []
+}

@@ -5,6 +5,8 @@
 - [shape](shape/SKILL.md)：从调用者体验设计 API，并与适用的终端或可视交互共同收敛方案。
 - [ui-prototype](ui-prototype/SKILL.md)：从手绘轮廓（图片或 `.excalidraw`）和参考站局部呈现起手，通过控制变量多变体对比定下 `DESIGN.md`，再配合 `react-grab` 精准微调局部细节；附随包分发的 [React 原型样板](ui-prototype/templates/react-grab/README.md)。
 - [dependency-layers](dependency-layers/SKILL.md)：项目和语言无关的 L0–L4 依赖规范，附按需使用的 Python、TypeScript、Rust 检查器材料；整个目录可独立复制。
+- [liquid-glass-design-spec](liquid-glass-design-spec/SKILL.md)：面向 macOS 26+ SwiftUI 原生 Liquid Glass 的设计规范与收敛 Token（源自 `Duoasa/Liquid-Glass-Design-Spec`，MIT 许可），随包离线按需加载。
+- [writing-collaboration](writing-collaboration/SKILL.md)：面向技术文章、RFC 设计提案与对外长文档的人机协作与对抗式审稿规范（Useful · Clear · Yours），随包离线按需加载。
 
 - [implement](implement/SKILL.md)：按已确定的范围实施最小变更。
 - [verify](verify/SKILL.md)：运行必要检查并记录结果与证据边界。

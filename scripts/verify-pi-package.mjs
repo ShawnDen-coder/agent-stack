@@ -107,13 +107,13 @@ try {
     );
     assert(!ordinary.some((item) => item.sourceInfo?.path === prompt));
   }
-  const stack = loaded.find(
-    (item) => item.source === "prompt" && item.name === "stack",
+  const start = loaded.find(
+    (item) => item.source === "prompt" && item.name === "start",
   );
   for (const action of ["plan", "implement", "verify", "retro"])
     assert(
-      stack.description.includes(action),
-      `Expected /stack to list ${action}`,
+      start?.description?.includes(action),
+      `Expected /start to list ${action}`,
     );
   await assert.rejects(access(join(project, ".pi")), { code: "ENOENT" });
   console.log(

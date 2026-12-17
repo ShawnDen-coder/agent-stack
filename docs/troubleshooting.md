@@ -6,11 +6,11 @@
 
 本包要求 Node.js 24+。按[使用指南](quickstart.md#第一次在业务项目中加载)安装 Pi，再开一个终端运行 `pi --version`。如果 npm 已安装成功而命令仍不可用，检查 npm 全局可执行文件目录是否在当前终端的 PATH 中。
 
-## 看不到 stack 或 retro
+## 看不到 start 或 retro
 
-先在输入框键入 `/stack`，看补全说明是否列出 `plan`、`implement`、`verify` 和 `retro`。验收时把动作和目标写在同一行，例如 `/stack verify 取消后不会再重试`。单独的 `/retro` 也能复盘。[命令速查](resources.md#快捷入口)
+先在输入框键入 `/start`，看补全说明是否列出 `plan`、`implement`、`verify` 和 `retro`。验收时把动作和目标写在同一行，例如 `/start verify 取消后不会再重试`。单独的 `/retro` 也能复盘。[命令速查](resources.md#快捷入口)
 
-如果找不到 `/stack` 或说明仍是旧版，在登记包的范围运行 `pi list`，核对加载来源和版本。使用本地工作副本时，来源应指向 Agent Stack 仓库根目录。旧安装路径末尾的 `/stack` 已失效。更新工作副本后，在仓库根运行 `pnpm install --prod --frozen-lockfile --ignore-scripts`，然后重启 Pi。
+如果找不到上述命令或说明仍是旧版，在登记包的范围运行 `pi list`，核对加载来源和版本。使用本地工作副本时，来源应指向 Agent Stack 仓库根目录。旧安装路径末尾的 `/stack` 已失效。更新工作副本后，在仓库根运行 `pnpm install --prod --frozen-lockfile --ignore-scripts`，然后重启 Pi。
 
 项目级安装还受项目信任状态影响。Pi 1.7.0 在未受信任的项目中可能显示空列表；只在你愿意信任当前目录时，按[加载范围](quickstart.md#选择加载范围)处理信任提示。
 
@@ -24,7 +24,7 @@
 
 ## 桌面操作不可用
 
-`pi-computer-use` 当前使用 macOS 后端，需要 Xcode Command Line Tools、屏幕录制与辅助功能权限。Windows 上不要把桌面工具缺失误判为整个 Pi 包加载失败；先检查 `/stack`、`/retro` 和其他资源。文件搜索可用 `/fff-health` 检查。
+`pi-computer-use` 当前使用 macOS 后端，需要 Xcode Command Line Tools、屏幕录制与辅助功能权限。Windows 上不要把桌面工具缺失误判为整个 Pi 包加载失败；先检查 `/start`、`/retro` 和其他资源。文件搜索可用 `/fff-health` 检查。
 
 ## lint 命令不存在或检查范围不对
 
@@ -38,4 +38,4 @@
 
 ## 发布包认证失败
 
-发布源是 GitHub Packages，按[发布版安装](quickstart.md#使用发布版本)配置 scope 和具备读取权限的账户。确认包名、版本以及当前账户的包访问权限。不要把凭证写进业务仓库或问题报告。
+发布源是 GitHub Packages，按[发布版安装](quickstart.md#使用发布版本与自动更新)配置 scope 和具备读取权限的账户（或直接改用免 npm 令牌的 `pi install git:github.com/ShawnDen-coder/agent-stack`）。确认包名、版本以及当前账户的包访问权限。不要把凭证写进业务仓库或问题报告。

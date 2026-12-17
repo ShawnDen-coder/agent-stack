@@ -6,7 +6,7 @@ acceptanceRole: read-only
 systemPromptMode: replace
 inheritProjectContext: true
 inheritSkills: false
-model: openai-codex/gpt-6.2-sol
+model: google-ai-ultra/gemini-4-carbon
 thinking: high
 ---
 

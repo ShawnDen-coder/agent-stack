@@ -4,13 +4,14 @@
 
 Agent Stack 是由 Pi 直接加载的 npm package。根 `package.json` 的 `pi` 字段声明默认扩展、skills 与 prompt templates。checkout 和发布包使用同一组相对路径。
 
-| 位置                                                   | 职责                                                                                                                                                               |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `pi/extensions/coding-agent.ts`、`pi/agents/coding.md` | 在 Pi 的 `before_agent_start` 事件中追加共享约定，保留已有上下文，相同约定只追加一次。                                                                             |
-| `pi/extensions/ui-prototype.ts`                        | 监听 `session_start` / `session_shutdown`，提供 `/proto` 命令与 `ui_prototype_preview` 工具，托管本地原型服务并在输入框上方常驻显示真实 URL 与 `react-grab` 提示。 |
-| `pi/skills/`                                           | 保存可复用的方法、样板与参考。根清单选择默认 skills，`dependency-layers` 随包提供，可按需启用。                                                                    |
-| `pi/prompts/`、`pi/evals/`                             | 提供规划、实施、验收、复盘等[原生快捷入口](resources.md#快捷入口)和工作流评估样例。                                                                                |
-| `scripts/`、`test/`                                    | 维护、验证和发布 npm 产物，仅用于本仓库开发。                                                                                                                      |
+| 位置                                                   | 职责                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pi/extensions/coding-agent.ts`、`pi/agents/coding.md` | 在 Pi 的 `before_agent_start` 事件中追加共享约定，保留已有上下文，相同约定只追加一次。                                                                                                                                                                   |
+| `pi/extensions/ui-prototype.ts`                        | 监听 `session_start` / `session_shutdown`，提供 `/proto`（原型与组件沙盒）、`/grab`（已有前端 `react-grab` 附加与定位）命令以及 `ui_prototype_preview`、`react_grab_inspect` 工具，托管本地预览服务并在输入框上方常驻显示真实 URL 与 `react-grab` 提示。 |
+| `pi/extensions/dynamic-skills.ts`                      | 提供 `on_demand_skill` 工具与 `/addon` 命令：让 Agent 离线秒级加载随包低频 skills（`dependency-layers`、`liquid-glass-design-spec`、`modern-web-guidance`、`chrome-extensions`），或在用户确认后拉取远端专项 skills 并热重载。                           |
+| `pi/skills/`                                           | 保存可复用的方法、样板与参考。根清单仅常驻高频核心 skills，架构分层与 macOS Liquid Glass 设计规范随包按需加载。                                                                                                                                          |
+| `pi/prompts/`、`pi/evals/`                             | 提供规划、实施、验收、复盘等[原生快捷入口](resources.md#快捷入口)和工作流评估样例。                                                                                                                                                                      |
+| `scripts/`、`test/`                                    | 维护、验证和发布 npm 产物，仅用于本仓库开发。                                                                                                                                                                                                            |
 
 发版由[release-engineering](../pi/skills/release-engineering/SKILL.md)承接。包内样例提供可独立运行的原生构建与 just 入口。根 justfile 调度本仓的检查、打包、Pi RPC 和消费者验收；发布权限仅由相应业务仓库的流水线持有。
 

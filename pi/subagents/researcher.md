@@ -7,8 +7,7 @@ inheritProjectContext: true
 inheritSkills: false
 output: research.md
 defaultProgress: true
-model: openai-codex/gpt-6.1-terra
-fast: true
+model: google-ai-ultra/gemini-4-neon
 thinking: high
 subagentOnlyExtensions: ../../node_modules/pi-web-access/dist/index.js
 ---

@@ -39,9 +39,40 @@ test("parseProtoCommandArgs routes subcommands and optional directories", () => 
     action: "open",
     directory: undefined,
   });
+  assert.deepEqual(mod.parseProtoCommandArgs("init proto/sandbox"), {
+    action: "init",
+    directory: "proto/sandbox",
+  });
+  assert.deepEqual(mod.parseProtoCommandArgs("sandbox proto/sandbox"), {
+    action: "init",
+    directory: "proto/sandbox",
+  });
   assert.deepEqual(mod.parseProtoCommandArgs("proto/subdir"), {
     action: "start",
     directory: "proto/subdir",
+  });
+});
+
+test("parseGrabCommandArgs routes attach, preview lifecycle, and directory shortcuts", () => {
+  assert.deepEqual(mod.parseGrabCommandArgs(""), {
+    action: "default",
+    directory: undefined,
+  });
+  assert.deepEqual(mod.parseGrabCommandArgs("attach apps/web"), {
+    action: "attach",
+    directory: "apps/web",
+  });
+  assert.deepEqual(mod.parseGrabCommandArgs("start apps/web"), {
+    action: "start",
+    directory: "apps/web",
+  });
+  assert.deepEqual(mod.parseGrabCommandArgs("stop"), {
+    action: "stop",
+    directory: undefined,
+  });
+  assert.deepEqual(mod.parseGrabCommandArgs("apps/web"), {
+    action: "attach",
+    directory: "apps/web",
   });
 });
 
@@ -207,6 +238,104 @@ test("ui-prototype extension manages persistent widget via /proto and agent tool
       lines: undefined,
     });
     assert(notifications.length > 0);
+  } finally {
+    await rm(root, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
+  }
+});
+
+test("scaffoldPrototypeSandbox creates a new react-grab sandbox and refuses non-empty directories", async () => {
+  const root = await mkdtemp(join(tmpdir(), "ui-proto-sandbox-"));
+  try {
+    const created = await mod.scaffoldPrototypeSandbox(root, "my-sandbox");
+    assert.equal(created.ok, true);
+    const info = await mod.detectPrototypeProject(join(root, "my-sandbox"));
+    assert.equal(info.hasPackageJson, true);
+    assert.equal(info.hasReactGrab, true);
+    assert.equal(info.framework, "vite");
+    assert.equal(info.entryFile, "src/main.tsx");
+    assert.equal(info.isEntryInjected, true);
+
+    const refused = await mod.scaffoldPrototypeSandbox(root, "my-sandbox");
+    assert.equal(refused.ok, false);
+    assert(refused.message.includes("非空"));
+  } finally {
+    await rm(root, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 100,
+    });
+  }
+});
+
+test("/grab attach and react_grab_inspect detect Vite and Next.js attachment status", async () => {
+  const root = await mkdtemp(join(tmpdir(), "react-grab-inspect-"));
+  try {
+    const nextDir = join(root, "next-app");
+    await mkdir(join(nextDir, "src", "app"), { recursive: true });
+    await writeFile(
+      join(nextDir, "package.json"),
+      JSON.stringify({
+        name: "next-demo",
+        scripts: { dev: "next dev" },
+        dependencies: { next: "15.0.0", react: "19.0.0" },
+      }),
+    );
+    await writeFile(
+      join(nextDir, "src", "app", "layout.tsx"),
+      "export default function RootLayout({ children }) { return <html><body>{children}</body></html>; }\n",
+    );
+
+    const nextInfo = await mod.detectPrototypeProject(nextDir);
+    assert.equal(nextInfo.framework, "next-app");
+    assert.equal(nextInfo.entryFile, "src/app/layout.tsx");
+    assert.equal(nextInfo.hasReactGrab, false);
+    assert.equal(nextInfo.isEntryInjected, false);
+
+    const commands = new Map();
+    const tools = new Map();
+    const notifications = [];
+    const extension = mod.createUiPrototypeExtension();
+    extension({
+      on() {},
+      registerCommand(name, definition) {
+        commands.set(name, definition);
+      },
+      registerTool(definition) {
+        tools.set(definition.name, definition);
+      },
+    });
+
+    const ctx = {
+      cwd: root,
+      hasUI: true,
+      ui: {
+        notify(message, type) {
+          notifications.push({ message, type });
+        },
+      },
+    };
+
+    await commands.get("grab").handler("attach next-app", ctx);
+    assert(notifications.at(-1).message.includes("框架：next-app"));
+    assert(notifications.at(-1).message.includes("npx grab@latest init"));
+
+    const inspectTool = tools.get("react_grab_inspect");
+    const result = await inspectTool.execute(
+      "call-inspect",
+      { directory: "next-app" },
+      undefined,
+      undefined,
+      ctx,
+    );
+    assert.equal(result.isError, false);
+    assert.equal(result.details.framework, "next-app");
+    assert(result.content[0].text.includes("src/app/layout.tsx"));
   } finally {
     await rm(root, {
       recursive: true,

@@ -10,8 +10,7 @@ tools: read, grep, find, ls, bash, edit, write, contact_supervisor
 defaultContext: fresh
 defaultReads: context.md, plan.md
 defaultProgress: true
-model: openai-codex/gpt-6.1-terra
-fast: true
+model: google-ai-ultra/gemini-4-neon
 thinking: medium
 ---
 

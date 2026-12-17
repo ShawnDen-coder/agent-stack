@@ -14,7 +14,7 @@
 
 像和同事结对一样接着说。例如，先问「只看 Python worker，怎么跑 lint？先别改配置」，看过命令后再说「那就跑一次」。两轮都针对同一个 worker，第二轮才执行命令。
 
-想指定工作阶段时，可以先输入 `/stack plan 给 worker 增加取消功能`。同意方案后输入 `/stack implement`，完成后输入 `/stack verify 取消后不会再发起修复`。这三个命令都可以单独使用。想让 Agent 判断下一步时用 `/stack`；要复盘某个决定时用 `/stack retro`。
+想指定工作阶段时，可以先输入 `/start plan 给 worker 增加取消功能`。同意方案后输入 `/start implement`，完成后输入 `/start verify 取消后不会再发起修复`。这三个命令都可以单独使用。想让 Agent 判断下一步时用 `/start`；要复盘某个决定时用 `/start retro`。
 
 | 对 Pi 说                                                         | 验收时看什么                                                                                                         |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -29,7 +29,7 @@
 
 主 Agent 用你的语言回答，先说结果，再给出理解结果所需的原因和条件。例如，要说明一次重试，可以直接写「请求超时后，客户端会再发一次请求」。写英文操作说明时，参考 ASD-STE100（简化技术英语）的写法，用同一个词指同一件事，把操作和执行条件写清楚。
 
-项目已有的术语表、公开接口和附近代码决定命名。在 Agent Stack 中，`skill` 指可复用的工作方法，`prompt template` 指可以用斜杠命令调用的提示词模板。因此，`verify` 是 skill，`/stack verify` 是通过 `/stack` 模板发起验收的用法。在业务项目里，Agent 会沿用该项目自己的词。
+项目已有的术语表、公开接口和附近代码决定命名。在 Agent Stack 中，`skill` 指可复用的工作方法，`prompt template` 指可以用斜杠命令调用的提示词模板。因此，`verify` 是 skill，`/start verify` 是通过 `/start` 模板发起验收的用法。在业务项目里，Agent 会沿用该项目自己的词。
 
 读方法名时，应当能判断调用会产生什么结果。例如，支付项目可以用 `calculateRefund` 表示计算退款金额，用 `issueRefund` 表示实际发起退款。两者即使接收同一笔订单，调用者也能从动词看出区别。
 
@@ -41,6 +41,6 @@
 
 扩展在 Pi 的 `before_agent_start` 事件追加共享约定，保留项目已有上下文。lint、测试和打包由 Agent 在能够调用工具的回合中执行。收尾自动 lint 仍是设计提案。
 
-例如，输入 `/stack verify 用户取消后，迟到的失败回调会不会再次请求修复`，Agent 会从事件顺序和已有测试入手，按需用 TLC 找反例。对有明确数学性质的规则可选择 Lean，对 Web 或移动用户流程可选择项目的端到端测试。[验证方式、可选 Pi 包与命令](../pi/skills/verify/references/verification-paths.md)
+例如，输入 `/start verify 用户取消后，迟到的失败回调会不会再次请求修复`，Agent 会从事件顺序和已有测试入手，按需用 TLC 找反例。对有明确数学性质的规则可选择 Lean，对 Web 或移动用户流程可选择项目的端到端测试。[验证方式、可选 Pi 包与命令](../pi/skills/verify/references/verification-paths.md)
 
 [Skills 与快捷入口](resources.md) · [生命周期与工具选择](pi-workflow.md) · [采用与迁移规则](../pi/skills/quality-tooling/references/adoption.md)

@@ -28,6 +28,7 @@ export const groups = [
         "pi/skills/verify/references/verification-paths.md",
         "/workflow/verification/",
       ],
+      ["评估标准与版本演进", "docs/evaluations.md", "/workflow/evaluations/"],
       [
         "三语言工程样板",
         "pi/skills/quality-tooling/templates/README.md",

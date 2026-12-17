@@ -16,7 +16,7 @@ import * as tar from "tar";
 
 const [archive, executable] = process.argv.slice(2);
 if (!archive || !executable)
-  throw Error("Expected tarball and Pi 1.9.1 executable");
+  throw Error("Expected tarball and Pi 1.10.0 executable");
 const tempRoot = await realpath(process.env.RUNNER_TEMP || tmpdir());
 const archivePath = await realpath(resolve(archive));
 const executablePath = await realpath(resolve(executable));
@@ -153,8 +153,8 @@ try {
     (await readFile(join(pkg, "pi/prompts", `${name}.md`), "utf8"))
       .replace(/^---\n[\s\S]*?\n---\n/, "")
       .trim();
-  const template = await promptBody("stack");
-  assert(template.includes("$@"), "Expected /stack to forward its arguments");
+  const template = await promptBody("start");
+  assert(template.includes("$@"), "Expected /start to forward its arguments");
   for (const task of [
     firstRequest,
     "",
@@ -163,7 +163,7 @@ try {
     "verify 取消后不会再发起修复",
     "retro 为什么漏掉了迟到的回调",
   ]) {
-    prompt(task ? `/stack ${task}` : "/stack");
+    prompt(task ? `/start ${task}` : "/start");
     assert.equal(
       (await providerInput()).userText.trim(),
       template.replace("$@", () => task).trim(),
@@ -182,12 +182,12 @@ try {
   prompt(scope, session);
   prompt(followUp, session);
   assert.equal((await providerInput()).userText, [scope, followUp].join("\n"));
-  prompt("/stack", session);
+  prompt("/start", session);
   assert.equal(
     (await providerInput()).userText.trimEnd(),
     [scope, followUp, template.replace("$@", "").trim()].join("\n"),
   );
-  prompt("/stack verify", session);
+  prompt("/start verify", session);
   const scopedCheck = (await providerInput()).userText.trimEnd();
   assert(scopedCheck.includes(scope));
   assert(scopedCheck.endsWith(template.replace("$@", "verify").trim()));
@@ -219,7 +219,7 @@ try {
   run("remove", "--local", "--approve", unpacked);
   assert(!run("list", "--approve").includes(unpacked));
   console.log(
-    "Verified registered package on ordinary startup, bundled extension commands/tools, /stack context, explicit skill and project-scoped install/list/remove",
+    "Verified registered package on ordinary startup, bundled extension commands/tools, /start context, explicit skill and project-scoped install/list/remove",
   );
 } catch (error) {
   failure = error;
