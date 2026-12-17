@@ -1,6 +1,12 @@
 # Changelog
 
 - - -
+## 0.8.0 - 2026-12-17
+#### Features
+- upgrade to Pi 1.10.0 with /start, /grab, on-demand skills, and eval ledger - (11cfdd7) - ShawnDen-coder
+
+- - -
+
 ## 0.7.0 - 2026-12-11
 #### Features
 - add ui-prototype workflow, /proto preview extension, and dependency upgrades - (b2a5d75) - ShawnDen-coder
