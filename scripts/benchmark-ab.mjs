@@ -262,7 +262,12 @@ if (
     : TASK_AB_DEFINITIONS;
 
   const piBin =
-    opts.pi || execFileSync("which", ["pi"], { encoding: "utf8" }).trim();
+    opts.pi ||
+    execFileSync(process.platform === "win32" ? "where" : "which", ["pi"], {
+      encoding: "utf8",
+    })
+      .split(/\r?\n/)[0]
+      .trim();
   const piVersion = execFileSync(piBin, ["--version"], {
     encoding: "utf8",
   }).trim();

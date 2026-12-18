@@ -496,7 +496,13 @@ function readCaptureLines(filePath) {
 function resolvePiExecutable(explicitPi) {
   if (explicitPi) return resolve(explicitPi);
   try {
-    const found = execFileSync("which", ["pi"], { encoding: "utf8" }).trim();
+    const found = execFileSync(
+      process.platform === "win32" ? "where" : "which",
+      ["pi"],
+      { encoding: "utf8" },
+    )
+      .split(/\r?\n/)[0]
+      .trim();
     if (found) return found;
   } catch {
     // ignore

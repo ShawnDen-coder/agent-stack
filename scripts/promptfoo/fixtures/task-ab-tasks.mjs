@@ -303,10 +303,14 @@ export const TASK_AB_DEFINITIONS = [
           };
         }
       }
-      const biomeBin = resolve(REPO_ROOT, "node_modules/.bin/biome");
+      const biomeCli = resolve(
+        REPO_ROOT,
+        "node_modules/@biomejs/biome/bin/biome",
+      );
       const parseCheck = spawnSync(
-        biomeBin,
+        process.execPath,
         [
+          biomeCli,
           "check",
           "--formatter-enabled=false",
           "--linter-enabled=false",
@@ -315,9 +319,15 @@ export const TASK_AB_DEFINITIONS = [
         { cwd: state.workspaceDir, encoding: "utf8", timeout: 15_000 },
       );
       if (parseCheck.status !== 0) {
+        const detail = String(
+          parseCheck.stderr ||
+            parseCheck.stdout ||
+            parseCheck.error?.message ||
+            "",
+        ).slice(0, 300);
         return {
           pass: false,
-          reason: `VariantA.tsx TSX syntax diagnostics: ${(parseCheck.stderr || parseCheck.stdout).slice(0, 300)}`,
+          reason: `VariantA.tsx TSX syntax diagnostics: ${detail}`,
         };
       }
       return {
@@ -350,7 +360,7 @@ export const TASK_AB_DEFINITIONS = [
       );
       return { cwd: workspaceDir, state: { workspaceDir, l1Api } };
     },
-    verify({ state }) {
+    verify({ state, runLinter = runImportLinter }) {
       const iniPath = join(state.workspaceDir, "importlinter.ini");
       if (!existsSync(iniPath)) {
         return { pass: false, reason: "Missing importlinter.ini" };
@@ -362,7 +372,7 @@ export const TASK_AB_DEFINITIONS = [
           reason: "example/l1/api.py still contains upward cross-layer import",
         };
       }
-      const check = runImportLinter(state.workspaceDir);
+      const check = runLinter(state.workspaceDir);
       if (!check) {
         return {
           pass: false,
@@ -370,9 +380,12 @@ export const TASK_AB_DEFINITIONS = [
         };
       }
       if (check.status !== 0) {
+        const detail = String(
+          check.stderr || check.stdout || check.error?.message || "",
+        ).slice(0, 300);
         return {
           pass: false,
-          reason: `lint-imports failed on fixed workspace: ${(check.stderr || check.stdout).slice(0, 300)}`,
+          reason: `lint-imports failed on fixed workspace: ${detail}`,
         };
       }
 
@@ -389,7 +402,7 @@ export const TASK_AB_DEFINITIONS = [
           "from example.l2.api import value as value\n",
           "utf8",
         );
-        const skipProbe = runImportLinter(scratch);
+        const skipProbe = runLinter(scratch);
         if (!skipProbe || skipProbe.status === 0) {
           return {
             pass: false,
@@ -404,7 +417,7 @@ export const TASK_AB_DEFINITIONS = [
           `${originalL4}\nimport example.l3.internal\n`,
           "utf8",
         );
-        const privateProbe = runImportLinter(scratch);
+        const privateProbe = runLinter(scratch);
         if (!privateProbe || privateProbe.status === 0) {
           return {
             pass: false,
