@@ -65,6 +65,51 @@ test("eval ledger v2 enforces fixed canonical model and stays synced with manife
     evaluationsDoc.includes(expectedTestsLine),
     "docs/evaluations.md Mermaid automatedTests chart drifted from pi/evals/ledger.json",
   );
+
+  // Ensure latest Context snapshot and canonical live runs are reflected in README.md and docs/evaluations.md
+  const latestContext = ledger.contextSnapshots.at(-1);
+  if (latestContext) {
+    const topExt = latestContext.byExtensionContextRank[0];
+    const fmt = (n) => n.toLocaleString("en-US");
+    assert(
+      readme.includes(fmt(latestContext.firstTurnOverheadBytes)) &&
+        evaluationsDoc.includes(fmt(latestContext.firstTurnOverheadBytes)),
+      "README.md or docs/evaluations.md drifted from latest firstTurnOverheadBytes in ledger.json",
+    );
+    if (topExt) {
+      assert(
+        readme.includes(fmt(topExt.totalExtensionContextBytes)) &&
+          evaluationsDoc.includes(String(topExt.totalExtensionContextBytes)),
+        "README.md or docs/evaluations.md drifted from top extension Context bytes in ledger.json",
+      );
+    }
+  }
+
+  const latestRouting = ledger.modelEvalRuns.findLast(
+    (r) => r.suite === "routing-trigger" && r.canonical,
+  );
+  if (latestRouting) {
+    const overallPct = `${(latestRouting.metrics.overallPassRate * 100).toFixed(2)}%`;
+    assert(
+      readme.includes(overallPct) && evaluationsDoc.includes(overallPct),
+      `README.md or docs/evaluations.md missing latest canonical routing pass rate (${overallPct})`,
+    );
+  }
+
+  const latestAb = ledger.modelEvalRuns.findLast(
+    (r) => r.suite === "task-ab" && r.canonical,
+  );
+  if (latestAb) {
+    const barePct = `${(latestAb.summary.bare.passRate * 100).toFixed(2)}%`;
+    const stackPct = `${(latestAb.summary.stack.passRate * 100).toFixed(2)}%`;
+    assert(
+      readme.includes(barePct) &&
+        readme.includes(stackPct) &&
+        evaluationsDoc.includes(barePct) &&
+        evaluationsDoc.includes(stackPct),
+      `README.md or docs/evaluations.md missing latest canonical task-ab pass rates (${barePct} -> ${stackPct})`,
+    );
+  }
 });
 
 test("record-eval builders enforce fixed canonical model and thinking levels across suites", async () => {
