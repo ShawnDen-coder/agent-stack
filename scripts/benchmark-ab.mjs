@@ -85,14 +85,25 @@ export function summarizeTaskAbRuns(
       (r) => r.runtimeHealth?.turnDurationsMs ?? [],
     );
 
+    const computeMedianCost = (values) => {
+      if (!values.length) return 0;
+      const sorted = [...values].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      const raw =
+        sorted.length % 2 === 1
+          ? sorted[mid]
+          : (sorted[mid - 1] + sorted[mid]) / 2;
+      return Math.round(raw * 1e6) / 1e6;
+    };
+
     return {
       runs: rows.length,
       passed,
       passRate,
       discriminativePassRate: discPassRate,
-      medianCostUsd: computeMedian(costs) ?? 0,
+      medianCostUsd: computeMedianCost(costs),
       totalCostUsd: Math.round(costs.reduce((a, b) => a + b, 0) * 1e6) / 1e6,
-      medianPostConfirmCostUsd: computeMedian(postConfirmCosts) ?? 0,
+      medianPostConfirmCostUsd: computeMedianCost(postConfirmCosts),
       medianLlmTurns: computeMedian(llmTurns) ?? 0,
       medianPostConfirmLlmTurns: computeMedian(postConfirmTurns) ?? 0,
       confirmationGateTriggeredCount: rows.filter(
