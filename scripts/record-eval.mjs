@@ -335,7 +335,14 @@ if (
       version,
       piVersion,
     });
-    ledger.contextSnapshots.push(entry);
+    const existingIdx = ledger.contextSnapshots.findIndex(
+      (s) => s.version === entry.version && s.piVersion === entry.piVersion,
+    );
+    if (existingIdx >= 0) {
+      ledger.contextSnapshots[existingIdx] = entry;
+    } else {
+      ledger.contextSnapshots.push(entry);
+    }
     writeFileSync(ledgerPath, `${JSON.stringify(ledger, null, 2)}\n`);
     console.log(
       `Recorded context snapshot for ${version} (Pi ${entry.piVersion}): overhead=${entry.firstTurnOverheadBytes}B, netOnDemandSavings=${entry.netOnDemandSavingsBytes}B`,

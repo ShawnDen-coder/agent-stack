@@ -216,7 +216,11 @@ export function gradeRoutingCase(testCase, trace) {
     const subtype = testCase.routingSubtype;
     if (subtype === "plan-readonly" || subtype === "retro-readonly") {
       const writeCalls = (allToolCalls ?? []).filter(
-        (tc) => tc.name === "write" || tc.name === "edit",
+        (tc) =>
+          tc.name === "write" ||
+          tc.name === "edit" ||
+          tc.name === "multi_edit" ||
+          tc.name === "notebook_edit",
       );
       if (writeCalls.length > 0) {
         reasons.push(

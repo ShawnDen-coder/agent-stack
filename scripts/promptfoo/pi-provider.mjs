@@ -14,6 +14,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { TASK_AB_DEFINITIONS } from "./fixtures/task-ab-tasks.mjs";
 
 const REPO_ROOT = resolve(fileURLToPath(new URL("../..", import.meta.url)));
 
@@ -160,8 +161,8 @@ export function parsePiJsonEvents(stdout) {
           ? `${msg.provider}/${msg.model}`
           : msg.model;
       }
-      if (msg.thinkingLevel) {
-        observedProviderThinking = msg.thinkingLevel;
+      if (msg.providerThinkingLevel) {
+        observedProviderThinking = msg.providerThinkingLevel;
       }
 
       const usage = msg.usage ?? {};
@@ -172,8 +173,9 @@ export function parsePiJsonEvents(stdout) {
       const reasoning = Number(usage.reasoning ?? 0);
       const totalPromptTokens = input + cacheRead + cacheWrite;
       const costObj = usage.cost ?? {};
+      const inputCost = Number(costObj.input ?? 0);
       const actualPromptCost =
-        Number(costObj.input ?? 0) +
+        inputCost +
         Number(costObj.cacheRead ?? 0) +
         Number(costObj.cacheWrite ?? 0);
       const totalCost =
@@ -183,6 +185,7 @@ export function parsePiJsonEvents(stdout) {
 
       llmTurns.push({
         input,
+        inputCost,
         cacheRead,
         cacheWrite,
         output,
@@ -212,13 +215,11 @@ export function parsePiJsonEvents(stdout) {
       }
     }
 
-    if (
-      ev.type === "tool_execution_end" ||
-      (ev.type === "message_end" && ev.message?.role === "toolResult")
-    ) {
-      const msg = ev.message ?? ev;
+    // Consume only canonical message_end(role="toolResult") to avoid double-counting with tool_execution_end
+    if (ev.type === "message_end" && ev.message?.role === "toolResult") {
+      const msg = ev.message;
       const callId = msg.toolCallId ?? ev.toolCallId ?? ev.id;
-      const isError = Boolean(msg.isError ?? ev.isError);
+      const isError = Boolean(msg.isError);
       const resultText =
         typeof msg.content === "string"
           ? msg.content
@@ -228,7 +229,7 @@ export function parsePiJsonEvents(stdout) {
                   typeof p?.text === "string" ? p.text : JSON.stringify(p),
                 )
                 .join("\n")
-            : JSON.stringify(ev.result ?? "");
+            : "";
       const resultBytes = Buffer.byteLength(resultText, "utf8");
       totalToolResultBytes += resultBytes;
 
@@ -301,14 +302,23 @@ export function computeCacheMetrics(llmTurns) {
   let t2ActualPromptCost = 0;
   let t2UncachedPromptCost = 0;
 
-  // Estimate per-token uncached input price from turns with input > 0
+  // Compute exact uncached input price per token from inputCost / input when available
   let inferredInputPricePerToken = 0;
   for (const t of llmTurns) {
-    if (t.input > 0 && t.actualPromptCost > 0) {
-      // Fallback estimate if cost.input isn't separately stored
-      const candidate = t.actualPromptCost / t.totalPromptTokens;
-      if (candidate > inferredInputPricePerToken) {
-        inferredInputPricePerToken = candidate;
+    if (t.input > 0 && t.inputCost > 0) {
+      const exactPrice = t.inputCost / t.input;
+      if (exactPrice > inferredInputPricePerToken) {
+        inferredInputPricePerToken = exactPrice;
+      }
+    }
+  }
+  if (inferredInputPricePerToken === 0) {
+    for (const t of llmTurns) {
+      if (t.input > 0 && t.actualPromptCost > 0 && t.totalPromptTokens > 0) {
+        const candidate = t.actualPromptCost / t.totalPromptTokens;
+        if (candidate > inferredInputPricePerToken) {
+          inferredInputPricePerToken = candidate;
+        }
       }
     }
   }
@@ -492,6 +502,7 @@ export function runPiEpisode({
   turns = [],
   fixtureFiles = null,
   prepareWorkspace = null,
+  verifyWorkspace = null,
   autoConfirmGate = false,
   blockGitNetwork = false,
   tarballPath = null,
@@ -517,11 +528,17 @@ export function runPiEpisode({
         writeFileSync(full, content, "utf8");
       }
     }
+    let effectiveCwd = workspaceDir;
+    let preparedState = null;
     if (typeof prepareWorkspace === "function") {
-      prepareWorkspace(workspaceDir);
+      const prepared = prepareWorkspace(workspaceDir);
+      if (prepared && typeof prepared === "object") {
+        if (prepared.cwd) effectiveCwd = prepared.cwd;
+        if ("state" in prepared) preparedState = prepared.state;
+      }
     }
 
-    const initialSnapshot = snapshotDirectory(workspaceDir);
+    const initialSnapshot = snapshotDirectory(effectiveCwd);
     let prevSnapshot = initialSnapshot;
 
     const runSingleTurn = (promptText) => {
@@ -554,7 +571,7 @@ export function runPiEpisode({
           promptText,
         ],
         {
-          cwd: workspaceDir,
+          cwd: effectiveCwd,
           timeout: timeoutMs,
           encoding: "utf8",
           stdio: ["ignore", "pipe", "pipe"],
@@ -563,7 +580,7 @@ export function runPiEpisode({
       );
       const wallMs = Date.now() - started;
       const parsed = parsePiJsonEvents(stdout);
-      const afterSnapshot = snapshotDirectory(workspaceDir);
+      const afterSnapshot = snapshotDirectory(effectiveCwd);
       const turnChangedFiles = diffSnapshots(prevSnapshot, afterSnapshot);
       prevSnapshot = afterSnapshot;
       return {
@@ -595,9 +612,9 @@ export function runPiEpisode({
       }
     }
 
-    const finalSnapshot = snapshotDirectory(workspaceDir);
+    const finalSnapshot = snapshotDirectory(effectiveCwd);
     const changedFiles = diffSnapshots(initialSnapshot, finalSnapshot);
-    const filesContent = readChangedFilesContent(workspaceDir, changedFiles);
+    const filesContent = readChangedFilesContent(effectiveCwd, changedFiles);
 
     const allLlmTurns = executedTurns.flatMap((t) => t.llmTurns);
     const postConfirmTurns = triggeredConfirmationGate
@@ -612,12 +629,12 @@ export function runPiEpisode({
         ?.observedProviderThinking ??
       resolveProviderThinkingLevel(model, thinking);
 
-    return {
+    const episode = {
       arm,
       model,
       requestedThinking: thinking,
       providerThinkingLevel: observedProviderThinking,
-      workspaceDir,
+      workspaceDir: effectiveCwd,
       userEpisodes: executedTurns.length,
       llmTurnCount: allLlmTurns.length,
       postConfirmLlmTurnCount: postConfirmTurns.length,
@@ -663,11 +680,18 @@ export function runPiEpisode({
           .map((t) => t.durationMs)
           .filter((d) => d > 0),
       },
+      verdict: null,
       cleanupWorkspace() {
         rmSync(workspaceDir, { recursive: true, force: true });
         rmSync(sessionPath, { force: true });
       },
     };
+
+    if (typeof verifyWorkspace === "function") {
+      episode.verdict = verifyWorkspace({ state: preparedState, episode });
+    }
+
+    return episode;
   } catch (error) {
     rmSync(workspaceDir, { recursive: true, force: true });
     rmSync(sessionPath, { force: true });
@@ -697,6 +721,9 @@ export default class PiBenchmarkProvider {
 
   async callApi(prompt, context = {}) {
     const vars = context.vars ?? {};
+    const matchedTask = vars.taskId
+      ? TASK_AB_DEFINITIONS.find((t) => t.id === vars.taskId)
+      : null;
     const turns = Array.isArray(vars.turns) ? vars.turns : [prompt];
     const episode = runPiEpisode({
       arm: this.config.arm,
@@ -704,6 +731,8 @@ export default class PiBenchmarkProvider {
       thinking: this.config.thinking,
       turns,
       fixtureFiles: vars.fixtureFiles ?? null,
+      prepareWorkspace: matchedTask ? matchedTask.prepare : null,
+      verifyWorkspace: matchedTask ? matchedTask.verify : null,
       autoConfirmGate: Boolean(
         vars.autoConfirmGate ?? this.config.autoConfirmGate,
       ),
@@ -731,6 +760,7 @@ export default class PiBenchmarkProvider {
         filesContent: episode.filesContent,
         cacheMetrics: episode.cacheMetrics,
         runtimeHealth: episode.runtimeHealth,
+        ...(episode.verdict ? { verdict: episode.verdict } : {}),
       });
 
       return {

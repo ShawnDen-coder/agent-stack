@@ -47,6 +47,11 @@ test("eval ledger v2 enforces fixed canonical model and stays synced with manife
 
   const expectedBar = `bar [${ledger.versionMetrics.map((r) => r.totalSkills).join(", ")}]`;
   const expectedLine = `line [${ledger.versionMetrics.map((r) => r.residentSkills).join(", ")}]`;
+  const expectedTestsLine = `line [${ledger.versionMetrics.map((r) => r.automatedTests).join(", ")}]`;
+  assert(
+    !ledgerRaw.includes("scripts/"),
+    "pi/evals/ledger.json must not reference repository-only scripts/ paths",
+  );
   assert(
     readme.includes(expectedBar) && readme.includes(expectedLine),
     "README.md Mermaid chart drifted from pi/evals/ledger.json",
@@ -54,7 +59,11 @@ test("eval ledger v2 enforces fixed canonical model and stays synced with manife
   assert(
     evaluationsDoc.includes(expectedBar) &&
       evaluationsDoc.includes(expectedLine),
-    "docs/evaluations.md Mermaid chart drifted from pi/evals/ledger.json",
+    "docs/evaluations.md Mermaid skills chart drifted from pi/evals/ledger.json",
+  );
+  assert(
+    evaluationsDoc.includes(expectedTestsLine),
+    "docs/evaluations.md Mermaid automatedTests chart drifted from pi/evals/ledger.json",
   );
 });
 

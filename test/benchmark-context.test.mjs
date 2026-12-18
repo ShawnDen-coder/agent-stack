@@ -8,6 +8,7 @@ import {
   computeNetOnDemandSavings,
   extractCodingMdOnDemandRuleBytes,
   extractFrontmatterDescription,
+  extractRenderedToolSnippets,
   summarizeStringDiff,
 } from "../scripts/benchmark-context.mjs";
 
@@ -114,6 +115,25 @@ test("computeExtensionContextRank attributes coding.md and active tools while ke
   assert.equal(subagentsRow.activeToolCount, 0);
   assert.equal(subagentsRow.inactiveToolCount, 1);
   assert.equal(subagentsRow.totalExtensionContextBytes, 0);
+});
+
+test("extractRenderedToolSnippets attributes <tools> promptSnippet lines per active tool", () => {
+  const prompt = [
+    "Base prompt",
+    "<tools>",
+    "- on_demand_skill: Load bundled offline skills autonomously.",
+    "- react_grab_inspect: Inspect frontend project for react-grab.",
+    "</tools>",
+  ].join("\n");
+  const snippets = extractRenderedToolSnippets(prompt);
+  assert.equal(
+    snippets.get("on_demand_skill"),
+    "- on_demand_skill: Load bundled offline skills autonomously.",
+  );
+  assert.equal(
+    snippets.get("react_grab_inspect"),
+    "- react_grab_inspect: Inspect frontend project for react-grab.",
+  );
 });
 
 test("analyzeContextCaptures detects prefix stability and cross-project static prefix", () => {

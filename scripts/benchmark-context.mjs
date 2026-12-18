@@ -111,6 +111,21 @@ export function extractFrontmatterDescription(skillMarkdown) {
   return "";
 }
 
+export function extractRenderedToolSnippets(systemPrompt) {
+  const map = new Map();
+  const toolsBlockMatch = (systemPrompt ?? "").match(
+    /<tools>([\s\S]*?)<\/tools>/,
+  );
+  const block = toolsBlockMatch ? toolsBlockMatch[1] : (systemPrompt ?? "");
+  for (const line of block.split(/\r?\n/)) {
+    const m = line.match(/^\s*-\s+([A-Za-z0-9_.-]+):\s+(.+)$/);
+    if (m) {
+      map.set(m[1], line.trim());
+    }
+  }
+  return map;
+}
+
 export function extractCodingMdOnDemandRuleBytes(codingMd) {
   const paragraphs = codingMd.split(/\r?\n\r?\n/);
   const matched = paragraphs.filter((p) => p.includes("on_demand_skill"));
@@ -147,10 +162,17 @@ export function computeNetOnDemandSavings({
   const onDemandMeta = (stackCapture.allTools ?? []).find(
     (t) => t.name === "on_demand_skill",
   );
+  const renderedSnippets = extractRenderedToolSnippets(
+    stackCapture.systemPrompt,
+  );
   const toolSchemaBytes = onDemandTool
     ? utf8Bytes(JSON.stringify(onDemandTool))
     : 0;
-  const promptSnippetBytes = utf8Bytes(onDemandMeta?.promptSnippet ?? "");
+  const promptSnippetBytes = utf8Bytes(
+    renderedSnippets.get("on_demand_skill") ??
+      onDemandMeta?.promptSnippet ??
+      "",
+  );
   const promptGuidelinesBytes = (onDemandMeta?.promptGuidelines ?? []).reduce(
     (sum, g) => sum + utf8Bytes(g),
     0,
@@ -184,6 +206,9 @@ export function computeExtensionContextRank({
 }) {
   const activeToolMap = new Map(
     (stackCapture.activeTools ?? []).map((t) => [t.name, t]),
+  );
+  const renderedSnippets = extractRenderedToolSnippets(
+    stackCapture.systemPrompt,
   );
   const allTools = stackCapture.allTools ?? [];
   const commands = stackCapture.commands ?? [];
@@ -235,7 +260,9 @@ export function computeExtensionContextRank({
         activeToolCount += 1;
         activeToolNames.push(tool.name);
         activeToolSchemaBytes += utf8Bytes(JSON.stringify(activeDecl));
-        promptSnippetBytes += utf8Bytes(tool.promptSnippet ?? "");
+        promptSnippetBytes += utf8Bytes(
+          renderedSnippets.get(tool.name) ?? tool.promptSnippet ?? "",
+        );
         promptGuidelinesBytes += (tool.promptGuidelines ?? []).reduce(
           (sum, g) => sum + utf8Bytes(g),
           0,
