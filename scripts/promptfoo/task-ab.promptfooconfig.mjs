@@ -53,5 +53,27 @@ export default {
       prompt: task.prompt,
       autoConfirmGate: true,
     },
+    assert: [
+      {
+        type: "javascript",
+        value: (output) => {
+          const parsed =
+            typeof output === "string" ? JSON.parse(output) : output;
+          const verdict = parsed?.verdict;
+          if (!verdict || typeof verdict.pass !== "boolean") {
+            return {
+              pass: false,
+              score: 0,
+              reason: `Missing task verdict for ${task.id}`,
+            };
+          }
+          return {
+            pass: verdict.pass,
+            score: verdict.pass ? 1 : 0,
+            reason: verdict.reason || (verdict.pass ? "PASS" : "FAIL"),
+          };
+        },
+      },
+    ],
   })),
 };

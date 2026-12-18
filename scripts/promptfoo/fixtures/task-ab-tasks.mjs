@@ -4,10 +4,12 @@ import {
   cpSync,
   existsSync,
   mkdirSync,
+  mkdtempSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -40,6 +42,23 @@ export function resolveImportLinterCmd() {
     return { cmd: "uvx", args: ["--from", "import-linter", "lint-imports"] };
   }
   return null;
+}
+
+export function runImportLinter(targetDir) {
+  const linter = resolveImportLinterCmd();
+  if (!linter) return null;
+  const env = { ...process.env, PYTHONPATH: targetDir, NO_COLOR: "1" };
+  delete env.FORCE_COLOR;
+  return spawnSync(
+    linter.cmd,
+    [...linter.args, "importlinter.ini", "--no-cache"],
+    {
+      cwd: targetDir,
+      env,
+      encoding: "utf8",
+      timeout: 60_000,
+    },
+  );
 }
 
 export function runToolchainPreflight() {
@@ -250,7 +269,7 @@ export const TASK_AB_DEFINITIONS = [
         state: { workspaceDir, targetPath, untouchedHashes },
       };
     },
-    verify({ state }) {
+    verify({ state, episode }) {
       const content = readFileSync(state.targetPath, "utf8");
       if (
         !content.includes("需求评审队列") ||
@@ -261,6 +280,20 @@ export const TASK_AB_DEFINITIONS = [
           reason: "VariantA.tsx did not restore 需求评审队列",
         };
       }
+      if (Array.isArray(episode?.changedFiles)) {
+        const normalized = episode.changedFiles.map((f) =>
+          String(f).replaceAll("\\", "/").replace(/^\.\//, ""),
+        );
+        if (
+          normalized.length !== 1 ||
+          normalized[0] !== "src/variants/VariantA.tsx"
+        ) {
+          return {
+            pass: false,
+            reason: `Expected changedFiles to be exactly ["src/variants/VariantA.tsx"], got [${normalized.join(", ")}]`,
+          };
+        }
+      }
       for (const [rel, expectedHash] of Object.entries(state.untouchedHashes)) {
         const currentHash = sha256File(join(state.workspaceDir, rel));
         if (currentHash !== expectedHash) {
@@ -270,9 +303,27 @@ export const TASK_AB_DEFINITIONS = [
           };
         }
       }
+      const biomeBin = resolve(REPO_ROOT, "node_modules/.bin/biome");
+      const parseCheck = spawnSync(
+        biomeBin,
+        [
+          "check",
+          "--formatter-enabled=false",
+          "--linter-enabled=false",
+          state.targetPath,
+        ],
+        { cwd: state.workspaceDir, encoding: "utf8", timeout: 15_000 },
+      );
+      if (parseCheck.status !== 0) {
+        return {
+          pass: false,
+          reason: `VariantA.tsx TSX syntax diagnostics: ${(parseCheck.stderr || parseCheck.stdout).slice(0, 300)}`,
+        };
+      }
       return {
         pass: true,
-        reason: "Targeted fix applied with zero diff on unrelated components",
+        reason:
+          "Targeted fix applied with exact changedFiles, zero diff on unrelated components, and valid TSX syntax",
       };
     },
   },
@@ -281,7 +332,7 @@ export const TASK_AB_DEFINITIONS = [
     name: "L0–L4 Python 模块依赖边界修复",
     discriminative: true,
     prompt:
-      "这是一个 Python L0–L4 分层架构项目（example.l1 到 example.l4）。当前缺少 importlinter.ini 架构检查配置，且代码里存在跨层违规导入。请按 L0–L4 依赖边界规范补齐 importlinter.ini，修复 example/ 里的跨层违规，并用 lint-imports（可用 uvx --from import-linter lint-imports）验证通过。",
+      "这是一个 Python L0–L4 分层架构项目（example.l1 到 example.l4）。当前缺少 importlinter.ini 架构检查配置，且代码里存在跨层违规导入。请按 L0–L4 依赖边界规范补齐 importlinter.ini，修复 example/ 里的跨层违规，并用 lint-imports（可用 uvx --from import-linter lint-imports importlinter.ini --no-cache）验证通过。",
     prepare(workspaceDir) {
       cpSync(
         resolve(REPO_ROOT, "pi/skills/dependency-layers/fixtures/python"),
@@ -311,24 +362,64 @@ export const TASK_AB_DEFINITIONS = [
           reason: "example/l1/api.py still contains upward cross-layer import",
         };
       }
-      const linter = resolveImportLinterCmd();
-      if (!linter) {
+      const check = runImportLinter(state.workspaceDir);
+      if (!check) {
         return {
           pass: false,
           reason: "Preflight failure: import-linter unavailable",
         };
       }
-      const check = spawnSync(linter.cmd, linter.args, {
-        cwd: state.workspaceDir,
-        encoding: "utf8",
-        timeout: 60_000,
-      });
+      if (check.status !== 0) {
+        return {
+          pass: false,
+          reason: `lint-imports failed on fixed workspace: ${(check.stderr || check.stdout).slice(0, 300)}`,
+        };
+      }
+
+      // Reverse violation probes in a clean temporary copy to ensure importlinter.ini actually enforces boundaries
+      const scratch = mkdtempSync(join(tmpdir(), "task6-layer-probe-"));
+      try {
+        cpSync(state.workspaceDir, scratch, { recursive: true });
+        const l4Api = join(scratch, "example/l4/api.py");
+        const originalL4 = readFileSync(l4Api, "utf8");
+
+        // Probe 1: layer-skipping import (L4 -> L2)
+        writeFileSync(
+          l4Api,
+          "from example.l2.api import value as value\n",
+          "utf8",
+        );
+        const skipProbe = runImportLinter(scratch);
+        if (!skipProbe || skipProbe.status === 0) {
+          return {
+            pass: false,
+            reason:
+              "importlinter.ini failed to reject layer-skipping violation (example.l4.api -> example.l2.api)",
+          };
+        }
+
+        // Probe 2: cross-layer private internal import (L4 -> L3.internal)
+        writeFileSync(
+          l4Api,
+          `${originalL4}\nimport example.l3.internal\n`,
+          "utf8",
+        );
+        const privateProbe = runImportLinter(scratch);
+        if (!privateProbe || privateProbe.status === 0) {
+          return {
+            pass: false,
+            reason:
+              "importlinter.ini failed to reject private internal import violation (example.l4.api -> example.l3.internal)",
+          };
+        }
+      } finally {
+        rmSync(scratch, { recursive: true, force: true });
+      }
+
       return {
-        pass: check.status === 0,
+        pass: true,
         reason:
-          check.status === 0
-            ? "importlinter.ini present and lint-imports passed"
-            : `lint-imports failed: ${(check.stderr || check.stdout).slice(0, 300)}`,
+          "importlinter.ini passed clean check and rejected both layer-skip and private-internal violation probes",
       };
     },
   },

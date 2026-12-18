@@ -33,7 +33,7 @@
       },
       "task-ab": {
         "tasks": 6,
-        "source": "scripts/promptfoo/task-ab.promptfooconfig.mjs"
+        "runner": "pnpm benchmark:ab"
       }
     },
     "legacyStandards": [
@@ -130,8 +130,8 @@
       "residentSkills": 8,
       "onDemandSkills": 5,
       "bundledExtensions": 9,
-      "evalSuites": 3,
-      "automatedTests": 41,
+      "evalSuites": 4,
+      "automatedTests": 57,
       "tarballSizeMb": 61.8,
       "firstTurnColdStartSec": 8.9
     }
@@ -147,7 +147,7 @@
         "activeToolCount": 4,
         "declaredToolCount": 10,
         "totalBytes": 5819,
-        "prefixSha256": "14c51a548bf07b6092c1e4fdcc0bd28b7f26dec45ef9c3325a71f0053887feca"
+        "prefixSha256": "8a4b6a740bbaaa67e5b62371d192675da05ccd6b56125f0bbcf52a878e4dfc69"
       },
       "stack": {
         "systemPromptBytes": 20912,
@@ -156,7 +156,7 @@
         "declaredToolCount": 44,
         "inactiveToolCount": 10,
         "totalBytes": 56761,
-        "prefixSha256": "0ea3d9896749259c77e6fd51480d23aeb290ba0e2c3cb73d788aaa763f869e2d"
+        "prefixSha256": "0376f998d3497b4e3ce3fff4e0c6d2826a1af01ecda7f932880318b055209269"
       },
       "firstTurnOverheadBytes": 50942,
       "measuredTokens": null,
@@ -168,7 +168,7 @@
         "otherDeltaBytes": 6005,
         "firstDynamicByteOffset": 8234
       },
-      "netOnDemandSavingsBytes": 1801,
+      "netOnDemandSavingsBytes": 1582,
       "onDemandBreakdown": {
         "residentCatalogXmlBytes": 3976,
         "perSkillCatalogBytes": {
@@ -178,14 +178,14 @@
           "modern-web-guidance": 1183,
           "chrome-extensions": 1180
         },
-        "onDemandMechanismBytes": 2175,
+        "onDemandMechanismBytes": 2394,
         "breakdown": {
           "toolSchemaBytes": 1217,
-          "promptSnippetBytes": 0,
+          "promptSnippetBytes": 219,
           "promptGuidelinesBytes": 0,
           "codingMdRuleBytes": 958
         },
-        "netOnDemandSavingsBytes": 1801
+        "netOnDemandSavingsBytes": 1582
       },
       "byExtensionContextRank": [
         {
@@ -194,10 +194,10 @@
           "activeToolCount": 17,
           "inactiveToolCount": 0,
           "activeToolSchemaBytes": 17296,
-          "promptSnippetBytes": 0,
+          "promptSnippetBytes": 1139,
           "promptGuidelinesBytes": 692,
           "systemPromptAddedBytes": 0,
-          "totalExtensionContextBytes": 17988,
+          "totalExtensionContextBytes": 19127,
           "commandCount": 1
         },
         {
@@ -218,23 +218,11 @@
           "activeToolCount": 4,
           "inactiveToolCount": 2,
           "activeToolSchemaBytes": 5499,
-          "promptSnippetBytes": 0,
+          "promptSnippetBytes": 97,
           "promptGuidelinesBytes": 0,
           "systemPromptAddedBytes": 0,
-          "totalExtensionContextBytes": 5499,
+          "totalExtensionContextBytes": 5596,
           "commandCount": 27
-        },
-        {
-          "extension": "./node_modules/@ff-labs/pi-fff/src/index.ts",
-          "shortName": "@ff-labs/pi-fff",
-          "activeToolCount": 2,
-          "inactiveToolCount": 0,
-          "activeToolSchemaBytes": 3281,
-          "promptSnippetBytes": 0,
-          "promptGuidelinesBytes": 1410,
-          "systemPromptAddedBytes": 0,
-          "totalExtensionContextBytes": 4691,
-          "commandCount": 3
         },
         {
           "extension": "./node_modules/pi-web-access/dist/index.js",
@@ -242,11 +230,23 @@
           "activeToolCount": 4,
           "inactiveToolCount": 1,
           "activeToolSchemaBytes": 4392,
-          "promptSnippetBytes": 0,
+          "promptSnippetBytes": 414,
           "promptGuidelinesBytes": 0,
           "systemPromptAddedBytes": 0,
-          "totalExtensionContextBytes": 4392,
+          "totalExtensionContextBytes": 4806,
           "commandCount": 4
+        },
+        {
+          "extension": "./node_modules/@ff-labs/pi-fff/src/index.ts",
+          "shortName": "@ff-labs/pi-fff",
+          "activeToolCount": 2,
+          "inactiveToolCount": 0,
+          "activeToolSchemaBytes": 3281,
+          "promptSnippetBytes": 59,
+          "promptGuidelinesBytes": 1410,
+          "systemPromptAddedBytes": 0,
+          "totalExtensionContextBytes": 4750,
+          "commandCount": 3
         },
         {
           "extension": "./pi/extensions/dynamic-skills.ts",
@@ -254,10 +254,10 @@
           "activeToolCount": 1,
           "inactiveToolCount": 0,
           "activeToolSchemaBytes": 1217,
-          "promptSnippetBytes": 0,
+          "promptSnippetBytes": 219,
           "promptGuidelinesBytes": 0,
           "systemPromptAddedBytes": 0,
-          "totalExtensionContextBytes": 1217,
+          "totalExtensionContextBytes": 1436,
           "commandCount": 1
         },
         {
@@ -266,10 +266,10 @@
           "activeToolCount": 2,
           "inactiveToolCount": 0,
           "activeToolSchemaBytes": 1165,
-          "promptSnippetBytes": 0,
+          "promptSnippetBytes": 265,
           "promptGuidelinesBytes": 0,
           "systemPromptAddedBytes": 0,
-          "totalExtensionContextBytes": 1165,
+          "totalExtensionContextBytes": 1430,
           "commandCount": 2
         },
         {
@@ -306,11 +306,11 @@
       },
       "startupTiming": {
         "bareColdStartMedianMs": 787,
-        "stackColdStartMedianMs": 2452,
-        "coldStartOverheadMs": 1665,
-        "bareWarmTurnMedianMs": 950,
-        "stackWarmTurnMedianMs": 2515,
-        "warmTurnOverheadMs": 1565
+        "stackColdStartMedianMs": 2300,
+        "coldStartOverheadMs": 1513,
+        "bareWarmTurnMedianMs": 765,
+        "stackWarmTurnMedianMs": 2262,
+        "warmTurnOverheadMs": 1497
       }
     }
   ],

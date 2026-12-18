@@ -7,7 +7,7 @@ import {
   shouldAutoConfirmGate,
 } from "../scripts/promptfoo/pi-provider.mjs";
 
-test("parsePiJsonEvents computes exact Pi 1.10.0 prompt tokens, cost, tool errors, and reasoning", () => {
+test("parsePiJsonEvents computes exact Pi 1.10.0 prompt tokens, cost, providerThinkingLevel, and does not double-count tool events", () => {
   const ndjson = [
     JSON.stringify({
       type: "message_end",
@@ -15,7 +15,7 @@ test("parsePiJsonEvents computes exact Pi 1.10.0 prompt tokens, cost, tool error
         role: "assistant",
         provider: "deepseek",
         model: "deepseek-flash",
-        thinkingLevel: "low",
+        providerThinkingLevel: "low",
         durationMs: 1200,
         content: [
           { type: "text", text: "Checking file." },
@@ -42,11 +42,25 @@ test("parsePiJsonEvents computes exact Pi 1.10.0 prompt tokens, cost, tool error
         },
       },
     }),
+    // Pi 1.10.0 emits both tool_execution_end AND message_end(role="toolResult") for each tool call
     JSON.stringify({
       type: "tool_execution_end",
       toolCallId: "tc-1",
+      toolName: "read",
       isError: false,
-      content: [{ type: "text", text: "PORT=8742" }],
+      result: {
+        content: [{ type: "text", text: "PORT=8742" }],
+      },
+    }),
+    JSON.stringify({
+      type: "message_end",
+      message: {
+        role: "toolResult",
+        toolCallId: "tc-1",
+        toolName: "read",
+        isError: false,
+        content: [{ type: "text", text: "PORT=8742" }],
+      },
     }),
     JSON.stringify({
       type: "message_end",
@@ -54,7 +68,7 @@ test("parsePiJsonEvents computes exact Pi 1.10.0 prompt tokens, cost, tool error
         role: "assistant",
         provider: "deepseek",
         model: "deepseek-flash",
-        thinkingLevel: "low",
+        providerThinkingLevel: "low",
         durationMs: 800,
         content: [{ type: "text", text: "The port is 8742." }],
         usage: {
@@ -84,6 +98,7 @@ test("parsePiJsonEvents computes exact Pi 1.10.0 prompt tokens, cost, tool error
   assert.equal(parsed.observedProviderThinking, "low");
   assert.equal(parsed.malformedToolCallCount, 0);
   assert.equal(parsed.toolExecutionErrorCount, 0);
+  // Must NOT be 2x Buffer.byteLength("PORT=8742")
   assert.equal(
     parsed.totalToolResultBytes,
     Buffer.byteLength("PORT=8742", "utf8"),
@@ -97,6 +112,57 @@ test("parsePiJsonEvents computes exact Pi 1.10.0 prompt tokens, cost, tool error
   assert.equal(cache.prefixRetentionRate, 0.9833);
   // turn2PlusCacheHitRate = 2950 / 3050 = 0.9672
   assert.equal(cache.turn2PlusCacheHitRate, 0.9672);
+  // Exact uncached input price = 0.0002 / 1000 = 0.0000002; turn2 uncached = 0.00061 vs actual 0.000079 -> 87.05%
+  assert.equal(cache.cacheCostSavedPct, 87.05);
+});
+
+test("parsePiJsonEvents does not double-count tool error events when both tool_execution_end and message_end emit", () => {
+  const ndjson = [
+    JSON.stringify({
+      type: "message_end",
+      message: {
+        role: "assistant",
+        provider: "deepseek",
+        model: "deepseek-flash",
+        providerThinkingLevel: "high",
+        content: [
+          {
+            type: "toolCall",
+            id: "tc-err",
+            name: "on_demand_skill",
+            arguments: { action: "load" },
+          },
+        ],
+        usage: { input: 500, output: 10 },
+      },
+    }),
+    JSON.stringify({
+      type: "tool_execution_end",
+      toolCallId: "tc-err",
+      isError: true,
+      result: {
+        content: [
+          { type: "text", text: "Validation failed: invalid parameters" },
+        ],
+      },
+    }),
+    JSON.stringify({
+      type: "message_end",
+      message: {
+        role: "toolResult",
+        toolCallId: "tc-err",
+        isError: true,
+        content: [
+          { type: "text", text: "Validation failed: invalid parameters" },
+        ],
+      },
+    }),
+  ].join("\n");
+
+  const parsed = parsePiJsonEvents(ndjson);
+  assert.equal(parsed.observedProviderThinking, "high");
+  assert.equal(parsed.malformedToolCallCount, 1);
+  assert.equal(parsed.toolExecutionErrorCount, 0);
 });
 
 test("shouldAutoConfirmGate only triggers on zero-change, zero-write/exec confirmation prompts", () => {

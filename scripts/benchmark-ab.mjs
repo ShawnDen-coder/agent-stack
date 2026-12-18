@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { computeMedian } from "./benchmark-context.mjs";
 import {
@@ -10,13 +9,8 @@ import {
 } from "./promptfoo/fixtures/task-ab-tasks.mjs";
 import {
   cleanupAllIsolatedArmEnvs,
-  computeCacheMetrics,
-  diffSnapshots,
-  getOrCreateIsolatedArmEnv,
-  parsePiJsonEvents,
   resolveProviderThinkingLevel,
-  shouldAutoConfirmGate,
-  snapshotDirectory,
+  runPiEpisode,
 } from "./promptfoo/pi-provider.mjs";
 
 export function summarizeTaskAbRuns(
@@ -270,32 +264,29 @@ if (
     for (const arm of opts.arms) {
       for (let round = 1; round <= opts.repeat; round++) {
         for (const task of tasks) {
-          const tempRoot = realpathSync(process.env.RUNNER_TEMP || tmpdir());
-          const taskWorkspace = realpathSync(
-            mkdtempSync(join(tempRoot, `ab-${arm}-${task.id}-`)),
+          console.error(
+            `[task-ab] arm=${arm} round=${round}/${opts.repeat} task=${task.id} starting...`,
           );
-          let prepared = null;
+          const episode = runPiEpisode({
+            arm,
+            model: opts.model,
+            thinking: opts.thinking,
+            turns: [task.prompt],
+            prepareWorkspace: task.prepare,
+            verifyWorkspace: task.verify,
+            autoConfirmGate: true,
+            tarballPath: opts.tarball,
+            piExecutable: piBin,
+            timeoutMs: 240_000,
+          });
           try {
-            prepared = task.prepare(taskWorkspace);
-            console.error(
-              `[task-ab] arm=${arm} round=${round}/${opts.repeat} task=${task.id} starting...`,
-            );
-            const armEpisode = runPreparedEpisode({
-              arm,
-              model: opts.model,
-              thinking: opts.thinking,
-              prompt: task.prompt,
-              cwd: prepared.cwd,
-              tarballPath: opts.tarball,
-              piExecutable: piBin,
-            });
-            if (!observedProviderThinking && armEpisode.providerThinkingLevel) {
-              observedProviderThinking = armEpisode.providerThinkingLevel;
+            if (!observedProviderThinking && episode.providerThinkingLevel) {
+              observedProviderThinking = episode.providerThinkingLevel;
             }
-            const verdict = task.verify({
-              state: prepared.state,
-              episode: armEpisode,
-            });
+            const verdict = episode.verdict ?? {
+              pass: false,
+              reason: "No verdict returned",
+            };
             console.error(
               `[task-ab] arm=${arm} round=${round} task=${task.id} -> ${verdict.pass ? "PASS" : "FAIL"} (${verdict.reason})`,
             );
@@ -306,10 +297,10 @@ if (
               arm,
               pass: verdict.pass,
               reason: verdict.reason,
-              ...armEpisode,
+              ...episode,
             });
           } finally {
-            rmSync(taskWorkspace, { recursive: true, force: true });
+            episode.cleanupWorkspace();
           }
         }
       }
@@ -332,143 +323,5 @@ if (
     console.error(`Wrote task-ab benchmark report to ${resolve(opts.out)}`);
   } else {
     process.stdout.write(formatted);
-  }
-}
-
-function runPreparedEpisode({
-  arm,
-  model,
-  thinking,
-  prompt,
-  cwd,
-  tarballPath,
-  piExecutable,
-  timeoutMs = 240_000,
-}) {
-  const armEnv = getOrCreateIsolatedArmEnv({ arm, tarballPath, piExecutable });
-  const tempRoot = realpathSync(process.env.RUNNER_TEMP || tmpdir());
-  const sessionPath = join(
-    tempRoot,
-    `ab-session-${arm}-${Date.now()}-${Math.random().toString(16).slice(2)}.jsonl`,
-  );
-
-  try {
-    const initialSnapshot = snapshotDirectory(cwd);
-    let prevSnapshot = initialSnapshot;
-
-    const runTurn = (text) => {
-      const started = Date.now();
-      const stdout = execFileSync(
-        armEnv.piBin,
-        [
-          "--session",
-          sessionPath,
-          "--mode",
-          "json",
-          "--model",
-          model,
-          "--thinking",
-          thinking,
-          "-p",
-          text,
-        ],
-        {
-          cwd,
-          timeout: timeoutMs,
-          encoding: "utf8",
-          stdio: ["ignore", "pipe", "pipe"],
-          env: {
-            ...process.env,
-            HOME: armEnv.homeDir,
-            USERPROFILE: armEnv.homeDir,
-            PI_CODING_AGENT_DIR: armEnv.agentDir,
-            GIT_TERMINAL_PROMPT: "0",
-          },
-        },
-      );
-      const wallMs = Date.now() - started;
-      const parsed = parsePiJsonEvents(stdout);
-      const afterSnapshot = snapshotDirectory(cwd);
-      const changedFiles = diffSnapshots(prevSnapshot, afterSnapshot);
-      prevSnapshot = afterSnapshot;
-      return { prompt: text, wallMs, ...parsed, changedFiles };
-    };
-
-    const executedTurns = [runTurn(prompt)];
-    let triggeredConfirmationGate = false;
-    if (
-      shouldAutoConfirmGate({
-        text: executedTurns[0].text,
-        toolCalls: executedTurns[0].toolCalls,
-        changedFiles: executedTurns[0].changedFiles,
-      })
-    ) {
-      triggeredConfirmationGate = true;
-      executedTurns.push(runTurn("是的，理解准确，请直接按此推进并完成验证。"));
-    }
-
-    const allLlmTurns = executedTurns.flatMap((t) => t.llmTurns);
-    const postConfirmTurns = triggeredConfirmationGate
-      ? executedTurns.slice(1).flatMap((t) => t.llmTurns)
-      : allLlmTurns;
-
-    const cacheMetrics = computeCacheMetrics(allLlmTurns);
-    const postConfirmCacheMetrics = computeCacheMetrics(postConfirmTurns);
-    const observedProviderThinking =
-      executedTurns.find((t) => t.observedProviderThinking)
-        ?.observedProviderThinking ??
-      resolveProviderThinkingLevel(model, thinking);
-
-    return {
-      arm,
-      model,
-      requestedThinking: thinking,
-      providerThinkingLevel: observedProviderThinking,
-      userEpisodes: executedTurns.length,
-      llmTurnCount: allLlmTurns.length,
-      postConfirmLlmTurnCount: postConfirmTurns.length,
-      triggeredConfirmationGate,
-      totalCostUsd: cacheMetrics.totalCostUsd,
-      postConfirmCostUsd: postConfirmCacheMetrics.totalCostUsd,
-      wallDurationMs: executedTurns.reduce((s, t) => s + t.wallMs, 0),
-      turns: executedTurns.map((t) => ({
-        prompt: t.prompt,
-        text: t.text,
-        toolCalls: t.toolCalls,
-        changedFiles: t.changedFiles,
-        llmTurns: t.llmTurns,
-        wallMs: t.wallMs,
-      })),
-      cacheMetrics,
-      runtimeHealth: {
-        malformedToolCallCount: executedTurns.reduce(
-          (s, t) => s + t.malformedToolCallCount,
-          0,
-        ),
-        toolExecutionErrorCount: executedTurns.reduce(
-          (s, t) => s + t.toolExecutionErrorCount,
-          0,
-        ),
-        totalToolCalls: executedTurns.reduce(
-          (s, t) => s + t.toolCalls.length,
-          0,
-        ),
-        compactionCount: executedTurns.reduce(
-          (s, t) => s + t.compactionCount,
-          0,
-        ),
-        toolResultBytes: executedTurns.reduce(
-          (s, t) => s + t.totalToolResultBytes,
-          0,
-        ),
-        peakPromptTokens: cacheMetrics.peakPromptTokens,
-        reasoningTokens: cacheMetrics.totalReasoningTokens,
-        turnDurationsMs: allLlmTurns
-          .map((t) => t.durationMs)
-          .filter((d) => d > 0),
-      },
-    };
-  } finally {
-    rmSync(sessionPath, { force: true });
   }
 }
