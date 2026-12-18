@@ -245,12 +245,12 @@ export function renderScorecardMarkdown({
     lines.push("## 二、随包 9 大扩展 Context 占用排行榜");
     lines.push("");
     lines.push(
-      "| 排名 | 扩展 | 激活工具 | 工具 Schema (B) | Prompt Guidelines (B) | 系统提示词注入 (B) | 总 Context (B) | 命令数 (0-token) |",
+      "| 排名 | 扩展 | 激活工具 | 工具 Schema (B) | Prompt Snippet (B) | Prompt Guidelines (B) | 系统提示词注入 (B) | 总 Context (B) | 命令数 (0-token) |",
     );
-    lines.push("| :-: | :--- | :-: | -: | -: | -: | -: | :-: |");
+    lines.push("| :-: | :--- | :-: | -: | -: | -: | -: | -: | :-: |");
     contextSnapshot.byExtensionContextRank.forEach((ext, idx) => {
       lines.push(
-        `| ${idx + 1} | \`${ext.shortName}\` | ${ext.activeToolCount} | ${ext.activeToolSchemaBytes} | ${ext.promptGuidelinesBytes} | ${ext.systemPromptAddedBytes} | **${ext.totalExtensionContextBytes}** | ${ext.commandCount} |`,
+        `| ${idx + 1} | \`${ext.shortName}\` | ${ext.activeToolCount} | ${ext.activeToolSchemaBytes} | ${ext.promptSnippetBytes ?? 0} | ${ext.promptGuidelinesBytes} | ${ext.systemPromptAddedBytes} | **${ext.totalExtensionContextBytes}** | ${ext.commandCount} |`,
       );
     });
   }
