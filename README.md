@@ -66,7 +66,7 @@ pi update --all          # 同时更新 Pi 本体与所有已安装的插件
 
 ## 版本演进与评估基线
 
-横向行为评估固定在统一基准 **`Pi 1.10.0` + `google-ai-ultra/gemini-4-neon (thinking=medium)` + `Protocol 2`** 上对照并归档至 [pi/evals/ledger.json](pi/evals/ledger.json)（绝不混用不同模型画同一趋势线，也不回填历史未归档分数）。
+横向行为评估固定在统一基准 **`Pi 1.10.0` + `deepseek/deepseek-flash (thinking=low)` + `Protocol 2`** 上对照并归档至 [pi/evals/ledger.json](pi/evals/ledger.json)（绝不混用不同模型画同一趋势线，也不回填历史未归档分数）。
 
 ```mermaid
 xychart-beta
