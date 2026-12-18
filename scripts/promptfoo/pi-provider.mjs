@@ -573,6 +573,7 @@ export function runPiEpisode({
         {
           cwd: effectiveCwd,
           timeout: timeoutMs,
+          maxBuffer: 64 * 1024 * 1024,
           encoding: "utf8",
           stdio: ["ignore", "pipe", "pipe"],
           env,
@@ -724,13 +725,22 @@ export default class PiBenchmarkProvider {
     const matchedTask = vars.taskId
       ? TASK_AB_DEFINITIONS.find((t) => t.id === vars.taskId)
       : null;
-    const turns = Array.isArray(vars.turns) ? vars.turns : [prompt];
+    const turns =
+      typeof vars.turnsJson === "string"
+        ? JSON.parse(vars.turnsJson)
+        : Array.isArray(vars.turns)
+          ? vars.turns
+          : [prompt];
+    const fixtureFiles =
+      typeof vars.fixtureFilesJson === "string"
+        ? JSON.parse(vars.fixtureFilesJson)
+        : (vars.fixtureFiles ?? null);
     const episode = runPiEpisode({
       arm: this.config.arm,
       model: this.config.model,
       thinking: this.config.thinking,
       turns,
-      fixtureFiles: vars.fixtureFiles ?? null,
+      fixtureFiles,
       prepareWorkspace: matchedTask ? matchedTask.prepare : null,
       verifyWorkspace: matchedTask ? matchedTask.verify : null,
       autoConfirmGate: Boolean(

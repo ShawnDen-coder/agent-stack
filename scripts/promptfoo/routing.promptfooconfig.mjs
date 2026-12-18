@@ -50,8 +50,10 @@ export default {
       prompt: testCase.turns[0],
       caseId: testCase.id,
       category: testCase.category,
-      turns: testCase.turns,
-      fixtureFiles: testCase.fixtureFiles ?? null,
+      turnsJson: JSON.stringify(testCase.turns),
+      ...(testCase.fixtureFiles
+        ? { fixtureFilesJson: JSON.stringify(testCase.fixtureFiles) }
+        : {}),
       blockGitNetwork: Boolean(testCase.blockGitNetwork),
     },
     assert: [

@@ -1,6 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -216,36 +222,46 @@ if (
       encoding: "utf8",
     }).trim();
 
-    execFileSync(
-      promptfooBin,
-      [
-        "eval",
-        "--config",
-        resolve(REPO_ROOT, "scripts/promptfoo/routing.promptfooconfig.mjs"),
-        "--no-cache",
-        "--max-concurrency",
-        "1",
-        "--repeat",
-        String(opts.repeat),
-        "--output",
-        pfOutFile,
-      ],
-      {
-        cwd: REPO_ROOT,
-        stdio: ["ignore", "inherit", "inherit"],
-        env: {
-          ...process.env,
-          PROMPTFOO_DISABLE_TELEMETRY: "1",
-          PROMPTFOO_NO_UPDATE: "1",
-          PROMPTFOO_CONFIG_DIR: pfConfigDir,
-          PI_BENCH_MODEL: opts.model,
-          PI_BENCH_THINKING: opts.thinking,
-          ...(opts.tarball ? { PI_BENCH_TARBALL: resolve(opts.tarball) } : {}),
-          ...(opts.pi ? { PI_BENCH_PI: resolve(opts.pi) } : {}),
-          ...(opts.filter ? { PI_BENCH_CASE_FILTER: opts.filter } : {}),
+    try {
+      execFileSync(
+        promptfooBin,
+        [
+          "eval",
+          "--config",
+          resolve(REPO_ROOT, "scripts/promptfoo/routing.promptfooconfig.mjs"),
+          "--no-cache",
+          "--max-concurrency",
+          "1",
+          "--repeat",
+          String(opts.repeat),
+          "--output",
+          pfOutFile,
+        ],
+        {
+          cwd: REPO_ROOT,
+          stdio: ["ignore", "inherit", "inherit"],
+          env: {
+            ...process.env,
+            PROMPTFOO_DISABLE_TELEMETRY: "1",
+            PROMPTFOO_NO_UPDATE: "1",
+            PROMPTFOO_CONFIG_DIR: pfConfigDir,
+            PI_BENCH_MODEL: opts.model,
+            PI_BENCH_THINKING: opts.thinking,
+            ...(opts.tarball
+              ? { PI_BENCH_TARBALL: resolve(opts.tarball) }
+              : {}),
+            ...(opts.pi ? { PI_BENCH_PI: resolve(opts.pi) } : {}),
+            ...(opts.filter ? { PI_BENCH_CASE_FILTER: opts.filter } : {}),
+          },
         },
-      },
-    );
+      );
+    } catch (error) {
+      // Promptfoo exits with code 100 when one or more test assertions fail,
+      // after writing the complete JSON output file.
+      if (error?.status !== 100 || !existsSync(pfOutFile)) {
+        throw error;
+      }
+    }
 
     const raw = JSON.parse(readFileSync(pfOutFile, "utf8"));
     const report = aggregatePromptfooRoutingOutput(raw, {
