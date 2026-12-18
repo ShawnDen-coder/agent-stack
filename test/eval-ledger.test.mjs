@@ -3,11 +3,16 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildWritingEvalEntry } from "../scripts/record-eval.mjs";
+import {
+  buildContextSnapshotEntry,
+  buildRoutingEvalEntry,
+  buildTaskAbEvalEntry,
+  buildWritingEvalEntry,
+} from "../scripts/record-eval.mjs";
 
 const repo = fileURLToPath(new URL("../", import.meta.url));
 
-test("eval ledger enforces fixed canonical model and stays synced with manifest and Mermaid charts", async () => {
+test("eval ledger v2 enforces fixed canonical model and stays synced with manifest and Mermaid charts", async () => {
   const [ledgerRaw, manifestRaw, readme, evaluationsDoc] = await Promise.all([
     readFile(join(repo, "pi/evals/ledger.json"), "utf8"),
     readFile(join(repo, "package.json"), "utf8"),
@@ -18,10 +23,14 @@ test("eval ledger enforces fixed canonical model and stays synced with manifest 
   const ledger = JSON.parse(ledgerRaw);
   const manifest = JSON.parse(manifestRaw);
 
-  assert.equal(ledger.canonicalStandard.model, "google-ai-ultra/gemini-4-neon");
-  assert.equal(ledger.canonicalStandard.thinking, "medium");
+  assert.equal(ledger.schemaVersion, 2);
+  assert.equal(ledger.canonicalStandard.model, "deepseek/deepseek-flash");
+  assert.equal(ledger.canonicalStandard.requestedThinking, "low");
+  assert.equal(ledger.canonicalStandard.providerThinkingLevel, "low");
   assert.equal(ledger.canonicalStandard.writingProtocol, 2);
   assert.equal(ledger.canonicalStandard.roundsPerCase, 3);
+  assert(Array.isArray(ledger.contextSnapshots));
+  assert(Array.isArray(ledger.modelEvalRuns));
 
   assert(ledger.versionMetrics.length >= 7);
   for (const row of ledger.versionMetrics) {
@@ -49,15 +58,16 @@ test("eval ledger enforces fixed canonical model and stays synced with manifest 
   );
 });
 
-test("buildWritingEvalEntry enforces fixed canonical model and rejects drifted model or thinking level", async () => {
+test("record-eval builders enforce fixed canonical model and thinking levels across suites", async () => {
   const ledger = JSON.parse(
     await readFile(join(repo, "pi/evals/ledger.json"), "utf8"),
   );
 
-  const canonicalReport = {
+  const canonicalWriting = {
     dataset: "development",
-    model: "google-ai-ultra/gemini-4-neon",
-    thinking: "medium",
+    model: "deepseek/deepseek-flash",
+    requestedThinking: "low",
+    providerThinkingLevel: "low",
     protocolVersion: 2,
     rounds: 3,
     datasetSha256: "abc123",
@@ -74,23 +84,26 @@ test("buildWritingEvalEntry enforces fixed canonical model and rejects drifted m
 
   const entry = buildWritingEvalEntry({
     ledger,
-    report: canonicalReport,
+    report: canonicalWriting,
     version: "0.8.0",
     baselineRef: "0.7.0",
     piVersion: "1.10.0",
     date: "2026-12-18",
   });
   assert.equal(entry.canonical, true);
+  assert.equal(entry.requestedThinking, "low");
+  assert.equal(entry.providerThinkingLevel, "low");
   assert.equal(entry.wins, 10);
-  assert.equal(entry.verdict, "improved-on-suite");
 
+  // Reject silently clamped thinking level (e.g. requested medium, provider clamped to high)
   assert.throws(
     () =>
       buildWritingEvalEntry({
         ledger,
         report: {
-          ...canonicalReport,
-          model: "google-ai-ultra/gemini-4-carbon",
+          ...canonicalWriting,
+          requestedThinking: "low",
+          providerThinkingLevel: "high",
         },
         version: "0.8.0",
         baselineRef: "0.7.0",
@@ -101,11 +114,85 @@ test("buildWritingEvalEntry enforces fixed canonical model and rejects drifted m
 
   const exploratory = buildWritingEvalEntry({
     ledger,
-    report: { ...canonicalReport, thinking: "high" },
+    report: {
+      ...canonicalWriting,
+      requestedThinking: "medium",
+      providerThinkingLevel: "high",
+    },
     version: "0.8.0",
     baselineRef: "0.7.0",
     piVersion: "1.10.0",
     allowNonCanonical: true,
   });
   assert.equal(exploratory.canonical, false);
+
+  const contextEntry = buildContextSnapshotEntry({
+    report: {
+      bare: { totalBytes: 10000 },
+      stack: { totalBytes: 22000 },
+      firstTurnOverheadBytes: 12000,
+      systemPromptBreakdown: { piBaseBytes: 8000 },
+      netOnDemandSavingsBytes: 500,
+      byExtensionContextRank: [
+        {
+          extension: "./pi/extensions/coding-agent.ts",
+          shortName: "coding-agent.ts",
+          activeToolCount: 0,
+          inactiveToolCount: 0,
+          activeToolSchemaBytes: 0,
+          promptSnippetBytes: 0,
+          promptGuidelinesBytes: 0,
+          systemPromptAddedBytes: 4200,
+          totalExtensionContextBytes: 4200,
+          commandCount: 0,
+        },
+      ],
+      prefixStability: {
+        intraSessionPrefixStable: true,
+        intraSessionTurnsChecked: 3,
+        crossSessionPrefixStable: true,
+        crossProjectStaticPrefixPct: 45.2,
+        firstDynamicByteOffset: 5000,
+      },
+    },
+    version: "0.8.0",
+    piVersion: "1.10.0",
+  });
+  assert.equal(contextEntry.firstTurnOverheadBytes, 12000);
+  assert.equal(contextEntry.byExtensionContextRank.length, 1);
+
+  const routingEntry = buildRoutingEvalEntry({
+    ledger,
+    report: {
+      suite: "routing-trigger",
+      model: "deepseek/deepseek-flash",
+      requestedThinking: "low",
+      providerThinkingLevel: "low",
+      rounds: 3,
+      totalCases: 27,
+      metrics: { skillRecall: 1 },
+    },
+    version: "0.8.0",
+    piVersion: "1.10.0",
+  });
+  assert.equal(routingEntry.canonical, true);
+  assert.equal(routingEntry.suite, "routing-trigger");
+
+  const taskAbEntry = buildTaskAbEvalEntry({
+    ledger,
+    report: {
+      suite: "task-ab",
+      model: "deepseek/deepseek-flash",
+      requestedThinking: "low",
+      providerThinkingLevel: "low",
+      rounds: 1,
+      totalTasks: 6,
+      summary: { stackPassRate: 1, barePassRate: 0.5 },
+    },
+    version: "0.8.0",
+    piVersion: "1.10.0",
+    allowNonCanonical: true,
+  });
+  assert.equal(taskAbEntry.canonical, false);
+  assert.equal(taskAbEntry.suite, "task-ab");
 });

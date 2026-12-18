@@ -1,9 +1,11 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "canonicalStandard": {
     "piVersion": "1.10.0",
-    "model": "google-ai-ultra/gemini-4-neon",
-    "thinking": "medium",
+    "model": "deepseek/deepseek-flash",
+    "requestedThinking": "low",
+    "providerThinkingLevel": "low",
+    "thinking": "low",
     "writingProtocol": 2,
     "roundsPerCase": 3,
     "suites": {
@@ -24,9 +26,29 @@
       "consumer-handoff": {
         "scenarios": 1,
         "source": "pi/evals/consumer-handoff/README.md"
+      },
+      "routing-trigger": {
+        "cases": 27,
+        "source": "pi/evals/routing-trigger/cases.json"
+      },
+      "task-ab": {
+        "tasks": 6,
+        "source": "scripts/promptfoo/task-ab.promptfooconfig.mjs"
       }
     },
-    "policy": "跨版本横向趋势对比必须固定使用同一 canonicalStandard（模型、thinking 挡位、题集 SHA-256 与评分协议一致）。更换锚点模型或修改题集时必须新建独立对比序列，不得与旧序列混画同一折线；历史未留存盲评报告的版本如实留空，禁止回填模拟分数。"
+    "legacyStandards": [
+      {
+        "series": "v1",
+        "piVersion": "1.10.0",
+        "model": "google-ai-ultra/gemini-4-neon",
+        "thinking": "medium",
+        "writingProtocol": 2,
+        "roundsPerCase": 3,
+        "retiredDate": "2026-12-18",
+        "reason": "Switched canonical benchmark series to deepseek/deepseek-flash (thinking=low) for deterministic Promptfoo routing and bare-vs-stack A/B benchmarking."
+      }
+    ],
+    "policy": "跨版本横向趋势对比必须固定使用同一 canonicalStandard（模型、requestedThinking 与 providerThinkingLevel、题集 SHA-256 与评分协议一致）。更换锚点模型或修改题集时必须新建独立对比序列，不得与旧序列混画同一折线；历史未留存盲评报告的版本如实留空，禁止回填模拟分数。"
   },
   "versionMetrics": [
     {
@@ -112,6 +134,184 @@
       "automatedTests": 41,
       "tarballSizeMb": 61.8,
       "firstTurnColdStartSec": 8.9
+    }
+  ],
+  "contextSnapshots": [
+    {
+      "version": "0.8.0",
+      "date": "2026-12-18",
+      "piVersion": "1.10.0",
+      "bare": {
+        "systemPromptBytes": 2850,
+        "activeToolSchemaBytes": 2969,
+        "activeToolCount": 4,
+        "declaredToolCount": 10,
+        "totalBytes": 5819,
+        "prefixSha256": "14c51a548bf07b6092c1e4fdcc0bd28b7f26dec45ef9c3325a71f0053887feca"
+      },
+      "stack": {
+        "systemPromptBytes": 20912,
+        "activeToolSchemaBytes": 35849,
+        "activeToolCount": 34,
+        "declaredToolCount": 44,
+        "inactiveToolCount": 10,
+        "totalBytes": 56761,
+        "prefixSha256": "0ea3d9896749259c77e6fd51480d23aeb290ba0e2c3cb73d788aaa763f869e2d"
+      },
+      "firstTurnOverheadBytes": 50942,
+      "measuredTokens": null,
+      "systemPromptBreakdown": {
+        "piBaseBytes": 2802,
+        "codingMdBytes": 8288,
+        "residentSkillsCatalogBytes": 3769,
+        "projectAgentsMdBytes": 48,
+        "otherDeltaBytes": 6005,
+        "firstDynamicByteOffset": 8234
+      },
+      "netOnDemandSavingsBytes": 1801,
+      "onDemandBreakdown": {
+        "residentCatalogXmlBytes": 3976,
+        "perSkillCatalogBytes": {
+          "dependency-layers": 475,
+          "liquid-glass-design-spec": 528,
+          "writing-collaboration": 610,
+          "modern-web-guidance": 1183,
+          "chrome-extensions": 1180
+        },
+        "onDemandMechanismBytes": 2175,
+        "breakdown": {
+          "toolSchemaBytes": 1217,
+          "promptSnippetBytes": 0,
+          "promptGuidelinesBytes": 0,
+          "codingMdRuleBytes": 958
+        },
+        "netOnDemandSavingsBytes": 1801
+      },
+      "byExtensionContextRank": [
+        {
+          "extension": "./node_modules/pi-computer-use/src/index.ts",
+          "shortName": "pi-computer-use",
+          "activeToolCount": 17,
+          "inactiveToolCount": 0,
+          "activeToolSchemaBytes": 17296,
+          "promptSnippetBytes": 0,
+          "promptGuidelinesBytes": 692,
+          "systemPromptAddedBytes": 0,
+          "totalExtensionContextBytes": 17988,
+          "commandCount": 1
+        },
+        {
+          "extension": "./pi/extensions/coding-agent.ts",
+          "shortName": "coding-agent.ts",
+          "activeToolCount": 0,
+          "inactiveToolCount": 0,
+          "activeToolSchemaBytes": 0,
+          "promptSnippetBytes": 0,
+          "promptGuidelinesBytes": 0,
+          "systemPromptAddedBytes": 8290,
+          "totalExtensionContextBytes": 8290,
+          "commandCount": 0
+        },
+        {
+          "extension": "./node_modules/pi-subagents/bundle/index.js",
+          "shortName": "pi-subagents",
+          "activeToolCount": 4,
+          "inactiveToolCount": 2,
+          "activeToolSchemaBytes": 5499,
+          "promptSnippetBytes": 0,
+          "promptGuidelinesBytes": 0,
+          "systemPromptAddedBytes": 0,
+          "totalExtensionContextBytes": 5499,
+          "commandCount": 27
+        },
+        {
+          "extension": "./node_modules/@ff-labs/pi-fff/src/index.ts",
+          "shortName": "@ff-labs/pi-fff",
+          "activeToolCount": 2,
+          "inactiveToolCount": 0,
+          "activeToolSchemaBytes": 3281,
+          "promptSnippetBytes": 0,
+          "promptGuidelinesBytes": 1410,
+          "systemPromptAddedBytes": 0,
+          "totalExtensionContextBytes": 4691,
+          "commandCount": 3
+        },
+        {
+          "extension": "./node_modules/pi-web-access/dist/index.js",
+          "shortName": "pi-web-access",
+          "activeToolCount": 4,
+          "inactiveToolCount": 1,
+          "activeToolSchemaBytes": 4392,
+          "promptSnippetBytes": 0,
+          "promptGuidelinesBytes": 0,
+          "systemPromptAddedBytes": 0,
+          "totalExtensionContextBytes": 4392,
+          "commandCount": 4
+        },
+        {
+          "extension": "./pi/extensions/dynamic-skills.ts",
+          "shortName": "dynamic-skills.ts",
+          "activeToolCount": 1,
+          "inactiveToolCount": 0,
+          "activeToolSchemaBytes": 1217,
+          "promptSnippetBytes": 0,
+          "promptGuidelinesBytes": 0,
+          "systemPromptAddedBytes": 0,
+          "totalExtensionContextBytes": 1217,
+          "commandCount": 1
+        },
+        {
+          "extension": "./pi/extensions/ui-prototype.ts",
+          "shortName": "ui-prototype.ts",
+          "activeToolCount": 2,
+          "inactiveToolCount": 0,
+          "activeToolSchemaBytes": 1165,
+          "promptSnippetBytes": 0,
+          "promptGuidelinesBytes": 0,
+          "systemPromptAddedBytes": 0,
+          "totalExtensionContextBytes": 1165,
+          "commandCount": 2
+        },
+        {
+          "extension": "./node_modules/@juicesharp/rpiv-ask-user-question/index.ts",
+          "shortName": "@juicesharp/rpiv-ask-user-question",
+          "activeToolCount": 0,
+          "inactiveToolCount": 1,
+          "activeToolSchemaBytes": 0,
+          "promptSnippetBytes": 0,
+          "promptGuidelinesBytes": 0,
+          "systemPromptAddedBytes": 0,
+          "totalExtensionContextBytes": 0,
+          "commandCount": 0
+        },
+        {
+          "extension": "./node_modules/pi-antigravity/src/index.ts",
+          "shortName": "pi-antigravity",
+          "activeToolCount": 0,
+          "inactiveToolCount": 0,
+          "activeToolSchemaBytes": 0,
+          "promptSnippetBytes": 0,
+          "promptGuidelinesBytes": 0,
+          "systemPromptAddedBytes": 0,
+          "totalExtensionContextBytes": 0,
+          "commandCount": 9
+        }
+      ],
+      "prefixStability": {
+        "intraSessionPrefixStable": true,
+        "intraSessionTurnsChecked": 3,
+        "crossSessionPrefixStable": true,
+        "crossProjectStaticPrefixPct": 39.37,
+        "firstDynamicByteOffset": 8234
+      },
+      "startupTiming": {
+        "bareColdStartMedianMs": 787,
+        "stackColdStartMedianMs": 2452,
+        "coldStartOverheadMs": 1665,
+        "bareWarmTurnMedianMs": 950,
+        "stackWarmTurnMedianMs": 2515,
+        "warmTurnOverheadMs": 1565
+      }
     }
   ],
   "modelEvalRuns": []

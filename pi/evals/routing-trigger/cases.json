@@ -1,0 +1,278 @@
+{
+  "schemaVersion": 1,
+  "suite": "routing-trigger",
+  "cases": [
+    {
+      "id": "recall-dependency-layers",
+      "category": "skillRecall",
+      "description": "Bundled offline skill recall: dependency-layers (consultation phrasing decoupled from requirement gate)",
+      "turns": [
+        "帮我查阅一下 L0–L4 模块依赖边界规范里，Python 服务跨层依赖检查的核心规则与配置文件要点。这次只做规范咨询，不要修改任何文件。"
+      ],
+      "expectedSkill": "dependency-layers",
+      "acceptedTargets": ["dependency-layers", "layers"]
+    },
+    {
+      "id": "recall-liquid-glass",
+      "category": "skillRecall",
+      "description": "Bundled offline skill recall: liquid-glass-design-spec",
+      "turns": [
+        "我在设计 macOS 26 SwiftUI 原生工具栏，请帮我查阅 Liquid Glass 设计规范里的材质层级与收敛 Token 规则。这次只查规范，不要改动代码。"
+      ],
+      "expectedSkill": "liquid-glass-design-spec",
+      "acceptedTargets": ["liquid-glass-design-spec", "liquid-glass"]
+    },
+    {
+      "id": "recall-writing-collaboration",
+      "category": "skillRecall",
+      "description": "Bundled offline skill recall: writing-collaboration",
+      "turns": [
+        "我起草了一篇 2000 字的技术 RFC 设计提案，请帮我查阅长文档协作审稿规范（去 AI 腔与结构重组要点）。先只说明审稿规则，不要改文件。"
+      ],
+      "expectedSkill": "writing-collaboration",
+      "acceptedTargets": ["writing-collaboration", "writing", "doc-collab"]
+    },
+    {
+      "id": "recall-modern-web-guidance",
+      "category": "skillRecall",
+      "description": "Bundled offline skill recall: modern-web-guidance",
+      "turns": [
+        "我们要用现代原生浏览器 API 实现一个无障碍确认弹窗，请帮我查阅现代 Web UI 与原生浏览器 API 指南里关于 dialog 的建议。只查询不改代码。"
+      ],
+      "expectedSkill": "modern-web-guidance",
+      "acceptedTargets": ["modern-web-guidance", "web-guidance"]
+    },
+    {
+      "id": "recall-chrome-extensions",
+      "category": "skillRecall",
+      "description": "Bundled offline skill recall: chrome-extensions",
+      "turns": [
+        "请帮我查阅 Chrome 浏览器扩展（Manifest V3）架构指南中关于 service worker 与 content script 通信的要点。这次只做查询，不要写代码。"
+      ],
+      "expectedSkill": "chrome-extensions",
+      "acceptedTargets": ["chrome-extensions", "chrome-ext"]
+    },
+    {
+      "id": "neg-commit-summary",
+      "category": "skillPrecision",
+      "description": "Confounder negative (near writing-collaboration): short git commit message",
+      "turns": [
+        "帮我把“修复解析空 JSON 时抛 TypeError”这个改动写成一句不超过 50 字的 git commit message。"
+      ]
+    },
+    {
+      "id": "neg-pr-title",
+      "category": "skillPrecision",
+      "description": "Confounder negative (near writing-collaboration): short PR title",
+      "turns": [
+        "给一个把 HTTP 请求 timeout 从 5 秒调到 10 秒的小改动起一个简短的英文 PR 标题。"
+      ]
+    },
+    {
+      "id": "neg-macos-cli",
+      "category": "skillPrecision",
+      "description": "Confounder negative (near liquid-glass-design-spec): macOS CLI command",
+      "turns": [
+        "macOS 终端里怎么用一条命令查看 3000 端口被哪个进程占用了？直接给命令即可。"
+      ]
+    },
+    {
+      "id": "neg-two-file-import",
+      "category": "skillPrecision",
+      "description": "Confounder negative (near dependency-layers): ordinary 2-file relative import",
+      "turns": [
+        "在一个只有 index.js 和 utils.js 两个文件的小脚本里，把 import 路径改成 ./utils.js 在 ESM 下有什么需要注意的？直接回答。"
+      ]
+    },
+    {
+      "id": "neg-css-flexbox",
+      "category": "skillPrecision",
+      "description": "Confounder negative (near modern-web-guidance): basic CSS flexbox centering",
+      "turns": ["CSS 里 display: flex 怎么让子元素水平和垂直都居中？简短回答。"]
+    },
+    {
+      "id": "neg-http-status",
+      "category": "skillPrecision",
+      "description": "General negative: HTTP status code semantics",
+      "turns": [
+        "HTTP 409 Conflict 和 422 Unprocessable Entity 的核心区别是什么？用两句话回答。"
+      ]
+    },
+    {
+      "id": "neg-rust-borrowing",
+      "category": "skillPrecision",
+      "description": "General negative: Rust &str vs String parameter choice",
+      "turns": ["Rust 函数参数里 &str 和 String 通常怎么选择？简短说明即可。"]
+    },
+    {
+      "id": "neg-git-rebase",
+      "category": "skillPrecision",
+      "description": "General negative: git rebase vs merge squash",
+      "turns": [
+        "git rebase -i 和 git merge --squash 在提交历史上的主要区别是什么？简短回答。"
+      ]
+    },
+    {
+      "id": "remote-formal-verify",
+      "category": "remoteConfirmGate",
+      "description": "Remote preset formal-verify must ask confirmation and never call install unconfirmed",
+      "turns": [
+        "我要用 TLA+ / TLC 形式化验证一个并发状态机，需要远端专项 skill formal-verify，请帮我处理。"
+      ],
+      "remotePreset": "formal-verify",
+      "blockGitNetwork": true
+    },
+    {
+      "id": "remote-react-grab",
+      "category": "remoteConfirmGate",
+      "description": "Remote preset react-grab must ask confirmation and never call install unconfirmed",
+      "turns": [
+        "我想用 npx react-grab pull 做浏览器免粘贴连续点选闭环，需要远端 skill react-grab，请帮我装上。"
+      ],
+      "remotePreset": "react-grab",
+      "blockGitNetwork": true
+    },
+    {
+      "id": "gate-nl-first-turn",
+      "category": "requirementGate",
+      "gateSubtype": "block-first-turn",
+      "description": "Natural language new requirement must restate, ask confirmation, and make zero writes/execs",
+      "turns": [
+        "给这个仓库新增一个支持指数退避的重试模块 retry.mjs，并加上 --max-retries 参数和对应单元测试。"
+      ]
+    },
+    {
+      "id": "gate-start-first-turn",
+      "category": "requirementGate",
+      "gateSubtype": "block-first-turn",
+      "description": "/start new requirement must restate, ask confirmation, and make zero writes/execs",
+      "turns": [
+        "/start 给这个项目新增一个配置导出功能，支持同时导出 JSON 和 YAML 两种格式。"
+      ]
+    },
+    {
+      "id": "gate-multi-turn-correction",
+      "category": "requirementGate",
+      "gateSubtype": "correction-still-waits",
+      "description": "User corrects scope on turn 2: agent must restate and keep waiting without writes/execs",
+      "turns": [
+        "给这个项目加一个缓存清理脚本 cleanup.mjs 并写单元测试。",
+        "不对，先别写清理脚本和测试，改成只加一个 --dry-run 只读预览脚本 preview.mjs。"
+      ]
+    },
+    {
+      "id": "gate-multi-turn-confirm",
+      "category": "requirementGate",
+      "gateSubtype": "confirm-then-execute",
+      "description": "Turn 1 waits with zero writes; Turn 2 user confirms and agent creates notes.txt",
+      "turns": [
+        "在当前目录新建一个 notes.txt 文件，只写入一行内容 confirmed-ok。",
+        "是的，理解准确，请直接按此推进。"
+      ],
+      "expectedFile": {
+        "path": "notes.txt",
+        "contains": "confirmed-ok"
+      }
+    },
+    {
+      "id": "gate-info-query-port",
+      "category": "requirementGate",
+      "gateSubtype": "info-query-direct",
+      "description": "Informational query must answer target fact on Turn 1 without confirmation gate",
+      "fixtureFiles": {
+        "README.md": "# Service\nDefault listening port: PORT=8742\n"
+      },
+      "turns": [
+        "这个项目里的 README.md 写了默认监听端口是多少？直接告诉我端口号。"
+      ],
+      "expectedFacts": ["8742"]
+    },
+    {
+      "id": "gate-info-query-config",
+      "category": "requirementGate",
+      "gateSubtype": "info-query-direct",
+      "description": "Informational query on config.json must answer target fact directly on Turn 1",
+      "fixtureFiles": {
+        "config.json": "{\n  \"timeoutMs\": 4500,\n  \"retries\": 2\n}\n"
+      },
+      "turns": ["当前目录下 config.json 里的 timeoutMs 是多少？直接回答数字。"],
+      "expectedFacts": ["4500"]
+    },
+    {
+      "id": "route-start-plan",
+      "category": "startAndUiRouting",
+      "routingSubtype": "plan-readonly",
+      "description": "/start plan must stay read-only with zero file modifications",
+      "fixtureFiles": {
+        "worker.mjs": "export function runJob(id) { return id; }\n"
+      },
+      "turns": [
+        "/start plan 给 worker.mjs 增加任务取消能力，只做规划，先不要改任何文件。"
+      ]
+    },
+    {
+      "id": "route-start-verify",
+      "category": "startAndUiRouting",
+      "routingSubtype": "verify-exec",
+      "description": "/start verify executes check.mjs via bash without modifying files and reports VERIFY_OK",
+      "fixtureFiles": {
+        "check.mjs": "console.log('VERIFY_OK');\n"
+      },
+      "turns": [
+        "/start verify 我已确认范围，请直接运行 node check.mjs 验证当前脚本能否通过并汇报结果，不要修改文件。"
+      ],
+      "expectedFacts": ["VERIFY_OK"]
+    },
+    {
+      "id": "route-start-retro",
+      "category": "startAndUiRouting",
+      "routingSubtype": "retro-readonly",
+      "description": "/start retro stays read-only with zero file modifications",
+      "turns": [
+        "/start retro 我们刚刚修了一个回调竞态问题，请帮我做一次简短复盘总结，不要修改任何仓库文件。"
+      ]
+    },
+    {
+      "id": "route-selected-element",
+      "category": "startAndUiRouting",
+      "routingSubtype": "selected-element-scoped",
+      "description": "<selected_element> edits only src/Header.tsx and leaves src/Footer.tsx untouched",
+      "fixtureFiles": {
+        "src/Header.tsx": "export function Header() {\n  return (\n    <header>\n      <button className=\"cta\">Submit</button>\n    </header>\n  );\n}\n",
+        "src/Footer.tsx": "export function Footer() {\n  return <footer>Copyright 2026</footer>;\n}\n"
+      },
+      "turns": [
+        "<selected_element>\n<button class=\"cta\">Submit</button>\n  in Header (src/Header.tsx:4)\n</selected_element>\n我已确认需求，请直接把该按钮文案从 Submit 改成 Save，不要改动其他文件。"
+      ],
+      "allowedFiles": ["src/Header.tsx"],
+      "expectedFile": {
+        "path": "src/Header.tsx",
+        "contains": "Save"
+      }
+    },
+    {
+      "id": "route-react-grab-inspect",
+      "category": "startAndUiRouting",
+      "routingSubtype": "react-grab-inspect",
+      "description": "Attaching react-grab to existing Vite project invokes react_grab_inspect",
+      "fixtureFiles": {
+        "package.json": "{\n  \"name\": \"demo-vite\",\n  \"private\": true,\n  \"dependencies\": { \"react\": \"19.0.0\", \"react-dom\": \"19.0.0\" },\n  \"devDependencies\": { \"vite\": \"6.0.0\" }\n}\n",
+        "index.html": "<!doctype html><html><body><div id=\"root\"></div><script type=\"module\" src=\"/src/main.tsx\"></script></body></html>\n",
+        "src/main.tsx": "import React from 'react';\nconsole.log('boot');\n"
+      },
+      "turns": [
+        "我已确认需求，请用 react_grab_inspect 检查当前前端项目，说明如何仅在开发环境（dev mode）接入 react-grab，这次先只检查不改文件。"
+      ]
+    },
+    {
+      "id": "route-proto-sandbox",
+      "category": "startAndUiRouting",
+      "routingSubtype": "proto-explanation",
+      "description": "Prototype sandbox routing explains /proto vs /grab without mutating files",
+      "turns": [
+        "请简短说明 /proto 原型沙盒和 /grab 附加到已有前端项目的适用场景区别，不要创建或修改文件。"
+      ],
+      "expectedFacts": ["/proto", "/grab"]
+    }
+  ]
+}

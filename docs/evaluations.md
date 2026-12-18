@@ -6,13 +6,14 @@ Agent Stack 把工程效果分成两类证据分别记录：**确定性工程与
 
 跨版本比较提示词或工作流改动时，如果同时更换了评测模型或推理挡位，就无法区分变化来自模型升级还是本包改动。因此本仓在 [ledger.json](../pi/evals/ledger.json) 中锁定统一的横向对比锚点：
 
-| 维度               | 固定标准                                                   | 说明                                                                         |
-| ------------------ | ---------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| **宿主版本**       | `Pi 1.10.0`                                                | 隔离临时 `PI_CODING_AGENT_DIR`，关闭无关个人资源                             |
-| **固定锚点模型**   | `google-ai-ultra/gemini-4-neon`                            | 日常主力编码模型，吞吐与延迟稳定，对指令改动灵敏                             |
-| **固定推理挡位**   | `medium`                                                   | 避免高挡位过度思考掩盖提示词歧义，保持单轮成本可控                           |
-| **写作与代码协议** | `Protocol 2`（每题 3 轮）                                  | 开发集 6 题（18 对）+ 独立留出集 3 题（9 对），含 AST 封闭解释器自动行为检查 |
-| **工程行为套件**   | `quality-adoption`（4 场景）+ `consumer-handoff`（1 场景） | 验证“新需求先确认”、只读检查、局部接入不越界与独立消费者产物交接             |
+| 维度                | 固定标准                                                   | 说明                                                                                            |
+| ------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| **宿主版本**        | `Pi 1.10.0`                                                | 隔离临时 `PI_CODING_AGENT_DIR`，关闭无关个人资源                                                |
+| **固定锚点模型**    | `deepseek/deepseek-flash`                                  | Promptfoo 路由与裸 Pi A/B 基准统一锚点，同时记录 `requestedThinking` 与 `providerThinkingLevel` |
+| **固定推理挡位**    | `low`                                                      | 避免 Pi 1.10.0 中 `medium` 被静默钳制为 `high`，保持单轮成本与延迟可控                          |
+| **写作与代码协议**  | `Protocol 2`（每题 3 轮）                                  | 开发集 6 题（18 对）+ 独立留出集 3 题（9 对），含 AST 封闭解释器自动行为检查                    |
+| **路由与 A/B 套件** | `routing-trigger`（27 题）+ `task-ab`（6 任务）            | 量化按需技能召回/误触发、确认门禁 `pass^3`、KV Cache 命中率与裸 Pi A/B 增益                     |
+| **工程行为套件**    | `quality-adoption`（4 场景）+ `consumer-handoff`（1 场景） | 验证“新需求先确认”、只读检查、局部接入不越界与独立消费者产物交接                                |
 
 > **断代与入账规则**：运行 `node scripts/record-eval.mjs <score-report.json> <version> <baseline-ref>` 时，脚本会自动校验报告中的模型、推理挡位、协议版本和轮次是否与上述固定标准完全一致；不一致的实验必须显式标记 `--allow-non-canonical`，不会混入主趋势折线。
 
@@ -86,16 +87,30 @@ xychart-beta
 scratch=$(mktemp -d)
 git show 0.7.0:pi/agents/coding.md > "$scratch/baseline.md"
 
-# 1. 使用固定标准模型 google-ai-ultra/gemini-4-neon (thinking=medium) 采集开发集与留出集
-PI_EVAL_THINKING=medium pnpm eval:writing collect \
-  "$scratch/baseline.md" pi/agents/coding.md \
-  "google-ai-ultra/gemini-4-neon" "$scratch/dev" 3 development
+# 1. 离线 Context 占用、扩展排行榜与前缀稳定性（0 模型成本）
+pnpm benchmark:context -- --out "$scratch/context.json"
+node scripts/record-eval.mjs "$scratch/context.json" 0.8.0
 
-PI_EVAL_THINKING=medium pnpm eval:writing collect \
-  "$scratch/baseline.md" pi/agents/coding.md \
-  "google-ai-ultra/gemini-4-neon" "$scratch/holdout" 3 holdout
+# 2. 使用固定标准模型 deepseek/deepseek-flash (thinking=low) 运行 27 题路由与门禁套件、6 任务裸 Pi A/B 对照
+pnpm benchmark:routing -- --repeat 3 --out "$scratch/routing.json"
+node scripts/record-eval.mjs "$scratch/routing.json" 0.8.0 bare-pi 1.10.0
 
-# 2. 完成盲评 review.json 后计分并写入版本账本
+pnpm benchmark:ab -- --repeat 3 --out "$scratch/task-ab.json"
+node scripts/record-eval.mjs "$scratch/task-ab.json" 0.8.0 bare-pi 1.10.0
+
+# 3. 生成扩展方向决策记分卡
+pnpm benchmark:report
+
+# 4. 写作与命名配对盲评（开发集 + 留出集）
+PI_EVAL_THINKING=low pnpm eval:writing collect \
+  "$scratch/baseline.md" pi/agents/coding.md \
+  "deepseek/deepseek-flash" "$scratch/dev" 3 development
+
+PI_EVAL_THINKING=low pnpm eval:writing collect \
+  "$scratch/baseline.md" pi/agents/coding.md \
+  "deepseek/deepseek-flash" "$scratch/holdout" 3 holdout
+
+# 完成盲评 review.json 后计分并写入版本账本
 node pi/evals/writing/eval.mjs score "$scratch/dev" > "$scratch/dev-report.json"
 node scripts/record-eval.mjs "$scratch/dev-report.json" 0.8.0 0.7.0 1.10.0
 
@@ -103,4 +118,4 @@ node pi/evals/writing/eval.mjs score "$scratch/holdout" > "$scratch/holdout-repo
 node scripts/record-eval.mjs "$scratch/holdout-report.json" 0.8.0 0.7.0 1.10.0
 ```
 
-三套评估的详细协议与判分门槛见：[写作与命名配对评估](../pi/evals/writing/README.md) · [混合仓库工程实践评估](../pi/evals/quality-adoption/README.md) · [产物交接复盘评估](../pi/evals/consumer-handoff/README.md)。
+四套评估的详细协议与判分门槛见：[路由与门禁评估](../pi/evals/routing-trigger/README.md) · [写作与命名配对评估](../pi/evals/writing/README.md) · [混合仓库工程实践评估](../pi/evals/quality-adoption/README.md) · [产物交接复盘评估](../pi/evals/consumer-handoff/README.md)。
