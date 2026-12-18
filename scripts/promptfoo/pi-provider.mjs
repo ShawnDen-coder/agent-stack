@@ -430,7 +430,12 @@ export function getOrCreateIsolatedArmEnv({
   );
 
   const piBin =
-    piExecutable || execFileSync("which", ["pi"], { encoding: "utf8" }).trim();
+    piExecutable ||
+    execFileSync(process.platform === "win32" ? "where" : "which", ["pi"], {
+      encoding: "utf8",
+    })
+      .split(/\r?\n/)[0]
+      .trim();
 
   if (arm === "stack") {
     const manifest = JSON.parse(

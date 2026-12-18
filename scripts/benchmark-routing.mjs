@@ -215,17 +215,26 @@ if (
   const pfOutFile = join(tempDir, "promptfoo-output.json");
 
   try {
-    const promptfooBin = resolve(REPO_ROOT, "node_modules/.bin/promptfoo");
+    const promptfooCli = resolve(
+      REPO_ROOT,
+      "node_modules/promptfoo/dist/src/entrypoint.js",
+    );
     const piBin =
-      opts.pi || execFileSync("which", ["pi"], { encoding: "utf8" }).trim();
+      opts.pi ||
+      execFileSync(process.platform === "win32" ? "where" : "which", ["pi"], {
+        encoding: "utf8",
+      })
+        .split(/\r?\n/)[0]
+        .trim();
     const piVersion = execFileSync(piBin, ["--version"], {
       encoding: "utf8",
     }).trim();
 
     try {
       execFileSync(
-        promptfooBin,
+        process.execPath,
         [
+          promptfooCli,
           "eval",
           "--config",
           resolve(REPO_ROOT, "scripts/promptfoo/routing.promptfooconfig.mjs"),
