@@ -1,6 +1,18 @@
 # Changelog
 
 - - -
+## 0.9.0 - 2026-12-18
+#### Features
+- implement Option A Pi benchmark suite, ledger v2, and decision scorecard - (2cb7512) - ShawnDen-coder
+#### Bug Fixes
+- (**benchmark**) harden live Promptfoo/Pi runners and record 0.8.0 canonical DeepSeek baseline - (d5fe180) - ShawnDen-coder
+- (**ci**) make task-ab unit tests work without Python/uv and cross-platform on Windows - (afcca9c) - ShawnDen-coder
+- address Coco review P0/P1 findings in benchmark suite and ledger sync - (829d3de) - ShawnDen-coder
+#### Documentation
+- (**evaluations**) publish 0.8.0 benchmark baseline, charts, and decision scorecard to README and static site - (695358b) - ShawnDen-coder
+
+- - -
+
 ## 0.8.0 - 2026-12-17
 #### Features
 - upgrade to Pi 1.10.0 with /start, /grab, on-demand skills, and eval ledger - (11cfdd7) - ShawnDen-coder
